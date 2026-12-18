@@ -110,6 +110,8 @@ After `buildDay` resolves assets:
 3. **Any hole** between two segments is filled with a bed segment. **Any overlap** is resolved by shifting later.
 4. Final invariant, asserted in tests: segment 0 starts at 0, every `endSec` equals the next `startSec`, and the last `endSec` is 86 400.
 
+**As built (P3):** planned starts stay anchored. A short file leaves a hole that is filled with bed (no shifting earlier). A long file pushes later items back (`healed: "shifted"`). Every healed segment carries `healed: "missing" | "gap" | "shifted" | "trimmed"` for the studio timeline. A non-bed segment plays its asset's real duration, while a bed plays its planned length with `loop: true`, and `audioOffsetSec()` wraps the seek point modulo the file length.
+
 The silent station bed is a seeded, looping, very low-level audio asset (P2). It is the healing material, never a placeholder.
 
 ### 5.4 Client sync
@@ -134,6 +136,8 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
 - **Track spacing (safety net):** no track repeats within the same day while unplayed eligible tracks remain.
 - **Jingles / ad beds / news (10+ each):** rotate through each pool in shuffled order, with no item repeating until the pool is used up (no back-to-back repeats across the pool boundary).
 - If a rule cannot be met (pool too small), relax in this order: track spacing → artist window shrinks to 45 then 30 min → weight preference. Never relax into a gap.
+
+**As built (P3):** relaxation levels are {no repeats, 60 min} → {repeats, 60} → {repeats, 45} → {repeats, 30} → {repeats, 0}. Within each level, tracks with `weight >= 0.5` are picked first, weighted-random; lower-weight tracks are used only if no high-weight track is eligible. `weight 0` is never auto-programmed. Artist spacing is measured start to start, and the artist key is the case-insensitive trimmed name (or the track id if the artist is empty). Each day stands alone: spacing does not carry over midnight. The PRNG is mulberry32, seeded from `dayIndex`.
 
 ### 5.7 Clock format for auto-programming
 
@@ -211,10 +215,10 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** P2 done (schema, migration, seed, Auth.js). Build, lint and test (10 tests) green.
-- **Next:** P3, `lib/scheduler.ts` + Vitest tests. Waiting for the owner's "go".
+- **Phase:** P3 done (pure scheduler + 36 scheduler tests). Build, lint and test (46 tests) green.
+- **Next:** P4, the upload pipeline (Blob + music-metadata) + library CRUD in /studio. Waiting for the owner's "go".
 - **Location:** repo root is `D:\wave\wave` (D: is an external NTFS drive, "Elements"). `D:\wave` also holds the owner's unrelated Review 9 files; leave them alone. It moved here because the old session path broke the Windows 260-char limit.
-- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2). Not merged, no remote yet.
+- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2, 56cdaf1) → `feat/p3-scheduler` (P3). Not merged, no remote yet.
 - **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9 (strict + `noUncheckedIndexedAccess` + `allowImportingTsExtensions`), Vitest 5 (`vitest.config.mts`), ESLint 9, drizzle-orm 0.45 + drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2. `package.json` has `"type": "module"`.
 - **P1 (UI shell):** WAVE tokens in `app/globals.css` (`@theme inline`, `font-display`, `ease-wave`); Geist + **Unbounded** display face; hand-written shadcn (`components.json`, `cn`, re-themed Button); `EmptyState`, static `FrequencyLine`; routes `/` (`app/(listener)`), `/studio`, `/studio/library`, `/studio/timeline` with empty states and a studio skeleton.
 - **P2 (data + auth):**
@@ -223,6 +227,13 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
   - `lib/password.ts`: Node scrypt, format `scrypt:N:r:p:salt:hash` (no `$`, safe in .env).
   - `lib/auth.ts`: Auth.js v5 credentials vs `users` table, JWT sessions, `requireAdmin()`. **Every studio server action / API route must call `requireAdmin()`**; pages are gated in `app/studio/layout.tsx` (Node runtime, no middleware). `/login` page with server action.
   - Scripts (plain Node type stripping, relative `.ts` imports): `pnpm hash-password "…"`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed` (admin upsert, 60 s silent WAV bed uploaded to Blob at `station/silent-bed.wav`, "Demo day" template = bed looped 0–86400 s, default if none). **Bed segments loop their asset.**
+- **P3 (scheduler, `lib/scheduler.ts`, nothing consumes it yet):**
+  - Clock: `dayClock(nowUTCms, epoch)`, `dayStartUTCms`, `findSegmentIndex` (binary search), `stationState(clock, day, nextDayFirst, assetDurations)` → current, seekOffsetSec, audioOffsetSec, remainingSec, next.
+  - Day: `resolveDaySlots(template, override)` (override replaces the whole day), `buildDay(slots, assetsMap, bed)` (heals, see §5.3), `assertContiguous`.
+  - Seek: `canSeek(target, now, allowForward=false)`, `resolvePlayback(day, target, now)` → `{mode:"live"}` or `{mode:"catchup", segment, offsetSec}`.
+  - Programming: `autoProgramDay({dayIndex, music, jingles, ads, news, bed})` → `PlannedSlot[]` (news at :00, one ad at :15 and :45, jingle after 4 tracks, windows closed with a jingle or bed); `RotationPool`; `seededRandom`; `validateDay(day)` → violations.
+  - Labels: `formatStationTime(dayIndex, sec, epoch, tz)`, `formatStationDate`, `formatDuration`.
+  - Types: `AssetInfo`, `PlannedSlot`, `Segment`, `SegmentKind`, `HealReason`. P4–P6 map DB rows to these.
 - **Verified:** build/lint/test; `/studio` and `/studio/library` → 307 to `/login`; `/login` renders; `hash-password` runs; `db:seed` fails cleanly without env.
 - **Not verified yet (needs owner credentials):** `db:migrate`, `db:seed` and a real login against Neon + Blob. A local `.env.local` exists with only a random dev `AUTH_SECRET` + station vars (git-ignored).
 - **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection: "unable to verify the first certificate"); falls back locally, fine on Vercel (`NODE_OPTIONS=--use-system-ca` may fix it). pnpm on D: can hit transient `copyfile UNKNOWN` errors; rerun the install. Peer warning: vitest wants @types/node ≥22 (we have 20); harmless.

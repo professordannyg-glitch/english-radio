@@ -24,14 +24,14 @@
 - [x] 2.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P3 — Scheduler (pure) + tests
-- [ ] 3.1 Day-clock math: dayIndex, secondsOfDay, currentSeg (binary search), seekOffset, next (with day wrap)
-- [ ] 3.2 `buildDay` (template + today-only overrides)
-- [ ] 3.3 Gap healing: missing audio → bed, drift shorter/longer, holes, overlaps, midnight trim; invariant check
-- [ ] 3.4 Seek rules: `canSeek`, no forward, catch-up snap back to live
-- [ ] 3.5 Repeat rules: artist 60 min, weighted seeded picks, low-weight deprioritised, pool rotation, relaxation order
-- [ ] 3.6 Clock format helpers (jingle every 4, ads :15/:45, news :00) + `formatStationTime` in America/Sao_Paulo
-- [ ] 3.7 Vitest suite green, nothing else consumes the scheduler yet
-- [ ] 3.8 build / lint / test green → commit → CLAUDE.md §10 → /compact
+- [x] 3.1 Day-clock math: dayIndex, secondsOfDay, currentSeg (binary search), seekOffset, next (with day wrap)
+- [x] 3.2 `buildDay` (template + today-only overrides)
+- [x] 3.3 Gap healing: missing audio → bed, drift shorter/longer, holes, overlaps, midnight trim; invariant check
+- [x] 3.4 Seek rules: `canSeek`, no forward, catch-up snap back to live
+- [x] 3.5 Repeat rules: artist 60 min, weighted seeded picks, low-weight deprioritised, pool rotation, relaxation order
+- [x] 3.6 Clock format helpers (jingle every 4, ads :15/:45, news :00) + `formatStationTime` in America/Sao_Paulo
+- [x] 3.7 Vitest suite green, nothing else consumes the scheduler yet
+- [x] 3.8 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P4 — Upload + library
 - [ ] 4.1 Blob upload route (Node runtime, auth-checked)
