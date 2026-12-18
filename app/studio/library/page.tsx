@@ -1,19 +1,136 @@
 import type { Metadata } from "next";
-import { Music } from "lucide-react";
+import Link from "next/link";
+import { and, count, desc, eq, ilike, or, sum, type SQL } from "drizzle-orm";
+import { Music, Search } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
+import { UploadPanel } from "@/components/studio/upload-panel";
+import { getDb, schema } from "@/lib/db";
+import { KIND_LABELS, UPLOAD_KINDS, parseLibraryQuery } from "@/lib/library";
+import { formatDuration, formatHours } from "@/lib/scheduler";
+import { cn } from "@/lib/utils";
 
+export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Library" };
 
-export default function LibraryPage() {
+const FILTERS = [null, ...UPLOAD_KINDS, "bed"] as const;
+
+export default async function LibraryPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { q, kind } = parseLibraryQuery(await searchParams);
+  const { assets } = schema;
+  const db = getDb();
+
+  const conditions: SQL[] = [];
+  if (kind) conditions.push(eq(assets.kind, kind));
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
+    const match = or(ilike(assets.title, like), ilike(assets.artist, like));
+    if (match) conditions.push(match);
+  }
+
+  const [rows, totals] = await Promise.all([
+    db
+      .select()
+      .from(assets)
+      .where(conditions.length ? and(...conditions) : undefined)
+      .orderBy(desc(assets.createdAt))
+      .limit(1000),
+    db.select({ kind: assets.kind, items: count(), seconds: sum(assets.durationSec) }).from(assets).groupBy(assets.kind),
+  ]);
+
+  const totalItems = totals.reduce((n, t) => n + t.items, 0);
+  const musicSeconds = Number(totals.find((t) => t.kind === "music")?.seconds ?? 0);
+  const countOf = (k: string) => totals.find((t) => t.kind === k)?.items ?? 0;
+  const data: AssetRowData[] = rows.map((a) => ({
+    id: a.id,
+    kind: a.kind,
+    title: a.title,
+    artist: a.artist,
+    weight: a.weight,
+    durationLabel: formatDuration(a.durationSec),
+    isStationBed: a.isStationBed,
+  }));
+  const hrefFor = (k: (typeof FILTERS)[number]) => {
+    const p = new URLSearchParams();
+    if (q) p.set("q", q);
+    if (k) p.set("kind", k);
+    const s = p.toString();
+    return s ? `/studio/library?${s}` : "/studio/library";
+  };
+
   return (
     <>
-      <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
-      <EmptyState
-        className="mt-10"
-        icon={Music}
-        title="Your library is empty"
-        description="Uploads arrive here with their duration and tags read automatically."
-      />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {formatHours(musicSeconds)} of music · {countOf("jingle")} jingles · {countOf("ad")} ad beds ·{" "}
+            {countOf("news") + countOf("talk")} news and talk
+          </p>
+        </div>
+      </div>
+
+      <UploadPanel className="mt-8" />
+
+      {totalItems <= 1 && !q && !kind ? (
+        <EmptyState
+          className="mt-10"
+          icon={Music}
+          title="Your library is empty"
+          description="Upload music, jingles, ad beds and news above. Length and tags are read automatically."
+        />
+      ) : (
+        <section aria-label="Library items" className="mt-10">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <nav aria-label="Filter by kind" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
+              {FILTERS.map((k) => (
+                <Link
+                  key={k ?? "all"}
+                  href={hrefFor(k)}
+                  aria-current={kind === k ? "page" : undefined}
+                  className={cn(
+                    "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200",
+                    kind === k
+                      ? "border-amber/60 bg-amber/10 text-amber"
+                      : "border-border text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {k ? KIND_LABELS[k] : "All"}
+                </Link>
+              ))}
+            </nav>
+            <form role="search" className="relative md:w-72">
+              {kind ? <input type="hidden" name="kind" value={kind} /> : null}
+              <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                placeholder="Search title or artist"
+                aria-label="Search title or artist"
+                className="h-11 w-full rounded-full border border-border bg-surface pl-10 pr-4 text-sm placeholder:text-muted-foreground/70 focus:border-amber/60 focus:outline-none"
+              />
+            </form>
+          </div>
+
+          {data.length === 0 ? (
+            <p className="mt-10 text-center text-sm text-muted-foreground">Nothing matches that search.</p>
+          ) : (
+            <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
+              {data.map((a) => (
+                <AssetRow key={a.id} asset={a} />
+              ))}
+            </ul>
+          )}
+          {rows.length === 1000 ? (
+            <p className="mt-4 text-xs text-muted-foreground">Showing the newest 1000. Search to find older items.</p>
+          ) : null}
+        </section>
+      )}
     </>
   );
 }

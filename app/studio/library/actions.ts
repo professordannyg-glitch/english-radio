@@ -1,0 +1,103 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { eq } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
+import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
+import { getDb, schema } from "@/lib/db";
+import { assetFieldsFromProbe, isAudioMimeType, isUploadKind, parseAssetPatch } from "@/lib/library";
+
+export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const LIBRARY = "/studio/library";
+
+/** Called by the upload panel after the browser finished uploading to Blob. */
+export async function registerUpload(input: { url: string; kind: string; fileName: string }): Promise<ActionResult> {
+  await requireAdmin();
+  if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
+
+  let blob;
+  try {
+    blob = await getOwnBlob(input.url);
+  } catch {
+    return { ok: false, error: "That upload isn't in this station's storage." };
+  }
+  if (!blob.pathname.startsWith(`audio/${input.kind}/`) || !isAudioMimeType(blob.contentType)) {
+    await deleteBlob(blob.url);
+    return { ok: false, error: "That file isn't a supported audio upload." };
+  }
+
+  let fields;
+  try {
+    fields = assetFieldsFromProbe(await probeAudio(blob), input.fileName);
+  } catch {
+    fields = { error: `Couldn't read "${input.fileName}". It may be damaged or not really audio.` };
+  }
+  if ("error" in fields) {
+    await deleteBlob(blob.url);
+    return { ok: false, error: fields.error };
+  }
+
+  await getDb()
+    .insert(schema.assets)
+    .values({
+      kind: input.kind,
+      title: fields.title,
+      artist: fields.artist,
+      durationSec: fields.durationSec,
+      blobUrl: blob.url,
+      blobPathname: blob.pathname,
+      mimeType: blob.contentType,
+      sizeBytes: blob.size,
+    })
+    .onConflictDoNothing({ target: schema.assets.blobPathname });
+  revalidatePath(LIBRARY);
+  return { ok: true, message: fields.title };
+}
+
+export async function updateAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) return { ok: false, error: "Unknown item." };
+  const parsed = parseAssetPatch(form);
+  if (!parsed.ok) return parsed;
+
+  const db = getDb();
+  const [existing] = await db
+    .select({ isStationBed: schema.assets.isStationBed })
+    .from(schema.assets)
+    .where(eq(schema.assets.id, id))
+    .limit(1);
+  if (!existing) return { ok: false, error: "That item no longer exists." };
+  // The station bed keeps its kind; only its title can change.
+  const patch = existing.isStationBed ? { title: parsed.value.title } : parsed.value;
+  await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
+  revalidatePath(LIBRARY);
+  return { ok: true, message: "Saved" };
+}
+
+export async function deleteAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  if (!UUID.test(id)) return { ok: false, error: "Unknown item." };
+
+  const db = getDb();
+  const [asset] = await db
+    .select({ blobUrl: schema.assets.blobUrl, isStationBed: schema.assets.isStationBed })
+    .from(schema.assets)
+    .where(eq(schema.assets.id, id))
+    .limit(1);
+  if (!asset) return { ok: true };
+  if (asset.isStationBed) return { ok: false, error: "The station bed heals gaps, so it can't be deleted." };
+
+  // Timeline slots pointing here become NULL (ON DELETE SET NULL) and air the station bed.
+  await db.delete(schema.assets).where(eq(schema.assets.id, id));
+  try {
+    await deleteBlob(asset.blobUrl);
+  } catch {
+    // The row is gone; an orphaned file costs storage only.
+  }
+  revalidatePath(LIBRARY);
+  return { ok: true };
+}

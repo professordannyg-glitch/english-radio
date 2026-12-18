@@ -23,6 +23,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.94.0",
+    "music-metadata": "^13.6.1",
     "next": "15.5.31",
     "next-auth": "5.0.0-beta.32",
     "react": "19.1.0",

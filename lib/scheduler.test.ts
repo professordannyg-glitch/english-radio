@@ -12,6 +12,7 @@ import {
   dayStartUTCms,
   findSegmentIndex,
   formatDuration,
+  formatHours,
   formatStationDate,
   formatStationTime,
   resolveDaySlots,
@@ -326,5 +327,7 @@ describe("time labels in the station zone", () => {
     expect(formatDuration(205)).toBe("3:25");
     expect(formatDuration(3723)).toBe("1:02:03");
     expect(formatDuration(-4)).toBe("0:00");
+    expect(formatHours(120_000)).toBe("33 h 20 min");
+    expect(formatHours(719)).toBe("12 min");
   });
 });

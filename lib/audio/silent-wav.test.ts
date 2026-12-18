@@ -24,3 +24,12 @@ describe("silentWav", () => {
     expect(() => silentWav(1, 0)).toThrow();
   });
 });
+
+describe("silentWav with music-metadata (the upload probe library)", () => {
+  it("is read back with the right duration and format", async () => {
+    const { parseBuffer } = await import("music-metadata");
+    const meta = await parseBuffer(silentWav(60), { mimeType: "audio/wav" }, { duration: true });
+    expect(meta.format.duration).toBeCloseTo(60, 3);
+    expect(meta.format.sampleRate).toBe(8000);
+  });
+});

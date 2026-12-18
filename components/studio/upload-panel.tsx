@@ -1,0 +1,159 @@
+"use client";
+
+import { useId, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { upload } from "@vercel/blob/client";
+import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
+import { registerUpload } from "@/app/studio/library/actions";
+import { KIND_LABELS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
+import { cn } from "@/lib/utils";
+
+type ItemStatus = "queued" | "uploading" | "reading" | "done" | "error";
+interface QueueItem {
+  key: string;
+  name: string;
+  status: ItemStatus;
+  percent: number;
+  message?: string;
+}
+
+const MULTIPART_FROM_BYTES = 20 * 1024 * 1024;
+
+export function UploadPanel({ className }: { className?: string }) {
+  const router = useRouter();
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<UploadKind>("music");
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [, startTransition] = useTransition();
+
+  const patch = (key: string, next: Partial<QueueItem>) =>
+    setQueue((q) => q.map((item) => (item.key === key ? { ...item, ...next } : item)));
+
+  async function handleFiles(fileList: FileList | null) {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0 || busy) return;
+    const batchKind = kind;
+    const items = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, status: "queued" as const, percent: 0 }));
+    setQueue((q) => [...items, ...q].slice(0, 50));
+    setBusy(true);
+
+    for (const [i, file] of files.entries()) {
+      const key = items[i]!.key;
+      if (file.size > MAX_UPLOAD_BYTES) {
+        patch(key, { status: "error", message: "Larger than 200 MB." });
+        continue;
+      }
+      try {
+        patch(key, { status: "uploading" });
+        const blob = await upload(blobPathnameFor(batchKind, file.name), file, {
+          access: "public",
+          handleUploadUrl: "/api/upload",
+          clientPayload: batchKind,
+          contentType: file.type || undefined,
+          multipart: file.size > MULTIPART_FROM_BYTES,
+          onUploadProgress: ({ percentage }) => patch(key, { percent: Math.round(percentage) }),
+        });
+        patch(key, { status: "reading", percent: 100 });
+        const result = await registerUpload({ url: blob.url, kind: batchKind, fileName: file.name });
+        if (result.ok) {
+          patch(key, { status: "done", message: result.message });
+          startTransition(() => router.refresh());
+        } else {
+          patch(key, { status: "error", message: result.error });
+        }
+      } catch (error) {
+        patch(key, { status: "error", message: error instanceof Error ? error.message : "Upload failed." });
+      }
+    }
+    setBusy(false);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  return (
+    <section aria-label="Upload audio" className={cn("rounded-xl border border-border bg-surface p-4 sm:p-6", className)}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <fieldset className="flex flex-wrap gap-1" disabled={busy}>
+          <legend className="sr-only">Upload as</legend>
+          {UPLOAD_KINDS.map((k) => (
+            <label
+              key={k}
+              className={cn(
+                "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+                kind === k ? "border-amber/60 bg-amber/10 text-amber" : "border-border text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <input type="radio" name="upload-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
+              {KIND_LABELS[k]}
+            </label>
+          ))}
+        </fieldset>
+      </div>
+
+      <label
+        htmlFor={inputId}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          void handleFiles(e.dataTransfer.files);
+        }}
+        className={cn(
+          "mt-4 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors duration-200",
+          dragging ? "border-amber bg-amber/5" : "border-border hover:border-amber/50",
+          busy && "pointer-events-none opacity-60",
+        )}
+      >
+        <Upload aria-hidden className="size-5 text-amber" />
+        <span className="text-sm font-medium">
+          {busy ? "Uploading…" : `Drop files or choose ${KIND_LABELS[kind].toLowerCase()} to upload`}
+        </span>
+        <span className="text-xs text-muted-foreground">MP3, M4A, WAV, FLAC or OGG · up to 200 MB each</span>
+        <input
+          ref={inputRef}
+          id={inputId}
+          type="file"
+          accept="audio/*"
+          multiple
+          disabled={busy}
+          className="sr-only"
+          onChange={(e) => void handleFiles(e.target.files)}
+        />
+      </label>
+
+      {queue.length > 0 ? (
+        <ul aria-live="polite" className="mt-4 flex flex-col gap-2">
+          {queue.map((item) => (
+            <li key={item.key} className="flex items-center gap-3 text-xs">
+              {item.status === "done" ? (
+                <CheckCircle2 aria-label="Done" className="size-4 shrink-0 text-amber" />
+              ) : item.status === "error" ? (
+                <CircleAlert aria-label="Failed" className="size-4 shrink-0 text-destructive" />
+              ) : (
+                <LoaderCircle aria-label="In progress" className="size-4 shrink-0 animate-spin text-muted-foreground" />
+              )}
+              <span className="min-w-0 flex-1 truncate">{item.name}</span>
+              <span className={cn("shrink-0 text-muted-foreground", item.status === "error" && "text-destructive")}>
+                {item.status === "uploading"
+                  ? `${item.percent}%`
+                  : item.status === "reading"
+                    ? "Reading length…"
+                    : item.status === "queued"
+                      ? "Waiting"
+                      : item.status === "done"
+                        ? "Added"
+                        : item.message}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}

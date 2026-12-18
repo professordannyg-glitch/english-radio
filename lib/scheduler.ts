@@ -479,6 +479,13 @@ export function formatStationDate(dayIndex: number, epochUTCms: number, timeZone
     .replace(",", "");
 }
 
+/** "33 h 20 min" or "12 min" — a total amount of audio. */
+export function formatHours(totalSec: number): string {
+  const min = Math.max(0, Math.round(totalSec / 60));
+  const h = Math.floor(min / 60);
+  return h > 0 ? `${h} h ${min % 60} min` : `${min} min`;
+}
+
 /** "3:25" or "1:02:03" — a length of time. */
 export function formatDuration(totalSec: number): string {
   const s = Math.max(0, Math.round(totalSec));

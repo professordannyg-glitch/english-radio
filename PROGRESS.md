@@ -34,11 +34,11 @@
 - [x] 3.8 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P4 — Upload + library
-- [ ] 4.1 Blob upload route (Node runtime, auth-checked)
-- [ ] 4.2 music-metadata probe: duration, title, artist; store in `assets`
-- [ ] 4.3 /studio library: list, search, edit (kind, artist, weight), delete
-- [ ] 4.4 Empty state + skeleton for the library
-- [ ] 4.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
+- [x] 4.1 Blob upload route (Node runtime, auth-checked)
+- [x] 4.2 music-metadata probe: duration, title, artist; store in `assets`
+- [x] 4.3 /studio library: list, search, edit (kind, artist, weight), delete
+- [x] 4.4 Empty state + skeleton for the library
+- [x] 4.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P5 — 24-hour timeline builder  ⚠ budget cut line
 - [ ] 5.0 Check weekly budget; if tight, propose a vertical schedule list instead of drag-drop and let the owner decide

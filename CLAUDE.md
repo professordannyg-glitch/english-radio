@@ -215,10 +215,10 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** P3 done (pure scheduler + 36 scheduler tests). Build, lint and test (46 tests) green.
-- **Next:** P4, the upload pipeline (Blob + music-metadata) + library CRUD in /studio. Waiting for the owner's "go".
+- **Phase:** P4 done (Blob upload pipeline + library CRUD). Build, lint and test (54 tests) green.
+- **Next:** P5, the 24 h timeline builder, **the budget cut line**: before writing any drag-drop code, check the weekly budget and, if tight, offer in one sentence a simpler vertical schedule list. Waiting for the owner's "go".
 - **Location:** repo root is `D:\wave\wave` (D: is an external NTFS drive, "Elements"). `D:\wave` also holds the owner's unrelated Review 9 files; leave them alone. It moved here because the old session path broke the Windows 260-char limit.
-- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2, 56cdaf1) → `feat/p3-scheduler` (P3). Not merged, no remote yet.
+- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2, 56cdaf1) → `feat/p3-scheduler` (P3, 20f7e04) → `feat/p4-library` (P4). Not merged, no remote yet.
 - **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9 (strict + `noUncheckedIndexedAccess` + `allowImportingTsExtensions`), Vitest 5 (`vitest.config.mts`), ESLint 9, drizzle-orm 0.45 + drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2. `package.json` has `"type": "module"`.
 - **P1 (UI shell):** WAVE tokens in `app/globals.css` (`@theme inline`, `font-display`, `ease-wave`); Geist + **Unbounded** display face; hand-written shadcn (`components.json`, `cn`, re-themed Button); `EmptyState`, static `FrequencyLine`; routes `/` (`app/(listener)`), `/studio`, `/studio/library`, `/studio/timeline` with empty states and a studio skeleton.
 - **P2 (data + auth):**
@@ -234,6 +234,10 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
   - Programming: `autoProgramDay({dayIndex, music, jingles, ads, news, bed})` → `PlannedSlot[]` (news at :00, one ad at :15 and :45, jingle after 4 tracks, windows closed with a jingle or bed); `RotationPool`; `seededRandom`; `validateDay(day)` → violations.
   - Labels: `formatStationTime(dayIndex, sec, epoch, tz)`, `formatStationDate`, `formatDuration`.
   - Types: `AssetInfo`, `PlannedSlot`, `Segment`, `SegmentKind`, `HealReason`. P4–P6 map DB rows to these.
-- **Verified:** build/lint/test; `/studio` and `/studio/library` → 307 to `/login`; `/login` renders; `hash-password` runs; `db:seed` fails cleanly without env.
-- **Not verified yet (needs owner credentials):** `db:migrate`, `db:seed` and a real login against Neon + Blob. A local `.env.local` exists with only a random dev `AUTH_SECRET` + station vars (git-ignored).
+- **P4 (library):**
+  - Upload flow: `components/studio/upload-panel.tsx` (client) → `@vercel/blob/client` `upload()` to `audio/<kind>/<slug>` (random suffix, multipart over 20 MB, 200 MB max) using tokens from `app/api/upload/route.ts` (admin only, checks kind/pathname/mime) → server action `registerUpload` in `app/studio/library/actions.ts`: `head()` proves the blob is ours, `probeAudio` (`lib/blob.ts`, music-metadata `parseWebStream`, duration: true) reads duration/title/artist, then inserts. Unreadable or foreign files are deleted from Blob.
+  - `/studio/library` page (server): kind filter chips + search (`?kind=&q=`, ilike), totals line (`formatHours`), list of `AssetRow` (client: inline edit via `updateAsset`, two-step delete via `deleteAsset`; station bed locked: title only, no delete). Loading skeleton in `app/studio/library/loading.tsx`.
+  - Pure helpers + tests: `lib/library.ts` (`UPLOAD_KINDS`, `KIND_LABELS`, mime list, `blobPathnameFor`, `assetFieldsFromProbe`, `parseAssetPatch`, `parseLibraryQuery`). Upload kinds exclude `bed` (seeded only).
+- **Verified:** build/lint/test; `POST /api/upload` anonymous → 401; music-metadata reads the generated WAV as 60 s; `/studio` and `/studio/library` → 307 to `/login`; `/login` renders; `hash-password` runs; `db:seed` fails cleanly without env.
+- **Not verified yet (needs owner credentials):** `db:migrate`, `db:seed`, a real login, and a real upload/edit/delete against Neon + Blob. A local `.env.local` exists with only a random dev `AUTH_SECRET` + station vars (git-ignored).
 - **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection: "unable to verify the first certificate"); falls back locally, fine on Vercel (`NODE_OPTIONS=--use-system-ca` may fix it). pnpm on D: can hit transient `copyfile UNKNOWN` errors; rerun the install. Peer warning: vitest wants @types/node ≥22 (we have 20); harmless.
