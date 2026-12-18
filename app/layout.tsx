@@ -12,8 +12,8 @@ const display = Unbounded({
 });
 
 export const metadata: Metadata = {
-  title: { default: "WAVE", template: "%s · WAVE" },
-  description: "A personal internet radio station, on air around the clock.",
+  title: { default: "Professor Denny English Radio", template: "%s · Professor Denny English Radio" },
+  description: "Free 24-hour English radio for learners everywhere, from beginner to advanced.",
 };
 
 export const viewport: Viewport = {

@@ -1,4 +1,4 @@
-// WAVE scheduler: the ONLY place with scheduling and date math.
+// Station scheduler: the ONLY place with scheduling and date math.
 // Pure functions: no DB, no network, no Date.now(). The current time is always passed in.
 
 export const DAY_SEC = 86_400;
@@ -451,7 +451,51 @@ export function validateDay(day: readonly Segment[], artistWindowSec = ARTIST_WI
 }
 
 // ---------------------------------------------------------------------------
-// 5. Time labels (rendered in the station time zone, never in components)
+// 5. Learning levels: one level per hour, cycling every 4 hours (24 % 4 === 0, so days line up)
+// ---------------------------------------------------------------------------
+
+export const LEVELS = ["beginner", "elementary", "intermediate", "advanced"] as const;
+export type Level = (typeof LEVELS)[number];
+export const LEVEL_LABELS: Record<Level, string> = {
+  beginner: "Beginner",
+  elementary: "Elementary",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+};
+
+export function levelAt(secondsOfDay: number): Level {
+  const hour = Math.floor(Math.min(Math.max(secondsOfDay, 0), DAY_SEC - 1) / 3600);
+  return LEVELS[hour % LEVELS.length]!;
+}
+
+/** Seconds of day when the next hour (and therefore the next level) starts; DAY_SEC at the last hour. */
+export function nextLevelStartSec(secondsOfDay: number): number {
+  return Math.min(DAY_SEC, (Math.floor(secondsOfDay / 3600) + 1) * 3600);
+}
+
+export interface HourSlot {
+  startUTCms: number;
+  level: Level;
+  isNow: boolean;
+}
+
+/** The current hour and the following ones, as absolute instants (render them in any time zone). */
+export function upcomingHours(clock: DayClock, epochUTCms: number, count = 24): HourSlot[] {
+  const currentHourStart = dayStartUTCms(clock.dayIndex, epochUTCms) + Math.floor(clock.secondsOfDay / 3600) * 3_600_000;
+  return Array.from({ length: count }, (_, i) => {
+    const startUTCms = currentHourStart + i * 3_600_000;
+    const c = dayClock(startUTCms, epochUTCms);
+    return { startUTCms, level: levelAt(c.secondsOfDay), isNow: i === 0 };
+  });
+}
+
+/** "14:00" in the listener's own zone (timeZone undefined = the device zone). */
+export function formatLocalTime(utcMs: number, timeZone?: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(utcMs);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Time labels (rendered in the station time zone, never in components)
 // ---------------------------------------------------------------------------
 
 /** "14:05" — wall-clock time in the station zone for a point in a station day. */

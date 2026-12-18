@@ -14,16 +14,16 @@
 - [x] Direction change — CLAUDE.md (mission, level blocks, copyright, free tiers, branding) and this plan rewritten
 
 ## L1 — Rebrand + listener player MVP (first: what listeners hear and see)
-- [ ] 1.1 Rename "WAVE" → "Professor Denny English Radio" everywhere (metadata, home, studio, login, manifest name); home one-liner for learners
-- [ ] 1.2 Cached day: `lib/station.ts` builds today's segments once (Next data cache, tag `schedule`, long TTL, rollover at station midnight); timeline saves call `revalidateTag`; listeners never hit Neon directly
-- [ ] 1.3 `/api/now` returns clock + cached segments with CDN caching (`s-maxage`), and server time for clock offset
-- [ ] 1.4 Home page server-renders the true state: hero player (play/pause), live pill, now/next, **current level** + when the next level starts
-- [ ] 1.5 Frequency line = segment progress (rAF) and reacts to the audio (Web Audio analyser, reduced-motion safe)
-- [ ] 1.6 Re-sync every 60 s + on `visibilitychange`; pause sync while hidden; never proxy audio
-- [ ] 1.7 Autoplay-blocked overlay ("Tap to listen"), offline + reconnecting states
-- [ ] 1.8 Media Session API (lock-screen title, level, play/pause)
-- [ ] 1.9 Simple "Today" list by hour/level, shown in the listener's own time zone (scheduler helper, read-only)
-- [ ] 1.10 build / lint / test green → commit → CLAUDE.md current state → /compact
+- [x] 1.1 Rename "WAVE" → "Professor Denny English Radio" everywhere (metadata, home, studio, login, manifest name); home one-liner for learners
+- [x] 1.2 Cached day: `lib/station.ts` builds today's segments once (Next data cache, tag `schedule`, long TTL, rollover at station midnight); timeline saves call `revalidateTag`; listeners never hit Neon directly
+- [x] 1.3 `/api/now` returns clock + cached segments with CDN caching (`s-maxage`), and server time for clock offset
+- [x] 1.4 Home page server-renders the true state: hero player (play/pause), live pill, now/next, **current level** + when the next level starts
+- [x] 1.5 Frequency line = segment progress (rAF) and reacts to the audio (Web Audio analyser, reduced-motion safe)
+- [x] 1.6 Re-sync every 60 s + on `visibilitychange`; pause sync while hidden; never proxy audio (audio plays straight from storage)
+- [x] 1.7 Autoplay-blocked overlay ("Tap to listen"), offline + reconnecting states
+- [x] 1.8 Media Session API (lock-screen title, level, play/pause)
+- [x] 1.9 Simple "Today" list by hour/level, shown in the listener's own time zone (scheduler helper, read-only)
+- [x] 1.10 build / lint / test green → commit → CLAUDE.md current state → /compact
 
 ## L2 — Learning-block programming (makes the day sound like the new station)
 - [ ] 2.1 Migration: asset kinds `lesson | station_id | phrase | promo | bed` (+ optional `music_bed`), new `level` column; map old kinds (music/talk/news → lesson, jingle → station_id, ad → promo)

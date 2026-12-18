@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { auth, signIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { StationName } from "@/components/station-name";
 
 export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Sign in" };
@@ -30,8 +31,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6">
-      <h1 className="font-display text-3xl font-bold tracking-tight">
-        WAVE<span className="text-amber">.</span>
+      <h1 className="text-3xl">
+        <StationName />
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">Sign in to the studio.</p>
       <form action={login} className="mt-10 flex flex-col gap-4">

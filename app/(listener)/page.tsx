@@ -1,33 +1,50 @@
 import Link from "next/link";
 import { Radio, SlidersHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/empty-state";
-import { FrequencyLine } from "@/components/player/frequency-line";
+import { StationPlayer } from "@/components/player/station-player";
+import { StationName } from "@/components/station-name";
+import { Button } from "@/components/ui/button";
+import { serverEnv } from "@/lib/env";
+import { dayClock } from "@/lib/scheduler";
+import { getPlayerSchedule } from "@/lib/station";
 
-export default function ListenerHome() {
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export default async function ListenerHome() {
+  const { epochUTCms } = serverEnv.station();
+  const serverNowUTCms = Date.now();
+  const schedule = await getPlayerSchedule(dayClock(serverNowUTCms, epochUTCms).dayIndex);
+
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-6 pb-10 pt-16 sm:pt-24">
-      <header className="flex items-center justify-between">
-        <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">
-          WAVE<span className="text-amber">.</span>
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-6 pb-10 pt-14 sm:pt-20">
+      <header>
+        <h1 className="text-4xl sm:text-5xl">
+          <StationName />
         </h1>
-        <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground" />
-          Off air
-        </span>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
+          Free English radio for learners everywhere: beginner to advanced, 24 hours a day.
+        </p>
       </header>
 
-      <section aria-label="Station" className="mt-16 sm:mt-24">
-        <FrequencyLine progress={0} />
+      {schedule ? (
+        <StationPlayer initial={schedule} serverNowUTCms={serverNowUTCms} epochUTCms={epochUTCms} />
+      ) : (
         <EmptyState
-          className="mt-10"
+          className="mt-14"
           icon={Radio}
-          title="No programme scheduled yet"
-          description="The station goes on air as soon as a day is programmed in the studio. Every listener then hears the same moment."
+          title="We're getting the studio ready"
+          description="The station goes on air as soon as the first day is programmed. Every listener then hears the same moment."
         />
-      </section>
+      )}
 
-      <footer className="mt-auto pt-16">
+      <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-16 text-sm text-muted-foreground">
+        <p>
+          Learn more with Professor Denny at{" "}
+          <a href="https://falaemcena.com" className="text-foreground underline-offset-4 hover:underline">
+            falaemcena.com
+          </a>
+        </p>
         <Button asChild variant="ghost" size="sm">
           <Link href="/studio">
             <SlidersHorizontal />

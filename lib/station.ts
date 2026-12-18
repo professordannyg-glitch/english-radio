@@ -1,0 +1,96 @@
+// The airable day, built once per day and cached, so listener traffic never wakes the database.
+import { unstable_cache } from "next/cache";
+import { and, asc, eq, inArray } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { buildDay, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
+
+export const SCHEDULE_TAG = "schedule";
+
+export interface StationAudio {
+  url: string;
+  durationSec: number;
+}
+
+/** Everything a listener's browser needs to play a day on its own. */
+export interface DaySchedule {
+  dayIndex: number;
+  version: string;
+  segments: Segment[];
+  audio: Record<string, StationAudio>;
+}
+
+export interface PlayerSchedule extends DaySchedule {
+  nextDayFirst: Segment | null;
+}
+
+async function buildSchedule(dayIndex: number): Promise<DaySchedule | null> {
+  const db = getDb();
+  const { assets, templates, templateSegments, dayOverrides } = schema;
+
+  const [override] = await db
+    .select({ templateId: dayOverrides.templateId })
+    .from(dayOverrides)
+    .where(eq(dayOverrides.dayIndex, dayIndex))
+    .limit(1);
+  let templateId = override?.templateId;
+  if (!templateId) {
+    const [def] = await db
+      .select({ id: templates.id })
+      .from(templates)
+      .where(and(eq(templates.isDefault, true), eq(templates.isOverride, false)))
+      .limit(1);
+    templateId = def?.id;
+  }
+  const [bedRow] = await db.select().from(assets).where(eq(assets.isStationBed, true)).limit(1);
+  if (!templateId || !bedRow) return null;
+
+  const rows = await db
+    .select()
+    .from(templateSegments)
+    .where(eq(templateSegments.templateId, templateId))
+    .orderBy(asc(templateSegments.position));
+  const ids = [...new Set(rows.map((r) => r.assetId).filter((id): id is string => id !== null))];
+  const used = ids.length ? await db.select().from(assets).where(inArray(assets.id, ids)) : [];
+
+  const toInfo = (a: typeof bedRow): AssetInfo => ({
+    id: a.id,
+    kind: a.kind,
+    title: a.title,
+    artist: a.artist,
+    durationSec: a.durationSec,
+    weight: a.weight,
+  });
+  const slots: PlannedSlot[] = rows.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    assetId: r.assetId,
+    startSec: r.startSec,
+    durationSec: r.durationSec,
+  }));
+  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow));
+
+  const audio: Record<string, StationAudio> = {};
+  for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
+  return { dayIndex, version: `${dayIndex}-${Date.now().toString(36)}`, segments, audio };
+}
+
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v1"], {
+  tags: [SCHEDULE_TAG],
+  revalidate: 6 * 3600,
+});
+
+/** Cached day; null when nothing is programmed yet or the database is unreachable (the station shows "off air"). */
+export async function getDaySchedule(dayIndex: number): Promise<DaySchedule | null> {
+  try {
+    return await cachedSchedule(dayIndex);
+  } catch (error) {
+    console.error("[station] could not build the day schedule:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
+export async function getPlayerSchedule(dayIndex: number): Promise<PlayerSchedule | null> {
+  const [today, tomorrow] = await Promise.all([getDaySchedule(dayIndex), getDaySchedule(dayIndex + 1)]);
+  if (!today) return null;
+  return { ...today, nextDayFirst: tomorrow?.segments[0] ?? null };
+}

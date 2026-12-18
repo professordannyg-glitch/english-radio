@@ -4,7 +4,6 @@
 >
 > **Resume a session with:** "read CLAUDE.md and PROGRESS.md, then continue from the first unchecked item".
 > This file is the permanent memory. Read it once and trust it. Do not re-read the repo "to be safe".
-> (Code still uses the working name "WAVE" in places until the rebrand step in PROGRESS.md renames it.)
 
 ---
 
@@ -43,13 +42,15 @@ All paths are relative to the repo root (`D:\wave\wave`).
 app/
   (listener)/            public station: / (player + today's schedule)
   studio/                admin (auth-gated): library, timeline
-  api/now/route.ts       station state (clock + cached day; see §4)
+  api/now/route.ts       time sync + schedule version (reads the cache only; see §4)
+  api/schedule/route.ts  the whole day for the player (CDN-cached when ?v= matches)
   api/upload/route.ts    Blob client-upload tokens (admin only)
 components/ ui/ player/ studio/
 lib/
   scheduler.ts (+ test)  THE ONLY place with scheduling / date math (pure)
   timeline.ts (+ test)   pure timeline-builder helpers
   library.ts (+ test)    pure library helpers
+  station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
 drizzle/                 migrations
 scripts/seed.ts, scripts/hash-password.ts
@@ -82,7 +83,7 @@ Pure functions: inputs in, values out, no DB, no `Date.now()` inside.
 - Beds loop their file (`loop: true`, `audioOffsetSec()` wraps).
 
 ### 5.3 Client sync and seek rules (unchanged)
-- Server renders the true state on first paint; client advances with `requestAnimationFrame`; re-syncs every 30 s and on `visibilitychange` (against the **cached** endpoint, §4), using the server time from the response.
+- Server renders the true state on first paint; a 250 ms tick follows the clock (rAF draws the line); re-syncs `/api/now` every 60 s while visible and on `visibilitychange`, correcting device-clock offset by half the round trip; audio drifting > 1.5 s is re-seeked. A new `version` or a new day fetches `/api/schedule`.
 - `ALLOW_SEEK_FORWARD=false`. Catch-up into today's aired items is allowed; reaching live snaps back to live.
 
 ### 5.4 Programming blocks by level (NEW: replaces the music rotation)
@@ -107,7 +108,10 @@ Four learning levels, each a block of one full hour, **cycling every 4 hours**. 
 
 **Data model change (planned):** asset kinds become `lesson | station_id | phrase | promo | bed` (plus optional `music_bed` for royalty-free beds), and assets get a `level` column (`beginner | elementary | intermediate | advanced | null`). One Drizzle migration maps old kinds: `music`/`talk`/`news` → `lesson`, `jingle` → `station_id`, `ad` → `promo`.
 
-### 5.5 Time labels
+### 5.5 Levels in code (as built, L1)
+`LEVELS`, `LEVEL_LABELS`, `levelAt(secondsOfDay)` (hour % 4), `nextLevelStartSec`, `upcomingHours(clock, epoch, n)` (absolute instants), `formatLocalTime(utcMs, zone?)` for the listener's own zone.
+
+### 5.6 Time labels
 Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStationDate`, `formatClock`, `formatDuration`, `formatHours`), never in components.
 
 ---
@@ -183,17 +187,18 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** P1–P5 of the original WAVE plan are done. **Direction changed on 18 Dec 2026** to Professor Denny English Radio. This file and PROGRESS.md were rewritten; no app code has changed yet.
-- **Next:** L1 in PROGRESS.md (rebrand + listener player MVP), after the owner's "go".
-- **Location / git:** repo root `D:\wave\wave` (external NTFS drive "Elements"; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain: `master` → `feat/p1-scaffold` (6375521) → `feat/p2-database` (56cdaf1) → `feat/p3-scheduler` (20f7e04) → `feat/p4-library` (7c31f99) → `feat/p5-timeline` (308f51b). Not merged, no remote.
+- **Phase:** L1 done (rebrand + listener player MVP). **Next:** L2 (learning-block programming), after the owner's "go".
+- **Location / git:** repo root `D:\wave\wave` (external drive; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain, not merged, no remote: `master` → `feat/p1-scaffold` → `feat/p2-database` → `feat/p3-scheduler` → `feat/p4-library` → `feat/p5-timeline` (308f51b; direction-change docs 6b036eb) → `feat/l1-listener`.
 - **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9, Vitest 5, ESLint 9, drizzle-orm 0.45 / drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2, music-metadata 13.6. `package.json` has `"type": "module"`.
-- **What exists (code still says "WAVE"):**
-  - UI shell: tokens in `app/globals.css`, Geist + Unbounded, re-themed Button, `EmptyState`, static `FrequencyLine`; `/` is an "Off air" placeholder.
-  - Data + auth: schema (users, assets [kind enum music/jingle/ad/news/talk/bed, weight, is_station_bed], templates [is_default, is_override], template_segments, day_overrides, listen_heartbeats), migration `0000`, lazy `getDb()`, scrypt passwords, Auth.js credentials + `requireAdmin()`, `/login`, `/studio` gated in its layout. Scripts `hash-password`, `db:generate`, `db:migrate`, `db:seed` (admin, 60 s silent bed in Blob, "Demo day" template).
-  - Scheduler: day clock, `buildDay` + healing, seek rules, `autoProgramDay` (**music-centric: to be rewritten for level blocks, §5.4**), `RotationPool`, `validateDay`, label helpers. 
-  - Library: client uploads to Blob via `/api/upload`, `registerUpload` probes with music-metadata, search/filter/edit/delete.
-  - Timeline: drag-drop 24 h builder, auto-program, templates, today-only override (`db.batch`).
-- **Tests:** 63 passing (env, password, silent WAV + probe, scheduler, library, timeline).
-- **Not verified (needs owner credentials):** migrate, seed, login, real upload/save against Neon + Blob. `.env.local` holds only a random dev `AUTH_SECRET` + station vars (git-ignored).
-- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. pnpm on D: can hit transient `copyfile UNKNOWN`; rerun. vitest peer warning on @types/node 20 (harmless).
-- **Open owner decisions:** (1) audio storage: Vercel Blob vs Cloudflare R2 (§8); (2) Vercel Hobby commercial-use question (§8); (3) exact hour clock and 4-hour level cycle (§5.4) as proposed.
+- **Listener side (L1):**
+  - `lib/station.ts`: `getDaySchedule(dayIndex)` builds the day (override → default template → `buildDay` with the station bed) inside `unstable_cache` (tag `schedule`, 6 h revalidate); returns null when unprogrammed or the DB is unreachable. `getPlayerSchedule` adds tomorrow's first segment. Timeline saves and library edits/deletes call `revalidateTag("schedule")`.
+  - `/` server-renders `StationPlayer` (or a "getting the studio ready" empty state) with the one-liner and a falaemcena.com footer link.
+  - `components/player/station-player.tsx`: play/pause (always rejoins live), live pill, level pill, now/next, elapsed/remaining, drift correction, segment hand-off, retry with back-off, offline/reconnecting messages (only after a 2 s stall), "Tap to listen" overlay when autoplay is blocked, Media Session metadata + actions.
+  - `frequency-line.tsx`: canvas line, amber = aired; waves with a Web Audio analyser when the audio host sends CORS headers (falls back to a flat moving line; reduced motion = flat).
+  - `today-list.tsx`: next 24 hours by level in the listener's own time zone, rendered after mount.
+  - `components/station-name.tsx`: the name in the display face (`compact` = "Prof. Denny Radio." for the studio header). Metadata, login and studio renamed.
+- **Earlier work (P1–P5, still valid):** tokens + fonts, Drizzle schema (asset kinds are still the old music/jingle/ad/news/talk/bed until L2) + migration `0000`, scrypt + Auth.js `requireAdmin()`, seed + hash scripts, pure scheduler (`autoProgramDay` still music-centric, to be rewritten in L2), Blob upload library, drag-drop timeline with templates and today-only override.
+- **Tests:** 67 passing (scheduler now covers the level cycle and local times).
+- **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. **Not verified:** the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and anything needing Neon/Blob credentials (migrate, seed, login, upload, save).
+- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
+- **Open owner decisions:** (1) audio storage: Vercel Blob vs Cloudflare R2 (§8); (2) Vercel Hobby commercial-use question (§8).

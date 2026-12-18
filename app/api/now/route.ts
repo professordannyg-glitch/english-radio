@@ -1,27 +1,25 @@
 import { NextResponse } from "next/server";
+import { serverEnv } from "@/lib/env";
+import { dayClock } from "@/lib/scheduler";
+import { getDaySchedule } from "@/lib/station";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Station state as listeners re-sync to it. The shape is final; the values come from the scheduler in P3/P6. */
+/** Time sync for listeners. Reads only the cached schedule (never the database per request). */
 export type NowResponse = {
   serverNowUTCms: number;
-  status: "on_air" | "unprogrammed";
-  dayIndex: number | null;
-  secondsOfDay: number | null;
-  current: null | { segmentId: string; kind: string; title: string; startSec: number; endSec: number; seekOffsetSec: number; audioUrl: string };
-  next: null | { segmentId: string; kind: string; title: string; startSec: number };
+  dayIndex: number;
+  secondsOfDay: number;
+  /** Changes when the admin saves the timeline; the client then refetches /api/schedule. */
+  version: string | null;
 };
 
-export function GET() {
-  // No programmed day exists until the database (P2) and scheduler (P3) land, so the honest answer is "unprogrammed".
-  const body: NowResponse = {
-    serverNowUTCms: Date.now(),
-    status: "unprogrammed",
-    dayIndex: null,
-    secondsOfDay: null,
-    current: null,
-    next: null,
-  };
+export async function GET() {
+  const { epochUTCms } = serverEnv.station();
+  const serverNowUTCms = Date.now();
+  const clock = dayClock(serverNowUTCms, epochUTCms);
+  const schedule = await getDaySchedule(clock.dayIndex);
+  const body: NowResponse = { serverNowUTCms, ...clock, version: schedule?.version ?? null };
   return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
 }

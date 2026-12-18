@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { SCHEDULE_TAG } from "@/lib/station";
 import { and, eq, ne } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
@@ -88,6 +89,7 @@ export async function saveTemplate(input: {
   }
   await replaceSegments(templateId, parsed.slots, extra);
   revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true, templateId, message: input.makeDefault ? `Saved "${name}" as the default day` : `Saved "${name}"` };
 }
 
@@ -117,6 +119,7 @@ export async function saveTodayOverride(input: { slots: unknown }): Promise<Save
   }
   await replaceSegments(templateId, parsed.slots, [updateTemplate(templateId, { updatedAt: new Date() })]);
   revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true, templateId, message: "Saved today's override. It airs until midnight." };
 }
 
@@ -130,5 +133,6 @@ export async function removeTodayOverride(): Promise<SaveResult> {
     .limit(1);
   if (existing) await db.delete(schema.templates).where(eq(schema.templates.id, existing.templateId)); // cascades
   revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true, templateId: existing?.templateId ?? "", message: "Today follows the default template again." };
 }

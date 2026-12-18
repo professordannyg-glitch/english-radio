@@ -12,6 +12,10 @@ import {
   dayStartUTCms,
   findSegmentIndex,
   formatClock,
+  formatLocalTime,
+  levelAt,
+  nextLevelStartSec,
+  upcomingHours,
   formatDuration,
   formatHours,
   formatStationDate,
@@ -334,5 +338,40 @@ describe("time labels in the station zone", () => {
     expect(formatHours(0)).toBe("0 min");
     expect(formatClock(14 * 3600 + 5 * 60 + 30.9)).toBe("14:05:30");
     expect(formatClock(0)).toBe("00:00:00");
+  });
+});
+
+describe("learning levels", () => {
+  it("cycles beginner → advanced every 4 hours, 6 times a day", () => {
+    expect(levelAt(0)).toBe("beginner");
+    expect(levelAt(3599)).toBe("beginner");
+    expect(levelAt(3600)).toBe("elementary");
+    expect(levelAt(2 * 3600 + 5)).toBe("intermediate");
+    expect(levelAt(3 * 3600)).toBe("advanced");
+    expect(levelAt(4 * 3600)).toBe("beginner");
+    expect(levelAt(23 * 3600 + 3599)).toBe("advanced");
+    const perLevel = new Map<string, number>();
+    for (let h = 0; h < 24; h++) perLevel.set(levelAt(h * 3600), (perLevel.get(levelAt(h * 3600)) ?? 0) + 1);
+    expect([...perLevel.values()]).toEqual([6, 6, 6, 6]);
+  });
+
+  it("finds when the next level starts", () => {
+    expect(nextLevelStartSec(0)).toBe(3600);
+    expect(nextLevelStartSec(3599.5)).toBe(3600);
+    expect(nextLevelStartSec(23 * 3600 + 10)).toBe(DAY_SEC);
+  });
+
+  it("lists upcoming hours across midnight as absolute instants", () => {
+    const clock = dayClock(EPOCH + 22 * 3_600_000 + 1234, EPOCH);
+    const hours = upcomingHours(clock, EPOCH, 4);
+    expect(hours.map((h) => h.level)).toEqual(["intermediate", "advanced", "beginner", "elementary"]);
+    expect(hours[0]).toMatchObject({ startUTCms: EPOCH + 22 * 3_600_000, isNow: true });
+    expect(hours[2]!.startUTCms).toBe(EPOCH + DAY_MS);
+  });
+
+  it("formats local times in any zone", () => {
+    expect(formatLocalTime(EPOCH, "America/Sao_Paulo")).toBe("00:00");
+    expect(formatLocalTime(EPOCH, "Europe/London")).toBe("03:00");
+    expect(formatLocalTime(EPOCH, "Asia/Tokyo")).toBe("12:00");
   });
 });

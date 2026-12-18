@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { SCHEDULE_TAG } from "@/lib/station";
 import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
@@ -74,6 +75,7 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
   const patch = existing.isStationBed ? { title: parsed.value.title } : parsed.value;
   await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
   revalidatePath(LIBRARY);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true, message: "Saved" };
 }
 
@@ -99,5 +101,6 @@ export async function deleteAsset(_prev: ActionResult | null, form: FormData): P
     // The row is gone; an orphaned file costs storage only.
   }
   revalidatePath(LIBRARY);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true };
 }

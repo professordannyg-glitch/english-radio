@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LogOut } from "lucide-react";
 import { auth, signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { StationName } from "@/components/station-name";
 
 export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Studio" };
@@ -25,8 +26,8 @@ export default async function StudioLayout({ children }: Readonly<{ children: Re
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-8 px-6">
-          <Link href="/studio" className="font-display text-lg font-bold tracking-tight">
-            WAVE<span className="text-amber">.</span>
+          <Link href="/studio" className="shrink-0 text-lg">
+            <StationName compact />
             <span className="ml-2 align-middle font-sans text-xs font-medium uppercase tracking-widest text-muted-foreground">
               Studio
             </span>
