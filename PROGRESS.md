@@ -17,11 +17,11 @@
 - [x] 1.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P2 — Database
-- [ ] 2.1 Drizzle schema: users, assets (kind, artist, weight, durationSec, blobUrl), templates, template_segments, day_overrides, listen_heartbeats
-- [ ] 2.2 Neon client (Node runtime) + first migration
-- [ ] 2.3 Seed script: admin user from env, demo template, silent station bed
-- [ ] 2.4 Auth.js credentials provider, /studio gated
-- [ ] 2.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
+- [x] 2.1 Drizzle schema: users, assets (kind, artist, weight, durationSec, blobUrl), templates, template_segments, day_overrides, listen_heartbeats
+- [x] 2.2 Neon client (Node runtime) + first migration
+- [x] 2.3 Seed script: admin user from env, demo template, silent station bed
+- [x] 2.4 Auth.js credentials provider, /studio gated
+- [x] 2.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P3 — Scheduler (pure) + tests
 - [ ] 3.1 Day-clock math: dayIndex, secondsOfDay, currentSeg (binary search), seekOffset, next (with day wrap)

@@ -1,14 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
+import { auth, signOut } from "@/lib/auth";
+import { Button } from "@/components/ui/button";
 
+export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Studio" };
+
+async function logout() {
+  "use server";
+  await signOut({ redirectTo: "/" });
+}
 
 const nav = [
   { href: "/studio/library", label: "Library" },
   { href: "/studio/timeline", label: "Timeline" },
 ];
 
-export default function StudioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+// Auth gate lives here (Node runtime), not in middleware. Server actions still call requireAdmin().
+export default async function StudioLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  if (!(await auth())?.user) redirect("/login");
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur">
@@ -33,6 +45,11 @@ export default function StudioLayout({ children }: Readonly<{ children: React.Re
           <Link href="/" className="ml-auto text-sm text-muted-foreground hover:text-foreground">
             Listen
           </Link>
+          <form action={logout}>
+            <Button type="submit" variant="ghost" size="icon" aria-label="Sign out">
+              <LogOut />
+            </Button>
+          </form>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 py-12">{children}</main>

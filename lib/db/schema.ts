@@ -1,0 +1,101 @@
+// Drizzle schema. Imported by Next code and by scripts run with plain Node, so no "@/..." imports here.
+import {
+  bigserial,
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+export const assetKind = pgEnum("asset_kind", ["music", "jingle", "ad", "news", "talk", "bed"]);
+export type AssetKind = (typeof assetKind.enumValues)[number];
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  passwordHash: text("password_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const assets = pgTable(
+  "assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: assetKind("kind").notNull(),
+    title: text("title").notNull(),
+    artist: text("artist"),
+    durationSec: doublePrecision("duration_sec").notNull(),
+    /** Rotation weight, 0–2. Low weight = deprioritised by auto-programming. */
+    weight: doublePrecision("weight").notNull().default(1),
+    blobUrl: text("blob_url").notNull(),
+    blobPathname: text("blob_pathname").notNull().unique(),
+    mimeType: text("mime_type").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    /** The silent station bed used to heal gaps. Exactly one asset should have this set. */
+    isStationBed: boolean("is_station_bed").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("assets_kind_idx").on(t.kind), index("assets_artist_idx").on(t.artist)],
+);
+
+export const templates = pgTable("templates", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  /** The template that airs on days without an override. */
+  isDefault: boolean("is_default").notNull().default(false),
+  /** Hidden templates that only back a today-only override. */
+  isOverride: boolean("is_override").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const templateSegments = pgTable(
+  "template_segments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    templateId: uuid("template_id")
+      .notNull()
+      .references(() => templates.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    kind: assetKind("kind").notNull(),
+    /** Null when the asset was deleted: the scheduler heals the slot with the station bed. */
+    assetId: uuid("asset_id").references(() => assets.id, { onDelete: "set null" }),
+    startSec: doublePrecision("start_sec").notNull(),
+    durationSec: doublePrecision("duration_sec").notNull(),
+  },
+  (t) => [uniqueIndex("template_segments_template_position_idx").on(t.templateId, t.position)],
+);
+
+export const dayOverrides = pgTable("day_overrides", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Station day number (see the scheduler's dayIndex). */
+  dayIndex: integer("day_index").notNull().unique(),
+  templateId: uuid("template_id")
+    .notNull()
+    .references(() => templates.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const listenHeartbeats = pgTable(
+  "listen_heartbeats",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    listenerId: text("listener_id").notNull(),
+    dayIndex: integer("day_index").notNull(),
+    secondsOfDay: doublePrecision("seconds_of_day").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("listen_heartbeats_created_at_idx").on(t.createdAt)],
+);
+
+export type User = typeof users.$inferSelect;
+export type Asset = typeof assets.$inferSelect;
+export type Template = typeof templates.$inferSelect;
+export type TemplateSegment = typeof templateSegments.$inferSelect;
+export type DayOverride = typeof dayOverrides.$inferSelect;

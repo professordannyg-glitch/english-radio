@@ -211,16 +211,18 @@ Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helpe
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** P1 done (scaffold, tokens, theme, empty routes). Build, lint and test green.
-- **Next:** P2, the Drizzle schema + migration + seed script + Auth.js. Waiting for the owner's "go".
-- **Repo:** the git repo is the `wave/` folder (the session folder above it also holds unrelated files). Work is on branch `feat/p1-scaffold`, branched from `master` (the create-next-app initial commit).
-- **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TypeScript 5.9 (strict + `noUncheckedIndexedAccess`), Vitest 5 (`vitest.config.mts`), ESLint 9 flat config.
-- **Built so far:**
-  - `app/globals.css`: WAVE tokens (CSS variables mapped through `@theme inline`), `font-display`, `ease-wave`, reduced-motion guard.
-  - `app/layout.tsx`: Geist + Geist Mono, with **Unbounded** as the display face for the station name.
-  - Hand-written shadcn setup (`components.json`, `lib/utils.ts` `cn`, re-themed `components/ui/button.tsx`). Add further shadcn components with `pnpm dlx shadcn@latest add <name>`, then restyle them.
-  - `components/empty-state.tsx`, plus `components/player/frequency-line.tsx` (static SVG; P6 makes it react to the audio).
-  - Routes: `/` is `app/(listener)/page.tsx`, plus `/studio`, `/studio/library` and `/studio/timeline` (all with empty states, and `studio/loading.tsx` as a skeleton). `/api/now` returns the final `NowResponse` shape with `status: "unprogrammed"`.
-  - `lib/env.ts`: typed env with lazy secrets, tested in `lib/env.test.ts`. `.env.example` is complete and commented (and un-ignored in `.gitignore`).
-- **Known issues:** on this PC the dev server can't download Google Fonts ("unable to verify the first certificate"), probably antivirus or proxy TLS inspection, so it falls back to system fonts locally. The code itself is fine and Vercel builds aren't affected. If it matters locally, try `NODE_OPTIONS=--use-system-ca`.
-- **Not yet installed** (added in their phase): drizzle, @neondatabase/serverless, @vercel/blob, next-auth, music-metadata, framer-motion, hls.js.
+- **Phase:** P2 done (schema, migration, seed, Auth.js). Build, lint and test (10 tests) green.
+- **Next:** P3, `lib/scheduler.ts` + Vitest tests. Waiting for the owner's "go".
+- **Location:** repo root is `D:\wave\wave` (D: is an external NTFS drive, "Elements"). `D:\wave` also holds the owner's unrelated Review 9 files; leave them alone. It moved here because the old session path broke the Windows 260-char limit.
+- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2). Not merged, no remote yet.
+- **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9 (strict + `noUncheckedIndexedAccess` + `allowImportingTsExtensions`), Vitest 5 (`vitest.config.mts`), ESLint 9, drizzle-orm 0.45 + drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2. `package.json` has `"type": "module"`.
+- **P1 (UI shell):** WAVE tokens in `app/globals.css` (`@theme inline`, `font-display`, `ease-wave`); Geist + **Unbounded** display face; hand-written shadcn (`components.json`, `cn`, re-themed Button); `EmptyState`, static `FrequencyLine`; routes `/` (`app/(listener)`), `/studio`, `/studio/library`, `/studio/timeline` with empty states and a studio skeleton.
+- **P2 (data + auth):**
+  - `lib/db/schema.ts` (enum `asset_kind`; tables users, assets [weight, is_station_bed, blob_pathname unique], templates [is_default, is_override], template_segments [asset_id ON DELETE SET NULL → healed by scheduler], day_overrides [day_index unique → template], listen_heartbeats). Migration `drizzle/0000_confused_lizard.sql`.
+  - `lib/db/index.ts`: lazy `getDb()` (neon-http). `drizzle.config.ts` loads `.env.local` itself.
+  - `lib/password.ts`: Node scrypt, format `scrypt:N:r:p:salt:hash` (no `$`, safe in .env).
+  - `lib/auth.ts`: Auth.js v5 credentials vs `users` table, JWT sessions, `requireAdmin()`. **Every studio server action / API route must call `requireAdmin()`**; pages are gated in `app/studio/layout.tsx` (Node runtime, no middleware). `/login` page with server action.
+  - Scripts (plain Node type stripping, relative `.ts` imports): `pnpm hash-password "…"`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed` (admin upsert, 60 s silent WAV bed uploaded to Blob at `station/silent-bed.wav`, "Demo day" template = bed looped 0–86400 s, default if none). **Bed segments loop their asset.**
+- **Verified:** build/lint/test; `/studio` and `/studio/library` → 307 to `/login`; `/login` renders; `hash-password` runs; `db:seed` fails cleanly without env.
+- **Not verified yet (needs owner credentials):** `db:migrate`, `db:seed` and a real login against Neon + Blob. A local `.env.local` exists with only a random dev `AUTH_SECRET` + station vars (git-ignored).
+- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection: "unable to verify the first certificate"); falls back locally, fine on Vercel (`NODE_OPTIONS=--use-system-ca` may fix it). pnpm on D: can hit transient `copyfile UNKNOWN` errors; rerun the install. Peer warning: vitest wants @types/node ≥22 (we have 20); harmless.
