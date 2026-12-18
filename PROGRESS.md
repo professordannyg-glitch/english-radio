@@ -41,13 +41,13 @@
 - [x] 4.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P5 — 24-hour timeline builder  ⚠ budget cut line
-- [ ] 5.0 Check weekly budget; if tight, propose a vertical schedule list instead of drag-drop and let the owner decide
-- [ ] 5.1 24 h ruler, drag-drop from library, snap to 5 s
-- [ ] 5.2 Red gap blocks shown for manual edits (healed before air)
-- [ ] 5.3 "Auto-program the whole day" with repeat rules; output never has gaps
-- [ ] 5.4 Jingle every 4 tracks, ads at :15/:45, news bed at :00
-- [ ] 5.5 Save as template; today-only overrides
-- [ ] 5.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
+- [x] 5.0 Check weekly budget; if tight, propose a vertical schedule list instead of drag-drop and let the owner decide
+- [x] 5.1 24 h ruler, drag-drop from library, snap to 5 s
+- [x] 5.2 Red gap blocks shown for manual edits (healed before air)
+- [x] 5.3 "Auto-program the whole day" with repeat rules; output never has gaps
+- [x] 5.4 Jingle every 4 tracks, ads at :15/:45, news bed at :00
+- [x] 5.5 Save as template; today-only overrides
+- [x] 5.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
 
 ## P6 — Listener player
 - [ ] 6.1 Server-rendered true state on first paint; rAF advance; re-sync every 30 s + visibilitychange

@@ -1,19 +1,80 @@
 import type { Metadata } from "next";
-import { CalendarClock } from "lucide-react";
-import { EmptyState } from "@/components/empty-state";
+import { asc, eq } from "drizzle-orm";
+import { TimelineEditor, type EditorTarget, type LibraryItem } from "@/components/studio/timeline-editor";
+import { getDb, schema } from "@/lib/db";
+import { serverEnv } from "@/lib/env";
+import { dayClock, formatDuration, formatStationDate, formatStationTime, type PlannedSlot } from "@/lib/scheduler";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Timeline" };
 
-export default function TimelinePage() {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
+  const rows = await getDb()
+    .select()
+    .from(schema.templateSegments)
+    .where(eq(schema.templateSegments.templateId, templateId))
+    .orderBy(asc(schema.templateSegments.position));
+  return rows.map((r) => ({ id: r.id, kind: r.kind, assetId: r.assetId, startSec: r.startSec, durationSec: r.durationSec }));
+}
+
+export default async function TimelinePage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const { t } = await searchParams;
+  const station = serverEnv.station();
+  const { dayIndex } = dayClock(Date.now(), station.epochUTCms);
+  const db = getDb();
+
+  const [templates, [override], assets] = await Promise.all([
+    db
+      .select({ id: schema.templates.id, name: schema.templates.name, isDefault: schema.templates.isDefault })
+      .from(schema.templates)
+      .where(eq(schema.templates.isOverride, false))
+      .orderBy(asc(schema.templates.name)),
+    db
+      .select({ templateId: schema.dayOverrides.templateId })
+      .from(schema.dayOverrides)
+      .where(eq(schema.dayOverrides.dayIndex, dayIndex))
+      .limit(1),
+    db.select().from(schema.assets).orderBy(asc(schema.assets.title)),
+  ]);
+  const defaultTemplate = templates.find((x) => x.isDefault) ?? null;
+
+  let target: EditorTarget;
+  let initialSlots: PlannedSlot[] = [];
+  if (t === "today") {
+    target = { type: "today", hasOverride: Boolean(override) };
+    const source = override?.templateId ?? defaultTemplate?.id;
+    if (source) initialSlots = await loadSlots(source);
+  } else {
+    const chosen =
+      t === "new" ? null : ((t && UUID.test(t) ? templates.find((x) => x.id === t) : undefined) ?? defaultTemplate ?? templates[0] ?? null);
+    target = { type: "template", id: chosen?.id ?? null, name: chosen?.name ?? "", isDefault: chosen?.isDefault ?? false };
+    if (chosen) initialSlots = await loadSlots(chosen.id);
+  }
+
+  const library: LibraryItem[] = assets.map((a) => ({
+    id: a.id,
+    kind: a.kind,
+    title: a.title,
+    artist: a.artist,
+    durationSec: a.durationSec,
+    weight: a.weight,
+    isStationBed: a.isStationBed,
+    durationLabel: formatDuration(a.durationSec),
+  }));
+
   return (
-    <>
-      <h1 className="text-2xl font-semibold tracking-tight">Timeline</h1>
-      <EmptyState
-        className="mt-10"
-        icon={CalendarClock}
-        title="No day programmed yet"
-        description="Once the library has audio, the full 24-hour day is built here."
-      />
-    </>
+    <TimelineEditor
+      key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
+      target={target}
+      templates={templates}
+      initialSlots={initialSlots}
+      library={library}
+      dayIndex={dayIndex}
+      todayLabel={formatStationDate(dayIndex, station.epochUTCms, station.timeZone)}
+      hourLabels={Array.from({ length: 24 }, (_, h) => formatStationTime(dayIndex, h * 3600, station.epochUTCms, station.timeZone))}
+    />
   );
 }

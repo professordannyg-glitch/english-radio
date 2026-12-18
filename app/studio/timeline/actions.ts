@@ -1,0 +1,134 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { and, eq, ne } from "drizzle-orm";
+import { requireAdmin } from "@/lib/auth";
+import { getDb, schema } from "@/lib/db";
+import { serverEnv } from "@/lib/env";
+import { dayClock, type PlannedSlot } from "@/lib/scheduler";
+import { sanitizeSlots, type KnownAsset } from "@/lib/timeline";
+
+export type SaveResult = { ok: true; templateId: string; message: string } | { ok: false; error: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TIMELINE = "/studio/timeline";
+const CHUNK = 1000;
+
+async function knownAssets(): Promise<Map<string, KnownAsset>> {
+  const rows = await getDb()
+    .select({ id: schema.assets.id, kind: schema.assets.kind, durationSec: schema.assets.durationSec })
+    .from(schema.assets);
+  return new Map(rows.map((r) => [r.id, { kind: r.kind, durationSec: r.durationSec }]));
+}
+
+/** Replaces a template's segments in one batch (atomic on Neon HTTP). */
+async function replaceSegments(templateId: string, slots: PlannedSlot[], extra: ReturnType<typeof updateTemplate>[] = []) {
+  const db = getDb();
+  const rows = slots.map((s, position) => ({
+    templateId,
+    position,
+    kind: s.kind,
+    assetId: s.assetId,
+    startSec: s.startSec,
+    durationSec: s.durationSec,
+  }));
+  const inserts = [];
+  for (let i = 0; i < rows.length; i += CHUNK) inserts.push(db.insert(schema.templateSegments).values(rows.slice(i, i + CHUNK)));
+  await db.batch([
+    db.delete(schema.templateSegments).where(eq(schema.templateSegments.templateId, templateId)),
+    ...inserts,
+    ...extra,
+  ]);
+}
+
+function updateTemplate(id: string, set: Partial<typeof schema.templates.$inferInsert>) {
+  return getDb().update(schema.templates).set(set).where(eq(schema.templates.id, id));
+}
+
+function todayIndex(): number {
+  return dayClock(Date.now(), serverEnv.station().epochUTCms).dayIndex;
+}
+
+export async function saveTemplate(input: {
+  templateId: string | null;
+  name: string;
+  slots: unknown;
+  makeDefault: boolean;
+}): Promise<SaveResult> {
+  await requireAdmin();
+  const name = input.name.trim().slice(0, 80);
+  if (!name) return { ok: false, error: "Give the template a name." };
+  const parsed = sanitizeSlots(input.slots, await knownAssets());
+  if (!parsed.ok) return parsed;
+
+  const db = getDb();
+  let templateId = input.templateId;
+  if (templateId) {
+    if (!UUID.test(templateId)) return { ok: false, error: "Unknown template." };
+    const [existing] = await db
+      .select({ isOverride: schema.templates.isOverride })
+      .from(schema.templates)
+      .where(eq(schema.templates.id, templateId))
+      .limit(1);
+    if (!existing || existing.isOverride) return { ok: false, error: "That template no longer exists." };
+  } else {
+    const [created] = await db.insert(schema.templates).values({ name }).returning({ id: schema.templates.id });
+    if (!created) return { ok: false, error: "Couldn't create the template." };
+    templateId = created.id;
+  }
+
+  const extra = [updateTemplate(templateId, { name, updatedAt: new Date(), ...(input.makeDefault ? { isDefault: true } : {}) })];
+  if (input.makeDefault) {
+    extra.push(
+      db
+        .update(schema.templates)
+        .set({ isDefault: false })
+        .where(and(eq(schema.templates.isDefault, true), ne(schema.templates.id, templateId))),
+    );
+  }
+  await replaceSegments(templateId, parsed.slots, extra);
+  revalidatePath(TIMELINE);
+  return { ok: true, templateId, message: input.makeDefault ? `Saved "${name}" as the default day` : `Saved "${name}"` };
+}
+
+/** Today-only override: a hidden template linked to today's dayIndex. */
+export async function saveTodayOverride(input: { slots: unknown }): Promise<SaveResult> {
+  await requireAdmin();
+  const parsed = sanitizeSlots(input.slots, await knownAssets());
+  if (!parsed.ok) return parsed;
+
+  const db = getDb();
+  const dayIndex = todayIndex();
+  const [existing] = await db
+    .select({ templateId: schema.dayOverrides.templateId })
+    .from(schema.dayOverrides)
+    .where(eq(schema.dayOverrides.dayIndex, dayIndex))
+    .limit(1);
+
+  let templateId = existing?.templateId;
+  if (!templateId) {
+    const [created] = await db
+      .insert(schema.templates)
+      .values({ name: `Override for day ${dayIndex}`, isOverride: true })
+      .returning({ id: schema.templates.id });
+    if (!created) return { ok: false, error: "Couldn't create the override." };
+    templateId = created.id;
+    await db.insert(schema.dayOverrides).values({ dayIndex, templateId }).onConflictDoNothing();
+  }
+  await replaceSegments(templateId, parsed.slots, [updateTemplate(templateId, { updatedAt: new Date() })]);
+  revalidatePath(TIMELINE);
+  return { ok: true, templateId, message: "Saved today's override. It airs until midnight." };
+}
+
+export async function removeTodayOverride(): Promise<SaveResult> {
+  await requireAdmin();
+  const db = getDb();
+  const [existing] = await db
+    .select({ templateId: schema.dayOverrides.templateId })
+    .from(schema.dayOverrides)
+    .where(eq(schema.dayOverrides.dayIndex, todayIndex()))
+    .limit(1);
+  if (existing) await db.delete(schema.templates).where(eq(schema.templates.id, existing.templateId)); // cascades
+  revalidatePath(TIMELINE);
+  return { ok: true, templateId: existing?.templateId ?? "", message: "Today follows the default template again." };
+}

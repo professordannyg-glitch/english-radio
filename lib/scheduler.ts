@@ -479,8 +479,16 @@ export function formatStationDate(dayIndex: number, epochUTCms: number, timeZone
     .replace(",", "");
 }
 
+/** "14:05:30" — a template position (seconds from station midnight) as a clock reading. */
+export function formatClock(secondsOfDay: number): string {
+  const s = Math.min(DAY_SEC, Math.max(0, Math.floor(secondsOfDay)));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
 /** "33 h 20 min" or "12 min" — a total amount of audio. */
 export function formatHours(totalSec: number): string {
+  if (totalSec > 0 && totalSec < 59.5) return `${Math.max(1, Math.round(totalSec))} s`;
   const min = Math.max(0, Math.round(totalSec / 60));
   const h = Math.floor(min / 60);
   return h > 0 ? `${h} h ${min % 60} min` : `${min} min`;

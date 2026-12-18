@@ -11,6 +11,7 @@ import {
   dayClock,
   dayStartUTCms,
   findSegmentIndex,
+  formatClock,
   formatDuration,
   formatHours,
   formatStationDate,
@@ -329,5 +330,9 @@ describe("time labels in the station zone", () => {
     expect(formatDuration(-4)).toBe("0:00");
     expect(formatHours(120_000)).toBe("33 h 20 min");
     expect(formatHours(719)).toBe("12 min");
+    expect(formatHours(41.2)).toBe("41 s");
+    expect(formatHours(0)).toBe("0 min");
+    expect(formatClock(14 * 3600 + 5 * 60 + 30.9)).toBe("14:05:30");
+    expect(formatClock(0)).toBe("00:00:00");
   });
 });
