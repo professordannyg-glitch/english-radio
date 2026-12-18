@@ -1,75 +1,47 @@
-# WAVE — progress
+# Professor Denny English Radio — progress
 
 > Resume: "read CLAUDE.md and PROGRESS.md, then continue from the first unchecked item".
-> One phase per turn. Each phase closes with: build/lint/test green → commit → update CLAUDE.md §10 → tick boxes → /compact.
+> One phase per turn. Each phase closes with: build/lint/test green → commit → update CLAUDE.md "Current state" → tick boxes → /compact.
+> **Direction changed on 18 Dec 2026** (from the generic "WAVE" music radio to an English-learning radio). The original P1–P5 are done and reused; the remaining work is re-planned below, simplest launch path first.
 
-## Step 0 — Project memory
-- [x] CLAUDE.md written (stack, folders, scheduler, naming, discipline, design, current state)
-- [x] PROGRESS.md written
-- [x] Owner context captured: library over 24 h, 10+ jingles/ads, 10+ talk/news, America/Sao_Paulo
+## Done (original WAVE plan)
+- [x] Step 0 — project memory files
+- [x] P1 — scaffold, design tokens, theme, empty routes (6375521)
+- [x] P2 — Drizzle schema, migration, seed, Auth.js admin (56cdaf1)
+- [x] P3 — pure scheduler: day clock, gap healing, seek rules, auto-program, tests (20f7e04)
+- [x] P4 — Blob upload pipeline + library CRUD (7c31f99)
+- [x] P5 — 24 h drag-drop timeline builder, templates, today-only overrides (308f51b)
+- [x] Direction change — CLAUDE.md (mission, level blocks, copyright, free tiers, branding) and this plan rewritten
 
-## P1 — Scaffold + design tokens
-- [x] 1.1 Next.js 15 App Router + TS strict + pnpm, git init
-- [x] 1.2 Tailwind v4 + WAVE tokens (#0B0D10 / #F5A524 / #5B8DEF), fonts (Geist + display face)
-- [x] 1.3 shadcn/ui installed and re-themed
-- [x] 1.4 Empty routes render: `/`, `/studio`, `/studio/library`, `/studio/timeline`, `/api/now` stub returning real shape
-- [x] 1.5 Vitest + ESLint configured, `lib/env.ts`, `.env.example` started
-- [x] 1.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
+## L1 — Rebrand + listener player MVP (first: what listeners hear and see)
+- [ ] 1.1 Rename "WAVE" → "Professor Denny English Radio" everywhere (metadata, home, studio, login, manifest name); home one-liner for learners
+- [ ] 1.2 Cached day: `lib/station.ts` builds today's segments once (Next data cache, tag `schedule`, long TTL, rollover at station midnight); timeline saves call `revalidateTag`; listeners never hit Neon directly
+- [ ] 1.3 `/api/now` returns clock + cached segments with CDN caching (`s-maxage`), and server time for clock offset
+- [ ] 1.4 Home page server-renders the true state: hero player (play/pause), live pill, now/next, **current level** + when the next level starts
+- [ ] 1.5 Frequency line = segment progress (rAF) and reacts to the audio (Web Audio analyser, reduced-motion safe)
+- [ ] 1.6 Re-sync every 60 s + on `visibilitychange`; pause sync while hidden; never proxy audio
+- [ ] 1.7 Autoplay-blocked overlay ("Tap to listen"), offline + reconnecting states
+- [ ] 1.8 Media Session API (lock-screen title, level, play/pause)
+- [ ] 1.9 Simple "Today" list by hour/level, shown in the listener's own time zone (scheduler helper, read-only)
+- [ ] 1.10 build / lint / test green → commit → CLAUDE.md current state → /compact
 
-## P2 — Database
-- [x] 2.1 Drizzle schema: users, assets (kind, artist, weight, durationSec, blobUrl), templates, template_segments, day_overrides, listen_heartbeats
-- [x] 2.2 Neon client (Node runtime) + first migration
-- [x] 2.3 Seed script: admin user from env, demo template, silent station bed
-- [x] 2.4 Auth.js credentials provider, /studio gated
-- [x] 2.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
+## L2 — Learning-block programming (makes the day sound like the new station)
+- [ ] 2.1 Migration: asset kinds `lesson | station_id | phrase | promo | bed` (+ optional `music_bed`), new `level` column; map old kinds (music/talk/news → lesson, jingle → station_id, ad → promo)
+- [ ] 2.2 Library: choose level on upload/edit; warn when a file is stereo or above 64 kbps (bandwidth rule)
+- [ ] 2.3 Rewrite `autoProgramDay`: 4-hour level cycle, hour clock (:00 station ID → Phrase of the Hour → lessons → ~:50 falaemcena.com invitation), lesson repeat rules; tests prove no gaps and correct levels per hour
+- [ ] 2.4 Timeline: level bands on the 24 h ruler; kind labels updated
+- [ ] 2.5 build / lint / test green → commit → CLAUDE.md current state → /compact
 
-## P3 — Scheduler (pure) + tests
-- [x] 3.1 Day-clock math: dayIndex, secondsOfDay, currentSeg (binary search), seekOffset, next (with day wrap)
-- [x] 3.2 `buildDay` (template + today-only overrides)
-- [x] 3.3 Gap healing: missing audio → bed, drift shorter/longer, holes, overlaps, midnight trim; invariant check
-- [x] 3.4 Seek rules: `canSeek`, no forward, catch-up snap back to live
-- [x] 3.5 Repeat rules: artist 60 min, weighted seeded picks, low-weight deprioritised, pool rotation, relaxation order
-- [x] 3.6 Clock format helpers (jingle every 4, ads :15/:45, news :00) + `formatStationTime` in America/Sao_Paulo
-- [x] 3.7 Vitest suite green, nothing else consumes the scheduler yet
-- [x] 3.8 build / lint / test green → commit → CLAUDE.md §10 → /compact
+## L3 — Launch on free tiers
+- [ ] 3.0 **Owner decisions:** audio storage (Vercel Blob vs Cloudflare R2, see CLAUDE.md §8) and the Vercel Hobby commercial-use question
+- [ ] 3.1 If R2 is chosen: swap the storage adapter in `lib/blob.ts` + upload route (owner-approved stack change)
+- [ ] 3.2 README: local setup, Neon + storage provisioning, `vercel link`, env vars, deploy, free-tier notes and audio format rules
+- [ ] 3.3 Guided first run on the owner's accounts: migrate, seed, first uploads, first auto-programmed day
+- [ ] 3.4 PWA manifest + icons (cheap), Lighthouse mobile ≥ 90, no layout shift, WCAG AA check on the listener page
+- [ ] 3.5 build / lint / test green → commit → CLAUDE.md current state → /compact
 
-## P4 — Upload + library
-- [x] 4.1 Blob upload route (Node runtime, auth-checked)
-- [x] 4.2 music-metadata probe: duration, title, artist; store in `assets`
-- [x] 4.3 /studio library: list, search, edit (kind, artist, weight), delete
-- [x] 4.4 Empty state + skeleton for the library
-- [x] 4.5 build / lint / test green → commit → CLAUDE.md §10 → /compact
-
-## P5 — 24-hour timeline builder  ⚠ budget cut line
-- [x] 5.0 Check weekly budget; if tight, propose a vertical schedule list instead of drag-drop and let the owner decide
-- [x] 5.1 24 h ruler, drag-drop from library, snap to 5 s
-- [x] 5.2 Red gap blocks shown for manual edits (healed before air)
-- [x] 5.3 "Auto-program the whole day" with repeat rules; output never has gaps
-- [x] 5.4 Jingle every 4 tracks, ads at :15/:45, news bed at :00
-- [x] 5.5 Save as template; today-only overrides
-- [x] 5.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
-
-## P6 — Listener player
-- [ ] 6.1 Server-rendered true state on first paint; rAF advance; re-sync every 30 s + visibilitychange
-- [ ] 6.2 Hero player, live pill, frequency-line progress, now / next
-- [ ] 6.3 Today's schedule with catch-up (backward only, "Back to live")
-- [ ] 6.4 Media Session API, PWA manifest
-- [ ] 6.5 Autoplay fallback overlay, offline + reconnect states
-- [ ] 6.6 LIVE_HLS_MODE adapter (hls.js), default false
-- [ ] 6.7 build / lint / test green → commit → CLAUDE.md §10 → /compact
-
-## P7 — Design polish
-- [ ] 7.1 Motion 200–400 ms ease-out, prefers-reduced-motion
-- [ ] 7.2 Dark / light themes
-- [ ] 7.3 Mobile sticky mini-player, thumb-reachable controls
-- [ ] 7.4 Empty states + skeletons on every page
-- [ ] 7.5 WCAG AA pass, keyboard shortcuts
-- [ ] 7.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
-
-## P8 — Ops + delivery
-- [ ] 8.1 Analytics heartbeat (`/api/heartbeat`)
-- [ ] 8.2 `/api/cron/rollover` (CRON_SECRET-protected) + `vercel.json` cron entry
-- [ ] 8.3 `.env.example` complete and commented
-- [ ] 8.4 README: local setup, Neon + Blob provisioning, `vercel link`, env vars, deploy, LIVE_HLS_MODE
-- [ ] 8.5 Deploy walkthrough; Lighthouse mobile ≥ 90, no layout shift
-- [ ] 8.6 build / lint / test green → commit → CLAUDE.md §10 → /compact
+## Cut or postponed (no harm to the listener experience at launch)
+- **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.
+- **Cut for now:** the per-listener analytics heartbeat. It writes to Neon for every listener and would burn the free compute; add a cheap aggregate counter later if wanted.
+- **Postponed (L4, only if budget allows):** catch-up playback of earlier segments; `LIVE_HLS_MODE` adapter; light theme; keyboard shortcuts; extra motion polish; studio-only polish (skeletons, timeline niceties); worldwide time-zone picker beyond the automatic local time.
+- **Kept because listeners feel them:** Media Session, autoplay overlay, offline/reconnect states, PWA manifest, accessibility, reduced motion.

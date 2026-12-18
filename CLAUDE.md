@@ -1,248 +1,199 @@
-# WAVE — project memory
+# Professor Denny English Radio — project memory
 
-> A personal internet radio station on Vercel. The owner uploads their own music and audio. The station plays a full 24-hour programmed day, stays "on air" all the time, and sounds the same for every listener at any moment.
+> A free 24-hour internet radio, **100% in English**, for English learners worldwide, from beginner to advanced. It runs on Vercel, plays a fully programmed day, is always "on air", and sounds **identical for every listener at any moment**.
 >
 > **Resume a session with:** "read CLAUDE.md and PROGRESS.md, then continue from the first unchecked item".
 > This file is the permanent memory. Read it once and trust it. Do not re-read the repo "to be safe".
+> (Code still uses the working name "WAVE" in places until the rebrand step in PROGRESS.md renames it.)
 
 ---
 
-## 1. Owner context (fixed inputs)
+## 1. Mission and owner
 
-| Item | Value | Consequence |
-|---|---|---|
-| Music library | **Over 24 hours** | Artist-level spacing rules (see §5.6), not track-level |
-| Jingles / ad beds | **10 or more** | Full rotation; no jingle or ad bed repeats within its rotation window |
-| Talk / news segments | **10 or more** | News bed at :00 rotates through the pool without close repeats |
-| Station timezone | **America/Sao_Paulo** (`STATION_TZ`) | Store UTC, render in this zone |
-| Owner | English teacher in Brazil, writes in Portuguese and English | Reply in the language they use; UI copy in English unless asked |
-| Plan | Claude Pro (weekly limits) | Session discipline in §8 is mandatory |
+| Item | Value |
+|---|---|
+| Station name | **Professor Denny English Radio** |
+| Owner | Professor Denny, an English teacher in Brazil (writes in Portuguese and English; reply in the language used) |
+| Audience | English learners from all over the world, basic to advanced |
+| Home page one-liner | "Free English radio for learners everywhere: beginner to advanced, 24 hours a day." |
+| Content | The owner's own lesson audios and teacher-made segments only (see §7) |
+| Promotion | One short, friendly invitation per hour to **falaemcena.com**. No aggressive ads. |
+| Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. Listeners worldwide see local times later (P-later). |
+| Budget | **Free tiers only** (see §8). Claude Pro with strict limits (see §12). |
 
 ---
 
-## 2. Stack (fixed: no substitutions, no additions)
+## 2. Stack (fixed: no substitutions, no additions without the owner's OK)
 
-- **Next.js 15** App Router, **TypeScript strict** (`"strict": true`, `noUncheckedIndexedAccess: true`).
-- **Tailwind v4** + **shadcn/ui**, re-themed with WAVE tokens. Never default-looking.
-- **Framer Motion** for motion, **lucide-react** for icons.
-- **Neon Postgres** + **Drizzle ORM** (`drizzle-kit` for migrations).
-- **Vercel Blob** for audio files.
-- **Auth.js** credentials provider: a single admin, seeded from env (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`).
-- **music-metadata** to probe duration and ID3 tags.
-- **Vitest** for tests. **pnpm** for packages.
-- **hls.js**, only for the opt-in `LIVE_HLS_MODE` adapter (it is part of the spec, not an addition).
-- **Runtime:** `export const runtime = "nodejs"` on every route or action that touches DB or Blob. **Never edge.**
-
-Anything not listed above needs the owner's explicit approval first.
+- **Next.js 15** App Router, **TypeScript strict** (`strict`, `noUncheckedIndexedAccess`, `allowImportingTsExtensions`).
+- **Tailwind v4** + **shadcn/ui**, re-themed. **Framer Motion**, **lucide-react**.
+- **Neon Postgres** + **Drizzle ORM** (`drizzle-kit`).
+- **Vercel Blob** for audio (see §8: free transfer is tiny; Cloudflare R2 is the documented escape plan, owner decision).
+- **Auth.js** credentials, single admin seeded from env. **music-metadata** for duration/ID3. **Vitest**. **pnpm**.
+- **hls.js** only for the opt-in `LIVE_HLS_MODE` adapter (postponed, see PROGRESS).
+- **Runtime:** `export const runtime = "nodejs"` wherever DB or Blob is touched. **Never edge.**
 
 ---
 
 ## 3. Folder conventions
 
-All paths below are relative to the repo root, the `wave/` folder.
+All paths are relative to the repo root (`D:\wave\wave`).
 
 ```
 app/
   (listener)/            public station: / (player + today's schedule)
-  studio/                admin (auth-gated): library, timeline, templates
-  api/
-    now/route.ts         GET current station state (server truth for re-sync)
-    upload/route.ts      Blob upload handler
-    heartbeat/route.ts   analytics heartbeat (P8)
-    cron/rollover/route.ts  daily rollover (P8)
-  layout.tsx, globals.css
-components/
-  ui/                    shadcn components (re-themed)
-  player/                hero player, mini-player, frequency line
-  studio/                library table, timeline builder
+  studio/                admin (auth-gated): library, timeline
+  api/now/route.ts       station state (clock + cached day; see §4)
+  api/upload/route.ts    Blob client-upload tokens (admin only)
+components/ ui/ player/ studio/
 lib/
-  scheduler.ts           THE ONLY place with scheduling / date math (pure)
-  scheduler.test.ts      Vitest tests for it
-  db/schema.ts           Drizzle schema
-  db/index.ts            Neon + Drizzle client
-  auth.ts                Auth.js config
-  blob.ts                Blob helpers
-  env.ts                 typed, validated env access
-  hls/                   LIVE_HLS_MODE adapter (opt-in)
-drizzle/                 generated migrations
-scripts/seed.ts          admin user, demo template, silent bed
-public/                  manifest.webmanifest, icons
+  scheduler.ts (+ test)  THE ONLY place with scheduling / date math (pure)
+  timeline.ts (+ test)   pure timeline-builder helpers
+  library.ts (+ test)    pure library helpers
+  db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
+drizzle/                 migrations
+scripts/seed.ts, scripts/hash-password.ts
 ```
 
-- Server code reads env only through `lib/env.ts`.
-- Components never do date logic. They receive already-computed values (seconds, labels) from `lib/scheduler.ts` or the server.
-- Tests sit next to the module they test (`*.test.ts`).
+- Server code reads env only through `lib/env.ts`. Components never do date logic. Tests sit next to their module.
 
 ---
 
-## 4. Core problem and why
+## 4. Core problem and the free-tier rule for listener traffic
 
-Vercel is serverless, so there is no Icecast/Shoutcast process to stream from. Instead every listener computes **the same position in the same programmed day** from the clock. The server is the source of truth for the day's segment list. The client only does arithmetic.
+Vercel is serverless, so there is no Icecast. Every listener computes **the same position in the same programmed day** from the clock; the server only provides the day's segment list.
+
+**Listener traffic must never hit Neon directly.** The day's segment list is built once and **cached** (Next.js data cache / CDN with long `s-maxage`, revalidated by tag when the admin saves, and at day rollover). `/api/now` and the home page read the cache, so the database wakes a few times per day, not once per listener. This is what keeps Neon inside 100 CU-hours (§8).
 
 ---
 
-## 5. Scheduler algorithm (plain English) — `lib/scheduler.ts`
+## 5. Scheduler (plain English) — `lib/scheduler.ts`
 
-All of this is pure functions: inputs in, values out, no DB, no `Date.now()` inside (the current time is always passed in as `nowUTCms`). Everything is covered by Vitest tests before anything else consumes it (P3).
+Pure functions: inputs in, values out, no DB, no `Date.now()` inside.
 
-### 5.1 Day-clock math
+### 5.1 Day clock (unchanged, correct, stays)
+- `dayIndex = floor((nowUTCms - EPOCH) / 86_400_000)`; `secondsOfDay` = the remainder in seconds (always 0 ≤ s < 86 400).
+- `EPOCH` = midnight in `STATION_TZ` as UTC ms (`STATION_EPOCH_UTC_MS`). Brazil has no DST, so a station day is always 86 400 s.
+- Current segment by binary search; `seekOffset = secondsOfDay - startSec`; `next` wraps into tomorrow's first segment.
 
-- `EPOCH` is a fixed UTC millisecond constant: the start of the station day. It is midnight in `STATION_TZ` on a chosen date, expressed in UTC (for America/Sao_Paulo, UTC−3, that is 03:00 UTC). Brazil has no daylight saving time now, so a station day is always exactly 86 400 s.
-- `dayIndex = floor((nowUTCms - EPOCH) / 86_400_000)` → which programmed day we are in.
-- `secondsOfDay = ((nowUTCms - EPOCH) % 86_400_000) / 1000` → position within that day (0 ≤ s < 86 400).
-- `currentSeg` = the segment where `startSec <= secondsOfDay < endSec`. Segments are sorted and contiguous, so use a binary search.
-- `seekOffset = secondsOfDay - currentSeg.startSec` → where to start the audio file.
-- `next` = the segment after `currentSeg` (wrapping into the next day's first segment at the end of the day).
+### 5.2 Building a day and gap healing (unchanged)
+- A template (reusable day) or a **today-only override** (replaces the whole day) → `buildDay(slots, assets, bed)` → contiguous segments covering exactly [0, 86 400).
+- Missing audio → silent station bed. A short file leaves a hole → bed. A long file pushes later items back (`healed: "shifted"`). Past midnight → trimmed/dropped. End of day padded with bed. Invariant asserted in tests.
+- Beds loop their file (`loop: true`, `audioOffsetSec()` wraps).
 
-### 5.2 The day's segment list
+### 5.3 Client sync and seek rules (unchanged)
+- Server renders the true state on first paint; client advances with `requestAnimationFrame`; re-syncs every 30 s and on `visibilitychange` (against the **cached** endpoint, §4), using the server time from the response.
+- `ALLOW_SEEK_FORWARD=false`. Catch-up into today's aired items is allowed; reaching live snaps back to live.
 
-- A day is the list of segments `{ id, kind, assetId, startSec, endSec, durationSec }` where `kind ∈ music | jingle | ad | news | talk | bed`.
-- It comes from a **template** (a reusable day) plus optional **today-only overrides** for a given `dayIndex`. Override wins.
-- `buildDay(template, overrides, assets)` resolves it into an absolute, contiguous list covering exactly `[0, 86400)`.
+### 5.4 Programming blocks by level (NEW: replaces the music rotation)
 
-### 5.3 Gap healing (never leave a gap)
+Four learning levels, each a block of one full hour, **cycling every 4 hours**. Each level therefore airs 6 times a day, so a learner in any time zone meets every level within 4 hours.
 
-After `buildDay` resolves assets:
-1. **Missing audio** (asset deleted or Blob missing): replace that segment with the **silent station bed** for the same duration.
-2. **Duration drift** (real probed duration ≠ planned duration):
-   - if the file is **shorter**, fill the remainder with the station bed, *or* shift all later segments earlier, then pad the end of the day with the bed;
-   - if the file is **longer**, shift later segments later and trim or drop whatever falls past 86 400 s (the last item is cut cleanly at midnight).
-3. **Any hole** between two segments is filled with a bed segment. **Any overlap** is resolved by shifting later.
-4. Final invariant, asserted in tests: segment 0 starts at 0, every `endSec` equals the next `startSec`, and the last `endSec` is 86 400.
+| Hour (station time) | Level | Content |
+|---|---|---|
+| 00, 04, 08, 12, 16, 20 | **Beginner** | greetings, numbers, basic phrases, Listen and Repeat with long pauses |
+| 01, 05, 09, 13, 17, 21 | **Elementary** | daily routines, food, family, simple dialogues |
+| 02, 06, 10, 14, 18, 22 | **Intermediate** | conversations, phrasal verbs, pronunciation tips |
+| 03, 07, 11, 15, 19, 23 | **Advanced** | news-style segments, idioms, exam phrases (TOEFL/IELTS style), storytelling |
 
-**As built (P3):** planned starts stay anchored. A short file leaves a hole that is filled with bed (no shifting earlier). A long file pushes later items back (`healed: "shifted"`). Every healed segment carries `healed: "missing" | "gap" | "shifted" | "trimmed"` for the studio timeline. A non-bed segment plays its asset's real duration, while a bed plays its planned length with `loop: true`, and `audioOffsetSec()` wraps the seek point modulo the file length.
+**Hour clock (every hour):**
+- **:00** station ID jingle "Professor Denny English Radio" (rotates through the station-ID pool).
+- **right after** "Phrase of the Hour" (rotates; may be level-matched if the owner tags them).
+- **lesson segments** of the hour's level fill the rest of the hour.
+- **around :50** one short invitation to falaemcena.com (rotating promo pool, ~20–40 s).
+- Windows close exactly on the anchors with a short transition (station ID/sting if one fits, else the silent bed). **Auto-program never produces gaps.**
 
-The silent station bed is a seeded, looping, very low-level audio asset (P2). It is the healing material, never a placeholder.
+**Repeat rules for lessons** (replace the artist rules): the same lesson does not repeat within the same day while unplayed lessons of that level remain; when a level's pool is used up, the least-recently-played lesson goes first. Station IDs, phrases and promos rotate in shuffled order with no back-to-back repeats (existing `RotationPool`). Selection stays seeded by `dayIndex` (same day = same programme).
 
-### 5.4 Client sync
+**Data model change (planned):** asset kinds become `lesson | station_id | phrase | promo | bed` (plus optional `music_bed` for royalty-free beds), and assets get a `level` column (`beginner | elementary | intermediate | advanced | null`). One Drizzle migration maps old kinds: `music`/`talk`/`news` → `lesson`, `jingle` → `station_id`, `ad` → `promo`.
 
-- First paint: the server renders the true station state (current segment, offset, next) in the RSC payload. No loading flash for the "now" data.
-- The client then advances locally with `requestAnimationFrame` (elapsed = `performance.now()` delta).
-- It re-syncs with `GET /api/now` **every 30 s** and on **`visibilitychange`** (tab visible again). If drift is over ~1 s, it re-seeks the audio element.
-- The server response includes `serverNowUTCms` so the client can measure its clock offset and never trusts the device clock alone.
-
-### 5.5 Seek rules
-
-- `ALLOW_SEEK_FORWARD = false`. A listener can never jump ahead of "live".
-- **Backward seeking** into today's already-aired items is allowed as **catch-up**: clicking a past item in today's schedule plays that asset from its start (or a chosen point) as on-demand audio, clearly marked "Catch-up", with a "Back to live" button.
-- Catch-up never moves past the live point: when catch-up playback would cross `secondsOfDay`, it snaps back to live.
-- The scheduler exposes `canSeek(targetSecOfDay, nowSecOfDay)` → true only if `target <= now`.
-
-### 5.6 Repeat rules (tuned to a library **over 24 h**)
-
-Used by "auto-program the whole day" (P5) and checked by a `validateDay()` helper:
-- **Artist spacing:** the same artist does not play twice within **60 minutes**.
-- **Weighting:** every track has a `weight` (default 1.0; 0–2). Selection is weighted-random, seeded by `dayIndex`, so the same day always programs the same way. **Low-weight tracks are deprioritised** (picked only when higher-weight candidates are blocked by spacing).
-- **Track spacing (safety net):** no track repeats within the same day while unplayed eligible tracks remain.
-- **Jingles / ad beds / news (10+ each):** rotate through each pool in shuffled order, with no item repeating until the pool is used up (no back-to-back repeats across the pool boundary).
-- If a rule cannot be met (pool too small), relax in this order: track spacing → artist window shrinks to 45 then 30 min → weight preference. Never relax into a gap.
-
-**As built (P3):** relaxation levels are {no repeats, 60 min} → {repeats, 60} → {repeats, 45} → {repeats, 30} → {repeats, 0}. Within each level, tracks with `weight >= 0.5` are picked first, weighted-random; lower-weight tracks are used only if no high-weight track is eligible. `weight 0` is never auto-programmed. Artist spacing is measured start to start, and the artist key is the case-insensitive trimmed name (or the track id if the artist is empty). Each day stands alone: spacing does not carry over midnight. The PRNG is mulberry32, seeded from `dayIndex`.
-
-### 5.7 Clock format for auto-programming
-
-- A **jingle every 4 music tracks**.
-- **Ad blocks at :15 and :45** of every hour.
-- **News bed at :00** of every hour.
-- Fixed points are anchored. Music fills between them: pick tracks that best fit the remaining window. The last fit is closed with the station bed (or a jingle when the remainder fits a jingle).
-- **Auto-program must never produce a timeline with red gap blocks.** Its output passes the §5.3 invariant before it is shown.
-
-### 5.8 Timezone
-
-- Store everything in UTC (timestamps) or as `secondsOfDay` (template positions).
-- Render in `STATION_TZ` (America/Sao_Paulo) with `Intl.DateTimeFormat`, through a scheduler helper (`formatStationTime(sec)`), never in components.
-
-### 5.9 LIVE_HLS_MODE (opt-in)
-
-- `LIVE_HLS_MODE=false` by default. When it is true, the player uses an hls.js adapter (`lib/hls/`) pointed at `LIVE_HLS_URL` instead of the day-clock file playback.
-- It is documented in the README. The day clock stays the default and the tested path.
+### 5.5 Time labels
+Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStationDate`, `formatClock`, `formatDuration`, `formatHours`), never in components.
 
 ---
 
 ## 6. Naming rules
-
-- Files: `kebab-case.ts(x)`. React components: `PascalCase` exports. Hooks: `useThing`.
-- DB tables: `snake_case` plural (`assets`, `templates`, `template_segments`, `day_overrides`, `listen_heartbeats`, `users`). Columns: `snake_case`. TS types: `PascalCase` singular (`Asset`, `Segment`).
-- Time units always in the name: `startSec`, `durationSec`, `nowUTCms`. Never a bare `time` or `duration`.
-- Env vars: `SCREAMING_SNAKE_CASE`. Every one is listed and commented in `.env.example`.
-- Commits: Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`), one per phase minimum, e.g. `feat(p3): deterministic scheduler with tests`.
-
----
-
-## 7. Design brief
-
-- **Mood:** late-night FM meets modern product design.
-- **Colors:** base `#0B0D10` charcoal · amber signal accent `#F5A524` · cool secondary `#5B8DEF`. A light theme is derived from the same tokens (P7).
-- **Space:** generous negative space.
-- **Type:** Geist (or Inter) for UI. One expressive display face for the station name only.
-- **Signature element:** a horizontal **frequency line** that reacts to the audio (Web Audio AnalyserNode) and **doubles as segment progress**.
-- **Motion:** 200–400 ms, ease-out. Respect `prefers-reduced-motion` (fall back to opacity only, or no motion).
-- **Layout:** mobile-first with thumb-reachable controls. On mobile, a sticky mini-player.
-- **States:** a skeleton and an empty state on every page. Offline and reconnecting states on the player.
-- **Quality bars:** WCAG AA contrast, keyboard shortcuts (space play/pause, L back to live), Lighthouse mobile performance ≥ 90, CLS ≈ 0.
-- shadcn components are restyled with these tokens. Nothing ships looking like the shadcn defaults.
+- Files `kebab-case.ts(x)`; components `PascalCase`; hooks `useThing`.
+- DB tables `snake_case` plural; TS types `PascalCase` singular.
+- Time units in names: `startSec`, `durationSec`, `nowUTCms`.
+- Env vars `SCREAMING_SNAKE_CASE`, all listed and commented in `.env.example`.
+- Conventional Commits, one per phase minimum.
+- User-facing station name is always the full "Professor Denny English Radio" (short form for tight spaces: "Prof. Denny Radio").
 
 ---
 
-## 8. Session discipline (Claude Pro: limited usage)
+## 7. Copyright rule (read before uploading or programming anything)
 
-- Prefer **Sonnet**. Make **surgical edits**. Never re-read the whole repo "to be safe". This file plus PROGRESS.md are the context.
-- **One phase per turn.** Stop at the end of each phase and wait for the owner's "go".
-- Before coding a phase: **state in 5 lines** what will be created.
-- If a phase will exceed the remaining session window, **say so first** and propose the smallest shippable slice.
-- **P5 is the budget cut line.** If the weekly window looks tight, propose in one sentence a simpler vertical schedule list instead of drag-drop, *before* writing drag-drop code, and let the owner decide.
-- At the end of each phase:
-  1. run `pnpm build`, `pnpm lint`, `pnpm test`; report only the summary lines, or the last 20 lines of any failure;
-  2. never claim a phase is done without seeing the checks pass;
-  3. commit with a conventional message;
-  4. rewrite **§10 Current state** below and tick the boxes in PROGRESS.md;
-  5. run **/compact**, and remind the owner to do the same.
-- Each phase ends with the app still building and running.
-- **No placeholders, TODOs or fake data on production paths.** Seed or demo data lives only in `scripts/seed.ts`.
+> **Only audio the owner has the right to broadcast.** That means the owner's own lesson recordings, teacher-made segments, and royalty-free beds the owner uploads with a licence that allows streaming/broadcast. **No commercial or copyrighted music, ever**, not even short clips, intros or "background" songs. Royalty-free does not always mean "free to broadcast": keep each bed's licence (file or link) and note its source. Copyrighted audio can get the station taken down by the host (Vercel's terms allow removal) and can bring legal claims. Claude never adds, fetches or suggests third-party audio.
 
 ---
 
-## 9. Env and delivery
+## 8. Free-tier reality (checked 18 Dec 2026; limits change, recheck before launch)
 
-- `.env.example` lists every variable with a comment. Real secrets are never invented or committed.
-- Expected variables: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`, `LIVE_HLS_MODE`, `LIVE_HLS_URL`, `CRON_SECRET`.
-- The README covers local setup, Neon + Blob provisioning, `vercel link`, env vars, deploy, and LIVE_HLS_MODE.
-- `vercel.json` holds the cron entry for `/api/cron/rollover`.
+| Service (free plan) | Monthly allowance | What happens when exceeded | Source |
+|---|---|---|---|
+| **Vercel Hobby** | 100 GB Fast Data Transfer · 1,000,000 function invocations · 4 h Active CPU · 10 GB Fast Origin Transfer | Project can be **paused**; you wait **30 days**, and it does not resume by itself | [Hobby plan](https://vercel.com/docs/plans/hobby), [Fair use](https://vercel.com/docs/limits/fair-use-guidelines) |
+| **Vercel Blob (Hobby)** | 1 GB storage · **10 GB data transfer** · 10,000 simple ops · 2,000 advanced ops | Blob access **blocked for 30 days** (the audio stops) | [Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing) |
+| **Neon Free** | 100 CU-hours compute per project · 1 GB storage · 5 GB egress | Compute **suspended until next month**; writes fail over 1 GB | [Neon free-plan FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
+| *Escape:* **Cloudflare R2** | 10 GB storage · 1 M Class A · 10 M Class B ops · **egress free** | Pay-as-you-go beyond (~$0.015/GB-month) | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
+
+**Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). A free radio that invites listeners to falaemcena.com may be judged commercial. **Owner decision before launch:** ask Vercel support, move to Pro, or move hosting.
+
+**What breaks first as listeners grow** (audio at 48 kbps mono ≈ **21.6 MB per listener-hour**):
+1. **Blob data transfer (10 GB).** About 460 listener-hours a month, **less than one listener 24/7**. Breaks first, and the station goes silent for 30 days. *Escape:* serve audio from **Cloudflare R2** (free egress; 10 GB holds ~460 h of audio at 48 kbps). Cost: a free Cloudflare account and one storage swap (an owner-approved stack change).
+2. **Blob simple operations (10,000)** if every uncached audio read counts as one. *Escape:* same as 1 (R2 has 10 M free reads), plus long browser cache headers.
+3. **Neon compute (100 CU-hours)** if listener requests touch the DB (a 24/7 awake 0.25 CU compute ≈ 182 CU-h). *Escape:* the §4 cache rule (DB wakes only on admin saves and daily rollover). Already part of the plan.
+4. **Vercel function invocations (1 M).** Re-syncing every 30 s ≈ 120 calls per listener-hour → ~8,300 listener-hours a month. *Escape:* make the schedule a CDN-cached JSON (cache hits are not function invocations), re-sync every 60 s, and pause sync while the tab is hidden.
+5. **Vercel Fast Data Transfer (100 GB)** only matters if audio is proxied through Vercel. *Rule:* never proxy audio; the browser fetches it from storage directly.
+
+### Audio format rules (save bandwidth)
+- Speech: **MP3 mono, 48 kbps, 44.1 kHz** (32 kbps acceptable for Listen-and-Repeat pauses). Royalty-free beds: mono 64 kbps.
+- Normalise loudness (about −16 LUFS) so segments match; trim long silences except intentional repeat pauses.
+- The upload panel should warn when a file is stereo or above 64 kbps (planned; music-metadata exposes channels and bitrate).
 
 ---
 
-## 10. Current state
+## 9. Design brief and branding
+- **Name everywhere:** "Professor Denny English Radio" (replaces "WAVE" in UI, metadata, manifest, README).
+- **Home page one-liner (English):** who it is for: English learners, beginner to advanced, 24 hours.
+- **Keep:** dark charcoal `#0B0D10`, amber signal `#F5A524`, cool blue `#5B8DEF`, the frequency line (reacts to audio, doubles as progress), Geist UI + one expressive display face for the station name, 200–400 ms ease-out motion, `prefers-reduced-motion`, mobile-first thumb-reachable controls, skeletons + empty states, WCAG AA.
+- The player shows the **current level** (Beginner/Elementary/Intermediate/Advanced) and when the next level starts.
+
+---
+
+## 10. Env and delivery
+- `.env.example` lists every variable with a comment; never invent or commit secrets.
+- Variables: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`, `LIVE_HLS_MODE`, `LIVE_HLS_URL`, `CRON_SECRET` (cron postponed).
+- README: local setup, Neon + Blob provisioning, `vercel link`, env vars, deploy, free-tier notes.
+- Lighthouse mobile performance ≥ 90, no layout shift.
+
+---
+
+## 11. Session discipline (Claude Pro: strict limits)
+- Prefer **Sonnet**. Surgical edits. Never re-read the repo "to be safe".
+- One phase per turn; state in 5 lines what will be created; stop and wait for "go".
+- If a phase will exceed the session window, say so first and offer the smallest shippable slice.
+- **Listener-facing work first; admin-only polish waits** (see the cut list in PROGRESS.md).
+- End of each phase: `pnpm build`, `pnpm lint`, `pnpm test` (summary lines only, or the last 20 lines of a failure) → commit (conventional) → rewrite §12 → tick PROGRESS → `/compact` and remind the owner.
+- No placeholders, TODOs or fake data on production paths. Never claim done without seeing the checks pass.
+
+---
+
+## 12. Current state
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** P5 done (full drag-drop 24 h timeline builder; the owner chose drag-drop at the budget cut line). Build, lint and test (63 tests) green.
-- **Next:** P6, the listener player (server-rendered state via the scheduler, rAF + 30 s re-sync, catch-up, Media Session, PWA, autoplay/offline states, LIVE_HLS_MODE adapter). Waiting for the owner's "go".
-- **Location:** repo root is `D:\wave\wave` (D: is an external NTFS drive, "Elements"). `D:\wave` also holds the owner's unrelated Review 9 files; leave them alone. It moved here because the old session path broke the Windows 260-char limit.
-- **Git:** `master` (create-next-app) → `feat/p1-scaffold` (P1, 6375521) → `feat/p2-database` (P2, 56cdaf1) → `feat/p3-scheduler` (P3, 20f7e04) → `feat/p4-library` (P4, 7c31f99) → `feat/p5-timeline` (P5). Not merged, no remote yet.
-- **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9 (strict + `noUncheckedIndexedAccess` + `allowImportingTsExtensions`), Vitest 5 (`vitest.config.mts`), ESLint 9, drizzle-orm 0.45 + drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2. `package.json` has `"type": "module"`.
-- **P1 (UI shell):** WAVE tokens in `app/globals.css` (`@theme inline`, `font-display`, `ease-wave`); Geist + **Unbounded** display face; hand-written shadcn (`components.json`, `cn`, re-themed Button); `EmptyState`, static `FrequencyLine`; routes `/` (`app/(listener)`), `/studio`, `/studio/library`, `/studio/timeline` with empty states and a studio skeleton.
-- **P2 (data + auth):**
-  - `lib/db/schema.ts` (enum `asset_kind`; tables users, assets [weight, is_station_bed, blob_pathname unique], templates [is_default, is_override], template_segments [asset_id ON DELETE SET NULL → healed by scheduler], day_overrides [day_index unique → template], listen_heartbeats). Migration `drizzle/0000_confused_lizard.sql`.
-  - `lib/db/index.ts`: lazy `getDb()` (neon-http). `drizzle.config.ts` loads `.env.local` itself.
-  - `lib/password.ts`: Node scrypt, format `scrypt:N:r:p:salt:hash` (no `$`, safe in .env).
-  - `lib/auth.ts`: Auth.js v5 credentials vs `users` table, JWT sessions, `requireAdmin()`. **Every studio server action / API route must call `requireAdmin()`**; pages are gated in `app/studio/layout.tsx` (Node runtime, no middleware). `/login` page with server action.
-  - Scripts (plain Node type stripping, relative `.ts` imports): `pnpm hash-password "…"`, `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:seed` (admin upsert, 60 s silent WAV bed uploaded to Blob at `station/silent-bed.wav`, "Demo day" template = bed looped 0–86400 s, default if none). **Bed segments loop their asset.**
-- **P3 (scheduler, `lib/scheduler.ts`, nothing consumes it yet):**
-  - Clock: `dayClock(nowUTCms, epoch)`, `dayStartUTCms`, `findSegmentIndex` (binary search), `stationState(clock, day, nextDayFirst, assetDurations)` → current, seekOffsetSec, audioOffsetSec, remainingSec, next.
-  - Day: `resolveDaySlots(template, override)` (override replaces the whole day), `buildDay(slots, assetsMap, bed)` (heals, see §5.3), `assertContiguous`.
-  - Seek: `canSeek(target, now, allowForward=false)`, `resolvePlayback(day, target, now)` → `{mode:"live"}` or `{mode:"catchup", segment, offsetSec}`.
-  - Programming: `autoProgramDay({dayIndex, music, jingles, ads, news, bed})` → `PlannedSlot[]` (news at :00, one ad at :15 and :45, jingle after 4 tracks, windows closed with a jingle or bed); `RotationPool`; `seededRandom`; `validateDay(day)` → violations.
-  - Labels: `formatStationTime(dayIndex, sec, epoch, tz)`, `formatStationDate`, `formatDuration`.
-  - Types: `AssetInfo`, `PlannedSlot`, `Segment`, `SegmentKind`, `HealReason`. P4–P6 map DB rows to these.
-- **P4 (library):**
-  - Upload flow: `components/studio/upload-panel.tsx` (client) → `@vercel/blob/client` `upload()` to `audio/<kind>/<slug>` (random suffix, multipart over 20 MB, 200 MB max) using tokens from `app/api/upload/route.ts` (admin only, checks kind/pathname/mime) → server action `registerUpload` in `app/studio/library/actions.ts`: `head()` proves the blob is ours, `probeAudio` (`lib/blob.ts`, music-metadata `parseWebStream`, duration: true) reads duration/title/artist, then inserts. Unreadable or foreign files are deleted from Blob.
-  - `/studio/library` page (server): kind filter chips + search (`?kind=&q=`, ilike), totals line (`formatHours`), list of `AssetRow` (client: inline edit via `updateAsset`, two-step delete via `deleteAsset`; station bed locked: title only, no delete). Loading skeleton in `app/studio/library/loading.tsx`.
-  - Pure helpers + tests: `lib/library.ts` (`UPLOAD_KINDS`, `KIND_LABELS`, mime list, `blobPathnameFor`, `assetFieldsFromProbe`, `parseAssetPatch`, `parseLibraryQuery`). Upload kinds exclude `bed` (seeded only).
-- **P5 (timeline):**
-  - `lib/timeline.ts` (pure, tested): `snapSec` (5 s), `placeAsset`, `moveSlot`, `removeSlot`, `findGaps`, `findOverlaps`, `totalGapSec`, `sanitizeSlots` (server-side; kind and length come from the DB, only beds keep the client length, missing assets stay `null`).
-  - `app/studio/timeline/page.tsx` (`?t=today|<templateId>|new`; default = default template) → `components/studio/timeline-editor.tsx` (toolbar, target select with an unsaved-changes confirm, auto-program via `autoProgramDay` [news pool = news + talk], Clear, gap/overlap status, zoom 24 h/6 h/1.5 h/20 min, selection panel, save panel, library list) + `timeline-track.tsx` (overview strip that jumps on click, ruler with `hourLabels` from the server, lane with red dashed gap blocks, amber-striped overlaps, blocks moved with pointer events and snapped, HTML5 drop from the library with `ASSET_DRAG_TYPE`, tap-to-place when an item is armed, keys ←/→ 5 s, Shift 60 s, Delete, Esc).
-  - `app/studio/timeline/actions.ts`: `saveTemplate` (create/update, rename, make default), `saveTodayOverride` (hidden `is_override` template + `day_overrides` row for today's `dayIndex`, computed server-side), `removeTodayOverride` (deletes the hidden template; cascades). Segments are replaced with `db.batch` (atomic), inserts in chunks of 1000.
-  - Scheduler additions: `formatClock(sec)` for template positions, and `formatHours` shows "41 s" under a minute.
-- **Verified:** build/lint/test; a throwaway page with sample data (deleted before commit) confirmed in the browser: empty day = one red gap, auto-program → "No gaps", zoom, pointer drag (gap + overlaps appear), Delete key, tap-to-place. Not exercised in the browser: HTML5 drag from the library (synthetic drags don't trigger it) and saving (needs the DB). `POST /api/upload` anonymous → 401; music-metadata reads the generated WAV as 60 s; `/studio` and `/studio/library` → 307 to `/login`; `/login` renders; `hash-password` runs; `db:seed` fails cleanly without env.
-- **Not verified yet (needs owner credentials):** `db:migrate`, `db:seed`, a real login, and a real upload/edit/delete against Neon + Blob. A local `.env.local` exists with only a random dev `AUTH_SECRET` + station vars (git-ignored).
-- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection: "unable to verify the first certificate"); falls back locally, fine on Vercel (`NODE_OPTIONS=--use-system-ca` may fix it). pnpm on D: can hit transient `copyfile UNKNOWN` errors; rerun the install. Peer warning: vitest wants @types/node ≥22 (we have 20); harmless.
+- **Phase:** P1–P5 of the original WAVE plan are done. **Direction changed on 18 Dec 2026** to Professor Denny English Radio. This file and PROGRESS.md were rewritten; no app code has changed yet.
+- **Next:** L1 in PROGRESS.md (rebrand + listener player MVP), after the owner's "go".
+- **Location / git:** repo root `D:\wave\wave` (external NTFS drive "Elements"; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain: `master` → `feat/p1-scaffold` (6375521) → `feat/p2-database` (56cdaf1) → `feat/p3-scheduler` (20f7e04) → `feat/p4-library` (7c31f99) → `feat/p5-timeline` (308f51b). Not merged, no remote.
+- **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9, Vitest 5, ESLint 9, drizzle-orm 0.45 / drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2, music-metadata 13.6. `package.json` has `"type": "module"`.
+- **What exists (code still says "WAVE"):**
+  - UI shell: tokens in `app/globals.css`, Geist + Unbounded, re-themed Button, `EmptyState`, static `FrequencyLine`; `/` is an "Off air" placeholder.
+  - Data + auth: schema (users, assets [kind enum music/jingle/ad/news/talk/bed, weight, is_station_bed], templates [is_default, is_override], template_segments, day_overrides, listen_heartbeats), migration `0000`, lazy `getDb()`, scrypt passwords, Auth.js credentials + `requireAdmin()`, `/login`, `/studio` gated in its layout. Scripts `hash-password`, `db:generate`, `db:migrate`, `db:seed` (admin, 60 s silent bed in Blob, "Demo day" template).
+  - Scheduler: day clock, `buildDay` + healing, seek rules, `autoProgramDay` (**music-centric: to be rewritten for level blocks, §5.4**), `RotationPool`, `validateDay`, label helpers. 
+  - Library: client uploads to Blob via `/api/upload`, `registerUpload` probes with music-metadata, search/filter/edit/delete.
+  - Timeline: drag-drop 24 h builder, auto-program, templates, today-only override (`db.batch`).
+- **Tests:** 63 passing (env, password, silent WAV + probe, scheduler, library, timeline).
+- **Not verified (needs owner credentials):** migrate, seed, login, real upload/save against Neon + Blob. `.env.local` holds only a random dev `AUTH_SECRET` + station vars (git-ignored).
+- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. pnpm on D: can hit transient `copyfile UNKNOWN`; rerun. vitest peer warning on @types/node 20 (harmless).
+- **Open owner decisions:** (1) audio storage: Vercel Blob vs Cloudflare R2 (§8); (2) Vercel Hobby commercial-use question (§8); (3) exact hour clock and 4-hour level cycle (§5.4) as proposed.
