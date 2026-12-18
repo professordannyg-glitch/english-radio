@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
-import { KIND_LABELS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
+import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
+import { LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 
 type ItemStatus = "queued" | "uploading" | "reading" | "done" | "error";
@@ -23,7 +24,8 @@ export function UploadPanel({ className }: { className?: string }) {
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<UploadKind>("music");
+  const [kind, setKind] = useState<UploadKind>("lesson");
+  const [level, setLevel] = useState<Level | "">("beginner");
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,7 @@ export function UploadPanel({ className }: { className?: string }) {
     const files = Array.from(fileList ?? []);
     if (files.length === 0 || busy) return;
     const batchKind = kind;
+    const batchLevel = LEVELLED_KINDS.includes(kind) ? level : "";
     const items = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, status: "queued" as const, percent: 0 }));
     setQueue((q) => [...items, ...q].slice(0, 50));
     setBusy(true);
@@ -57,7 +60,7 @@ export function UploadPanel({ className }: { className?: string }) {
           onUploadProgress: ({ percentage }) => patch(key, { percent: Math.round(percentage) }),
         });
         patch(key, { status: "reading", percent: 100 });
-        const result = await registerUpload({ url: blob.url, kind: batchKind, fileName: file.name });
+        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, fileName: file.name });
         if (result.ok) {
           patch(key, { status: "done", message: result.message });
           startTransition(() => router.refresh());
@@ -90,6 +93,24 @@ export function UploadPanel({ className }: { className?: string }) {
             </label>
           ))}
         </fieldset>
+        {LEVELLED_KINDS.includes(kind) ? (
+          <label className="flex items-center gap-2 text-xs text-muted-foreground sm:ml-auto">
+            Level
+            <select
+              value={level}
+              onChange={(e) => setLevel(e.target.value as Level | "")}
+              disabled={busy}
+              className="h-9 rounded-lg border border-border bg-background px-2 text-sm text-foreground focus:border-amber/60 focus:outline-none"
+            >
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  {LEVEL_LABELS[l]}
+                </option>
+              ))}
+              <option value="">Any level</option>
+            </select>
+          </label>
+        ) : null}
       </div>
 
       <label
@@ -114,7 +135,7 @@ export function UploadPanel({ className }: { className?: string }) {
         <span className="text-sm font-medium">
           {busy ? "Uploading…" : `Drop files or choose ${KIND_LABELS[kind].toLowerCase()} to upload`}
         </span>
-        <span className="text-xs text-muted-foreground">MP3, M4A, WAV, FLAC or OGG · up to 200 MB each</span>
+        <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps (speech) or 64 kbps (music beds). Only audio you own or have a licence to broadcast.</span>
         <input
           ref={inputRef}
           id={inputId}

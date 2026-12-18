@@ -6,7 +6,15 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
 import { getDb, schema } from "@/lib/db";
-import { assetFieldsFromProbe, isAudioMimeType, isUploadKind, parseAssetPatch } from "@/lib/library";
+import {
+  LEVELLED_KINDS,
+  assetFieldsFromProbe,
+  audioSizeWarning,
+  isAudioMimeType,
+  isUploadKind,
+  parseAssetPatch,
+  parseLevel,
+} from "@/lib/library";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -14,9 +22,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBRARY = "/studio/library";
 
 /** Called by the upload panel after the browser finished uploading to Blob. */
-export async function registerUpload(input: { url: string; kind: string; fileName: string }): Promise<ActionResult> {
+export async function registerUpload(input: { url: string; kind: string; level?: string; fileName: string }): Promise<ActionResult> {
   await requireAdmin();
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
+  const level = parseLevel(input.level);
+  if (level === undefined) return { ok: false, error: "Choose a valid level." };
 
   let blob;
   try {
@@ -30,8 +40,11 @@ export async function registerUpload(input: { url: string; kind: string; fileNam
   }
 
   let fields;
+  let warning: string | null = null;
   try {
-    fields = assetFieldsFromProbe(await probeAudio(blob), input.fileName);
+    const probe = await probeAudio(blob);
+    warning = audioSizeWarning(probe);
+    fields = assetFieldsFromProbe(probe, input.fileName);
   } catch {
     fields = { error: `Couldn't read "${input.fileName}". It may be damaged or not really audio.` };
   }
@@ -44,6 +57,7 @@ export async function registerUpload(input: { url: string; kind: string; fileNam
     .insert(schema.assets)
     .values({
       kind: input.kind,
+      level: LEVELLED_KINDS.includes(input.kind) ? level : null,
       title: fields.title,
       artist: fields.artist,
       durationSec: fields.durationSec,
@@ -54,7 +68,7 @@ export async function registerUpload(input: { url: string; kind: string; fileNam
     })
     .onConflictDoNothing({ target: schema.assets.blobPathname });
   revalidatePath(LIBRARY);
-  return { ok: true, message: fields.title };
+  return { ok: true, message: warning ? `${fields.title}. ${warning}` : fields.title };
 }
 
 export async function updateAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {

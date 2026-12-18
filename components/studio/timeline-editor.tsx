@@ -16,6 +16,8 @@ import {
   type AssetInfo,
   type PlannedSlot,
   type SegmentKind,
+  LEVEL_LABELS,
+  type Level,
 } from "@/lib/scheduler";
 import { findGaps, findOverlaps, moveSlot, placeAsset, removeSlot, totalGapSec } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
@@ -27,6 +29,7 @@ export interface LibraryItem {
   artist: string | null;
   durationSec: number;
   weight: number;
+  level: Level | null;
   isStationBed: boolean;
   durationLabel: string;
 }
@@ -92,15 +95,18 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
     if (!bed) return;
     if (slots.length > 0 && !window.confirm("Replace everything on this timeline with an auto-programmed day?")) return;
     const info = (k: SegmentKind): AssetInfo[] =>
-      library.filter((a) => a.kind === k && !a.isStationBed).map(({ id, kind, title, artist, durationSec, weight }) => ({ id, kind, title, artist, durationSec, weight }));
+      library
+        .filter((a) => a.kind === k && !a.isStationBed)
+        .map(({ id, kind, title, artist, durationSec, weight, level }) => ({ id, kind, title, artist, durationSec, weight, level }));
     update(
       autoProgramDay({
         dayIndex,
-        music: info("music"),
-        jingles: info("jingle"),
-        ads: info("ad"),
-        news: [...info("news"), ...info("talk")],
-        bed: { id: bed.id, kind: "bed", title: bed.title, artist: null, durationSec: bed.durationSec, weight: 0 },
+        lessons: info("lesson"),
+        stationIds: info("station_id"),
+        phrases: info("phrase"),
+        promos: info("promo"),
+        musicBeds: info("music_bed"),
+        bed: { id: bed.id, kind: "bed", title: bed.title, artist: null, durationSec: bed.durationSec, weight: 0, level: null },
       }),
     );
     setSelectedId(null);
@@ -332,7 +338,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
             className="mt-4"
             icon={CalendarClock}
             title="Nothing to programme yet"
-            description="Upload music, jingles, ad beds and news in the library, then drag them onto the day."
+            description="Upload lessons, station IDs, phrases and invitations in the library, then auto-program or drag them onto the day."
           />
         ) : (
           <>
@@ -354,7 +360,9 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
                       armedId === a.id ? "border-amber/60 bg-amber/10" : "border-transparent hover:bg-accent",
                     )}
                   >
-                    <span className="w-14 shrink-0 text-[10px] uppercase tracking-wide text-muted-foreground">{KIND_LABELS[a.kind]}</span>
+                    <span className="w-20 shrink-0 truncate text-[10px] uppercase tracking-wide text-muted-foreground">
+                      {a.kind === "lesson" && a.level ? LEVEL_LABELS[a.level] : KIND_LABELS[a.kind]}
+                    </span>
                     <span className="min-w-0 flex-1 truncate">
                       {a.title}
                       {a.artist ? <span className="text-muted-foreground"> · {a.artist}</span> : null}

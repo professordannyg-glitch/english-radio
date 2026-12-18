@@ -4,6 +4,7 @@ import {
   blobPathnameFor,
   isAudioMimeType,
   isUploadKind,
+  audioSizeWarning,
   parseAssetPatch,
   parseLibraryQuery,
   titleFromFileName,
@@ -17,7 +18,7 @@ const form = (entries: Record<string, string>) => {
 
 describe("library helpers", () => {
   it("accepts only upload kinds (the station bed is seeded, not uploaded)", () => {
-    expect(isUploadKind("music")).toBe(true);
+    expect(isUploadKind("lesson")).toBe(true);
     expect(isUploadKind("bed")).toBe(false);
     expect(isUploadKind(undefined)).toBe(false);
   });
@@ -29,9 +30,9 @@ describe("library helpers", () => {
   });
 
   it("builds safe blob pathnames", () => {
-    expect(blobPathnameFor("music", "Canção de Ninar (Live) 2024.MP3")).toBe("audio/music/cancao-de-ninar-live-2024.mp3");
-    expect(blobPathnameFor("jingle", "***.wav")).toBe("audio/jingle/audio.wav");
-    expect(blobPathnameFor("news", "no-extension")).toBe("audio/news/no-extension");
+    expect(blobPathnameFor("lesson", "Canção de Ninar (Live) 2024.MP3")).toBe("audio/lesson/cancao-de-ninar-live-2024.mp3");
+    expect(blobPathnameFor("station_id", "***.wav")).toBe("audio/station_id/audio.wav");
+    expect(blobPathnameFor("phrase", "no-extension")).toBe("audio/phrase/no-extension");
   });
 
   it("derives a title from the file name", () => {
@@ -55,19 +56,30 @@ describe("library helpers", () => {
   });
 
   it("validates asset edits", () => {
-    expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "ad", weight: "1.26" }))).toEqual({
+    expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "promo", level: "advanced", weight: "1.26" }))).toEqual({
       ok: true,
-      value: { title: "A", artist: null, kind: "ad", weight: 1.3 },
+      value: { title: "A", artist: null, kind: "promo", level: null, weight: 1.3 },
     });
-    expect(parseAssetPatch(form({ title: "", kind: "music", weight: "1" })).ok).toBe(false);
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);
+    expect(parseAssetPatch(form({ title: "", kind: "lesson", weight: "1" })).ok).toBe(false);
     expect(parseAssetPatch(form({ title: "A", kind: "bed", weight: "1" })).ok).toBe(false);
-    expect(parseAssetPatch(form({ title: "A", kind: "music", weight: "3" })).ok).toBe(false);
-    expect(parseAssetPatch(form({ title: "A", kind: "music", weight: "abc" })).ok).toBe(false);
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", weight: "3" })).ok).toBe(false);
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", weight: "abc" })).ok).toBe(false);
   });
 
   it("parses library search params", () => {
-    expect(parseLibraryQuery({ q: "  night ", kind: "jingle" })).toEqual({ q: "night", kind: "jingle" });
-    expect(parseLibraryQuery({ kind: ["bed", "music"] })).toEqual({ q: "", kind: "bed" });
+    expect(parseLibraryQuery({ q: "  night ", kind: "station_id" })).toEqual({ q: "night", kind: "station_id" });
+    expect(parseLibraryQuery({ kind: ["bed", "lesson"] })).toEqual({ q: "", kind: "bed" });
     expect(parseLibraryQuery({ kind: "nope" })).toEqual({ q: "", kind: null });
+  });
+});
+
+describe("audioSizeWarning", () => {
+  it("warns about stereo or heavy files and stays quiet for small mono speech", () => {
+    expect(audioSizeWarning({ channels: 1, bitrate: 48_000 })).toBeNull();
+    expect(audioSizeWarning({})).toBeNull();
+    expect(audioSizeWarning({ channels: 2, bitrate: 48_000 })).toMatch(/stereo/);
+    expect(audioSizeWarning({ channels: 1, bitrate: 128_000 })).toMatch(/128 kbps/);
   });
 });

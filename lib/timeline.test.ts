@@ -14,7 +14,7 @@ import {
 
 const s = (id: string, startSec: number, durationSec: number): PlannedSlot => ({
   id,
-  kind: "music",
+  kind: "lesson",
   assetId: id,
   startSec,
   durationSec,
@@ -29,12 +29,12 @@ describe("timeline helpers", () => {
   });
 
   it("places an asset snapped, sorted and trimmed at midnight", () => {
-    const placed = placeAsset([s("b", 600, 100)], { id: "a", kind: "jingle", durationSec: 30 }, 301, "new");
+    const placed = placeAsset([s("b", 600, 100)], { id: "a", kind: "station_id", durationSec: 30 }, 301, "new");
     expect(placed.map((x) => [x.id, x.startSec, x.kind])).toEqual([
-      ["new", 300, "jingle"],
-      ["b", 600, "music"],
+      ["new", 300, "station_id"],
+      ["b", 600, "lesson"],
     ]);
-    const late = placeAsset([], { id: "a", kind: "music", durationSec: 300 }, DAY_SEC - 60, "x");
+    const late = placeAsset([], { id: "a", kind: "lesson", durationSec: 300 }, DAY_SEC - 60, "x");
     expect(late[0]!.durationSec).toBe(60);
   });
 
@@ -63,13 +63,13 @@ describe("timeline helpers", () => {
 
 describe("sanitizeSlots", () => {
   const assets = new Map<string, KnownAsset>([
-    ["song", { kind: "music", durationSec: 200 }],
+    ["song", { kind: "lesson", durationSec: 200 }],
     ["bed", { kind: "bed", durationSec: 60 }],
   ]);
 
   it("takes kind and length from the database, not the client", () => {
-    const r = sanitizeSlots([{ id: "x", kind: "ad", assetId: "song", startSec: 10, durationSec: 5 }], assets);
-    expect(r).toEqual({ ok: true, slots: [{ id: "x", kind: "music", assetId: "song", startSec: 10, durationSec: 200 }] });
+    const r = sanitizeSlots([{ id: "x", kind: "promo", assetId: "song", startSec: 10, durationSec: 5 }], assets);
+    expect(r).toEqual({ ok: true, slots: [{ id: "x", kind: "lesson", assetId: "song", startSec: 10, durationSec: 200 }] });
   });
 
   it("keeps the client length for looping beds, trimmed at midnight", () => {
@@ -78,8 +78,8 @@ describe("sanitizeSlots", () => {
   });
 
   it("keeps missing-audio slots as null so they air the bed", () => {
-    const r = sanitizeSlots([{ id: "m", kind: "music", assetId: null, startSec: 0, durationSec: 120 }], assets);
-    expect(r.ok && r.slots[0]).toMatchObject({ assetId: null, kind: "music", durationSec: 120 });
+    const r = sanitizeSlots([{ id: "m", kind: "lesson", assetId: null, startSec: 0, durationSec: 120 }], assets);
+    expect(r.ok && r.slots[0]).toMatchObject({ assetId: null, kind: "lesson", durationSec: 120 });
   });
 
   it("rejects bad input", () => {

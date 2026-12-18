@@ -30,6 +30,8 @@ export async function probeAudio(blob: StoredBlob): Promise<ProbeResult> {
     durationSec: meta.format.duration,
     title: meta.common.title,
     artist: meta.common.artist ?? meta.common.albumArtist,
+    channels: meta.format.numberOfChannels,
+    bitrate: meta.format.bitrate,
   };
 }
 

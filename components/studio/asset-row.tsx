@@ -4,12 +4,14 @@ import { useActionState, useEffect, useState } from "react";
 import { Lock, Pencil, Trash2, X } from "lucide-react";
 import { deleteAsset, updateAsset, type ActionResult } from "@/app/studio/library/actions";
 import { Button } from "@/components/ui/button";
-import { KIND_LABELS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
+import { KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
+import { LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 
 export interface AssetRowData {
   id: string;
   kind: UploadKind | "bed";
+  level: Level | null;
   title: string;
   artist: string | null;
   weight: number;
@@ -18,11 +20,11 @@ export interface AssetRowData {
 }
 
 const KIND_STYLES: Record<AssetRowData["kind"], string> = {
-  music: "bg-amber/10 text-amber",
-  jingle: "bg-signal/15 text-signal",
-  ad: "bg-signal/10 text-signal",
-  news: "bg-foreground/10 text-foreground",
-  talk: "bg-foreground/10 text-foreground",
+  lesson: "bg-amber/10 text-amber",
+  station_id: "bg-signal/15 text-signal",
+  phrase: "bg-signal/10 text-signal",
+  promo: "bg-foreground/10 text-foreground",
+  music_bed: "bg-muted text-muted-foreground",
   bed: "bg-muted text-muted-foreground",
 };
 
@@ -31,6 +33,7 @@ const field =
 
 export function AssetRow({ asset }: { asset: AssetRowData }) {
   const [editing, setEditing] = useState(false);
+  const [kind, setKind] = useState<AssetRowData["kind"]>(asset.kind);
   const [confirming, setConfirming] = useState(false);
   const [saveState, save, saving] = useActionState<ActionResult | null, FormData>(updateAsset, null);
   const [deleteState, remove, deleting] = useActionState<ActionResult | null, FormData>(deleteAsset, null);
@@ -50,8 +53,8 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{asset.title}</p>
           <p className="truncate text-xs text-muted-foreground">
-            {asset.artist ?? "—"}
-            {asset.kind === "music" ? ` · weight ${asset.weight.toFixed(1)}` : ""}
+            {asset.level ? LEVEL_LABELS[asset.level] : LEVELLED_KINDS.includes(asset.kind as UploadKind) ? "Any level" : (asset.artist ?? "—")}
+            {asset.kind === "lesson" ? ` · weight ${asset.weight.toFixed(1)}` : ""}
           </p>
         </div>
         <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{asset.durationLabel}</span>
@@ -93,7 +96,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
             <input name="title" defaultValue={asset.title} required maxLength={200} className={field} />
           </label>
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-            Artist
+            Speaker / notes
             <input name="artist" defaultValue={asset.artist ?? ""} maxLength={200} disabled={asset.isStationBed} className={field} />
           </label>
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
@@ -101,7 +104,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
             {asset.isStationBed ? (
               <input value={KIND_LABELS.bed} disabled className={field} readOnly />
             ) : (
-              <select name="kind" defaultValue={asset.kind} className={field}>
+              <select name="kind" value={kind} onChange={(e) => setKind(e.target.value as UploadKind)} className={field}>
                 {UPLOAD_KINDS.map((k) => (
                   <option key={k} value={k}>
                     {KIND_LABELS[k]}
@@ -110,6 +113,19 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
               </select>
             )}
           </label>
+          {LEVELLED_KINDS.includes(kind as UploadKind) ? (
+            <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+              Level
+              <select name="level" defaultValue={asset.level ?? ""} className={field}>
+                <option value="">Any level</option>
+                {LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {LEVEL_LABELS[l]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
             Rotation weight (0 = never auto-programmed, 2 = favourite)
             <input
@@ -125,7 +141,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
           </label>
           {asset.isStationBed ? (
             <>
-              <input type="hidden" name="kind" value="music" />
+              <input type="hidden" name="kind" value="lesson" />
               <input type="hidden" name="weight" value="0" />
             </>
           ) : null}

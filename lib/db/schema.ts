@@ -13,8 +13,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-export const assetKind = pgEnum("asset_kind", ["music", "jingle", "ad", "news", "talk", "bed"]);
+// lesson = teaching audio · station_id = jingle/sting · phrase = Phrase of the Hour · promo = falaemcena.com invitation
+// music_bed = royalty-free bed the owner uploaded (licence kept) · bed = the silent station bed
+export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed"]);
 export type AssetKind = (typeof assetKind.enumValues)[number];
+
+export const assetLevel = pgEnum("asset_level", ["beginner", "elementary", "intermediate", "advanced"]);
+export type AssetLevel = (typeof assetLevel.enumValues)[number];
 
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -28,6 +33,8 @@ export const assets = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     kind: assetKind("kind").notNull(),
+    /** Learning level; null = any level (station IDs, promos, beds, untagged lessons). */
+    level: assetLevel("level"),
     title: text("title").notNull(),
     artist: text("artist"),
     durationSec: doublePrecision("duration_sec").notNull(),
@@ -41,7 +48,7 @@ export const assets = pgTable(
     isStationBed: boolean("is_station_bed").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("assets_kind_idx").on(t.kind), index("assets_artist_idx").on(t.artist)],
+  (t) => [index("assets_kind_idx").on(t.kind), index("assets_level_idx").on(t.level), index("assets_artist_idx").on(t.artist)],
 );
 
 export const templates = pgTable("templates", {

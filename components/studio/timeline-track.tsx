@@ -1,27 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { DAY_SEC, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
+import { DAY_SEC, LEVEL_LABELS, levelAt, type Level, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
 import { snapSec, type TimelineGap } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 
 export const ASSET_DRAG_TYPE = "application/x-wave-asset";
 
 const BLOCK_STYLES: Record<SegmentKind, string> = {
-  music: "border-amber/50 bg-amber/15 text-amber",
-  jingle: "border-signal/60 bg-signal/20 text-signal",
-  ad: "border-signal/40 bg-signal/10 text-signal",
-  news: "border-foreground/30 bg-foreground/10 text-foreground",
-  talk: "border-foreground/30 bg-foreground/10 text-foreground",
+  lesson: "border-amber/50 bg-amber/15 text-amber",
+  station_id: "border-signal/60 bg-signal/20 text-signal",
+  phrase: "border-signal/40 bg-signal/10 text-signal",
+  promo: "border-foreground/30 bg-foreground/10 text-foreground",
+  music_bed: "border-border bg-muted text-muted-foreground",
   bed: "border-border bg-muted text-muted-foreground",
 };
 const OVERVIEW_STYLES: Record<SegmentKind, string> = {
-  music: "bg-amber/70",
-  jingle: "bg-signal",
-  ad: "bg-signal/60",
-  news: "bg-foreground/60",
-  talk: "bg-foreground/60",
+  lesson: "bg-amber/70",
+  station_id: "bg-signal",
+  phrase: "bg-signal/60",
+  promo: "bg-foreground/60",
+  music_bed: "bg-muted-foreground/60",
   bed: "bg-muted-foreground/40",
+};
+/** Level bands under the ruler: one hue strength per level, so the 4-hour cycle is visible at a glance. */
+const LEVEL_BAND: Record<Level, string> = {
+  beginner: "bg-amber/10 text-amber",
+  elementary: "bg-amber/20 text-amber",
+  intermediate: "bg-signal/15 text-signal",
+  advanced: "bg-signal/25 text-signal",
 };
 
 export interface TrackProps {
@@ -173,6 +180,22 @@ export function TimelineTrack(props: TrackProps) {
                   : null}
               </div>
             ))}
+          </div>
+
+          {/* Level bands */}
+          <div aria-hidden className="relative h-5 border-b border-border">
+            {hours.map((h) => {
+              const level = levelAt(h * 3600);
+              return (
+                <div
+                  key={h}
+                  className={cn("absolute inset-y-0 overflow-hidden border-l border-background px-1.5 text-[10px] font-medium leading-5", LEVEL_BAND[level])}
+                  style={{ left: h * pxPerHour, width: pxPerHour }}
+                >
+                  {pxPerHour >= 240 ? LEVEL_LABELS[level] : LEVEL_LABELS[level].slice(0, 3)}
+                </div>
+              );
+            })}
           </div>
 
           {/* Lane */}

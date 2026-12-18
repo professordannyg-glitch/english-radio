@@ -6,7 +6,7 @@ const sections = [
     href: "/studio/library",
     icon: Library,
     title: "Library",
-    description: "Upload music, jingles, ad beds and news segments.",
+    description: "Upload lessons by level, station IDs, phrases and invitations.",
   },
   {
     href: "/studio/timeline",

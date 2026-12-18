@@ -1,10 +1,10 @@
 // Pure helpers for the 24 h timeline builder. Positions are seconds from station midnight.
-import { DAY_SEC, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
+import { DAY_SEC, isLoopingKind, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
 
 export const SNAP_SEC = 5;
 export const MAX_SLOTS = 5000;
 const EPS = 1e-6;
-const KINDS: readonly SegmentKind[] = ["music", "jingle", "ad", "news", "talk", "bed"];
+const KINDS: readonly SegmentKind[] = ["lesson", "station_id", "phrase", "promo", "music_bed", "bed"];
 
 export function snapSec(sec: number): number {
   const snapped = Math.round(sec / SNAP_SEC) * SNAP_SEC;
@@ -102,7 +102,7 @@ export function sanitizeSlots(
     const clientKind = KINDS.includes(r.kind as SegmentKind) ? (r.kind as SegmentKind) : "bed";
     const kind = known?.kind ?? clientKind;
     const clientDuration = Number(r.durationSec);
-    const durationSec = known && kind !== "bed" ? known.durationSec : clientDuration;
+    const durationSec = known && !isLoopingKind(kind) ? known.durationSec : clientDuration;
     if (!Number.isFinite(durationSec) || durationSec <= 0) return { ok: false, error: `Item ${i + 1} has no length.` };
     out.push({
       id: typeof r.id === "string" && r.id.length <= 100 ? r.id : `slot-${i}`,

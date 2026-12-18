@@ -26,11 +26,11 @@
 - [x] 1.10 build / lint / test green → commit → CLAUDE.md current state → /compact
 
 ## L2 — Learning-block programming (makes the day sound like the new station)
-- [ ] 2.1 Migration: asset kinds `lesson | station_id | phrase | promo | bed` (+ optional `music_bed`), new `level` column; map old kinds (music/talk/news → lesson, jingle → station_id, ad → promo)
-- [ ] 2.2 Library: choose level on upload/edit; warn when a file is stereo or above 64 kbps (bandwidth rule)
-- [ ] 2.3 Rewrite `autoProgramDay`: 4-hour level cycle, hour clock (:00 station ID → Phrase of the Hour → lessons → ~:50 falaemcena.com invitation), lesson repeat rules; tests prove no gaps and correct levels per hour
-- [ ] 2.4 Timeline: level bands on the 24 h ruler; kind labels updated
-- [ ] 2.5 build / lint / test green → commit → CLAUDE.md current state → /compact
+- [x] 2.1 Migration: asset kinds `lesson | station_id | phrase | promo | bed` (+ optional `music_bed`), new `level` column; map old kinds (music/talk/news → lesson, jingle → station_id, ad → promo)
+- [x] 2.2 Library: choose level on upload/edit; warn when a file is stereo or above 64 kbps (bandwidth rule)
+- [x] 2.3 Rewrite `autoProgramDay`: 4-hour level cycle, hour clock (:00 station ID → Phrase of the Hour → lessons → ~:50 falaemcena.com invitation), lesson repeat rules; tests prove no gaps and correct levels per hour
+- [x] 2.4 Timeline: level bands on the 24 h ruler; kind labels updated
+- [x] 2.5 build / lint / test green → commit → CLAUDE.md current state → /compact
 
 ## L3 — Launch on free tiers
 - [ ] 3.0 **Owner decisions:** audio storage (Vercel Blob vs Cloudflare R2, see CLAUDE.md §8) and the Vercel Hobby commercial-use question

@@ -1,16 +1,33 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
+import { LEVELS, type Level } from "./scheduler";
 
-export const UPLOAD_KINDS = ["music", "jingle", "ad", "news", "talk"] as const;
+export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "promo", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
 export const KIND_LABELS: Record<UploadKind | "bed", string> = {
-  music: "Music",
-  jingle: "Jingle",
-  ad: "Ad bed",
-  news: "News",
-  talk: "Talk",
+  lesson: "Lesson",
+  station_id: "Station ID",
+  phrase: "Phrase of the Hour",
+  promo: "Invitation",
+  music_bed: "Music bed",
   bed: "Station bed",
 };
+
+/** Kinds that carry a learning level (others always air at any level). */
+export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson", "phrase"];
+
+export function parseLevel(value: unknown): Level | null | undefined {
+  if (value === null || value === undefined || value === "") return null;
+  return typeof value === "string" && (LEVELS as readonly string[]).includes(value) ? (value as Level) : undefined;
+}
+
+/** Bandwidth rule (CLAUDE.md §8): speech mono ≤ 48 kbps, beds ≤ 64 kbps. Returns a friendly warning or null. */
+export function audioSizeWarning(probe: { channels?: number; bitrate?: number }): string | null {
+  const tips: string[] = [];
+  if (probe.channels !== undefined && probe.channels > 1) tips.push("it is stereo (mono halves the size)");
+  if (probe.bitrate !== undefined && probe.bitrate > 64_000) tips.push(`it is ${Math.round(probe.bitrate / 1000)} kbps (48 kbps is enough for speech)`);
+  return tips.length ? `Heavy file: ${tips.join(" and ")}. Smaller files keep the station inside the free bandwidth.` : null;
+}
 
 export const AUDIO_MIME_TYPES = [
   "audio/mpeg",
@@ -63,6 +80,9 @@ export interface ProbeResult {
   durationSec?: number;
   title?: string;
   artist?: string;
+  channels?: number;
+  /** bits per second */
+  bitrate?: number;
 }
 
 export type AssetFields = { title: string; artist: string | null; durationSec: number };
@@ -78,7 +98,7 @@ export function assetFieldsFromProbe(probe: ProbeResult, fileName: string): Asse
   return { title, artist, durationSec: Math.round(durationSec * 1000) / 1000 };
 }
 
-export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; weight: number };
+export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; level: Level | null; weight: number };
 
 export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch } | { ok: false; error: string } {
   const title = String(form.get("title") ?? "").trim();
@@ -89,7 +109,12 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   if (title.length > MAX_TEXT || artist.length > MAX_TEXT) return { ok: false, error: "Keep titles and artists under 200 characters." };
   if (!isUploadKind(kind)) return { ok: false, error: "Choose a valid kind." };
   if (!Number.isFinite(weight) || weight < 0 || weight > 2) return { ok: false, error: "Weight must be between 0 and 2." };
-  return { ok: true, value: { title, artist: artist || null, kind, weight: Math.round(weight * 10) / 10 } };
+  const level = parseLevel(form.get("level"));
+  if (level === undefined) return { ok: false, error: "Choose a valid level." };
+  return {
+    ok: true,
+    value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null, weight: Math.round(weight * 10) / 10 },
+  };
 }
 
 export function parseLibraryQuery(params: Record<string, string | string[] | undefined>): {

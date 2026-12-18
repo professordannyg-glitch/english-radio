@@ -5,9 +5,16 @@ export const DAY_SEC = 86_400;
 export const DAY_MS = DAY_SEC * 1000;
 const EPS = 1e-6;
 
-export type SegmentKind = "music" | "jingle" | "ad" | "news" | "talk" | "bed";
+/** lesson = teaching audio; station_id = jingle/sting; phrase = Phrase of the Hour; promo = falaemcena.com invitation;
+ * music_bed = royalty-free bed the owner uploaded; bed = the silent station bed. */
+export type SegmentKind = "lesson" | "station_id" | "phrase" | "promo" | "music_bed" | "bed";
 
 /** Why a segment differs from the plan. Shown in the studio timeline; listeners never see it. */
+/** Beds (silent or royalty-free music) loop their file to fill any slot length. */
+export function isLoopingKind(kind: SegmentKind): boolean {
+  return kind === "bed" || kind === "music_bed";
+}
+
 export type HealReason = "missing" | "gap" | "shifted" | "trimmed";
 
 export interface AssetInfo {
@@ -18,6 +25,8 @@ export interface AssetInfo {
   durationSec: number;
   /** Rotation weight 0–2. 0 = never auto-programmed. */
   weight: number;
+  /** Learning level; null = any level. */
+  level: Level | null;
 }
 
 /** A planned item in a template or override (positions in seconds from station midnight). */
@@ -42,6 +51,29 @@ export interface Segment {
   /** Beds loop their asset to fill the segment. */
   loop: boolean;
   healed: HealReason | null;
+}
+
+// ---------------------------------------------------------------------------
+// 0. Learning levels: one level per hour, cycling every 4 hours (24 % 4 === 0, so days line up)
+// ---------------------------------------------------------------------------
+
+export const LEVELS = ["beginner", "elementary", "intermediate", "advanced"] as const;
+export type Level = (typeof LEVELS)[number];
+export const LEVEL_LABELS: Record<Level, string> = {
+  beginner: "Beginner",
+  elementary: "Elementary",
+  intermediate: "Intermediate",
+  advanced: "Advanced",
+};
+
+export function levelAt(secondsOfDay: number): Level {
+  const hour = Math.floor(Math.min(Math.max(secondsOfDay, 0), DAY_SEC - 1) / 3600);
+  return LEVELS[hour % LEVELS.length]!;
+}
+
+/** Seconds of day when the next hour (and therefore the next level) starts; DAY_SEC at the last hour. */
+export function nextLevelStartSec(secondsOfDay: number): number {
+  return Math.min(DAY_SEC, (Math.floor(secondsOfDay / 3600) + 1) * 3600);
 }
 
 // ---------------------------------------------------------------------------
@@ -180,9 +212,9 @@ export function buildDay(
 
     if (!asset) {
       push(bedSegment(slot.id, start, "missing"), slot.durationSec);
-    } else if (slot.kind === "bed") {
+    } else if (isLoopingKind(slot.kind)) {
       push(
-        { id: slot.id, kind: "bed", assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null },
+        { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null },
         slot.durationSec,
       );
     } else {
@@ -249,20 +281,9 @@ export function resolvePlayback(
 // 4. Auto-programming and repeat rules (library over 24 h)
 // ---------------------------------------------------------------------------
 
-export const ARTIST_WINDOW_SEC = 3600;
 export const LOW_WEIGHT = 0.5;
-export const TRACKS_PER_JINGLE = 4;
-export const NEWS_MINUTE = 0;
-export const AD_MINUTES = [15, 45] as const;
-
-/** Relaxation order when rules cannot be met: track repeats first, then the artist window shrinks. */
-const RELAXATION = [
-  { allowRepeat: false, artistWindowSec: 3600 },
-  { allowRepeat: true, artistWindowSec: 3600 },
-  { allowRepeat: true, artistWindowSec: 2700 },
-  { allowRepeat: true, artistWindowSec: 1800 },
-  { allowRepeat: true, artistWindowSec: 0 },
-] as const;
+/** Hour clock: station ID at :00, Phrase of the Hour right after, falaemcena.com invitation at :50. */
+export const PROMO_MINUTE = 50;
 
 /** Deterministic PRNG (mulberry32). */
 export function seededRandom(seed: number): () => number {
@@ -326,151 +347,133 @@ export class RotationPool {
 
 export interface AutoProgramInput {
   dayIndex: number;
-  music: readonly AssetInfo[];
-  jingles: readonly AssetInfo[];
-  ads: readonly AssetInfo[];
-  news: readonly AssetInfo[];
+  lessons: readonly AssetInfo[];
+  stationIds: readonly AssetInfo[];
+  phrases: readonly AssetInfo[];
+  promos: readonly AssetInfo[];
+  /** Royalty-free beds (optional): fill the last seconds of a window instead of silence. */
+  musicBeds?: readonly AssetInfo[];
   bed: AssetInfo;
 }
 
 /**
- * Programs a whole day: news at :00, ads at :15 and :45, music in between with a
- * jingle after every 4 tracks. Each window closes with a jingle (if one fits) or
- * the station bed, so the result never has a gap. Same dayIndex → same day.
+ * Programs a whole day of learning blocks. Each hour has one level (4-hour cycle) and runs:
+ * station ID at :00 → Phrase of the Hour → lessons of the hour's level → falaemcena.com
+ * invitation at :50 → lessons until the hour. A lesson does not repeat in the day while
+ * unplayed lessons of that level fit; after that the least recently played goes first.
+ * Windows close with a station ID (once) or a bed, so the day never has gaps. Same dayIndex → same day.
  */
 export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
   const rand = seededRandom(0x5741_5645 ^ Math.imul(input.dayIndex + 1, 2654435761));
-  const jingles = new RotationPool(input.jingles, rand);
-  const ads = new RotationPool(input.ads, rand);
-  const news = new RotationPool(input.news, rand);
-  const music = input.music.filter((t) => t.weight > 0 && t.durationSec > 0);
+  const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
+  const stationIds = new RotationPool(input.stationIds.filter(usable), rand);
+  const promos = new RotationPool(input.promos.filter(usable), rand);
+  const allPhrases = input.phrases.filter(usable);
+  const phrasePools = new Map<Level | "any", RotationPool>();
+  const phrasePool = (level: Level): RotationPool => {
+    const matched = allPhrases.filter((p) => p.level === level);
+    const key = matched.length > 0 ? level : "any";
+    let pool = phrasePools.get(key);
+    if (!pool) phrasePools.set(key, (pool = new RotationPool(matched.length > 0 ? matched : allPhrases, rand)));
+    return pool;
+  };
+  const lessons = input.lessons.filter(usable);
+  const lessonsFor = (level: Level) => {
+    const matched = lessons.filter((l) => l.level === level);
+    return matched.length > 0 ? matched : lessons.filter((l) => l.level === null);
+  };
+  const musicBeds = new RotationPool((input.musicBeds ?? []).filter((b) => b.durationSec > 0), rand);
 
   const slots: PlannedSlot[] = [];
-  const playedTracks = new Set<string>();
-  const lastArtistStart = new Map<string, number>();
+  const lastPlayed = new Map<string, number>();
   let cursor = 0;
-  let tracksSinceJingle = 0;
 
   const place = (asset: AssetInfo, durationSec = asset.durationSec) => {
     slots.push({ id: `auto-${input.dayIndex}-${slots.length}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
     cursor += durationSec;
   };
-  const artistKey = (t: AssetInfo) => t.artist?.trim().toLowerCase() || `track:${t.id}`;
 
-  const pickTrack = (maxSec: number): AssetInfo | null => {
-    for (const level of RELAXATION) {
-      const eligible = music.filter((t) => {
-        if (t.durationSec > maxSec + EPS) return false;
-        if (!level.allowRepeat && playedTracks.has(t.id)) return false;
-        const last = lastArtistStart.get(artistKey(t));
-        return last === undefined || cursor - last >= level.artistWindowSec;
-      });
-      if (eligible.length === 0) continue;
-      const high = eligible.filter((t) => t.weight >= LOW_WEIGHT);
-      const tier = high.length > 0 ? high : eligible; // low weight only when high is blocked
-      let r = rand() * tier.reduce((sum, t) => sum + t.weight, 0);
-      for (const t of tier) {
-        r -= t.weight;
-        if (r <= 0) return t;
-      }
-      return tier[tier.length - 1]!;
+  const pickLesson = (pool: readonly AssetInfo[], maxSec: number): AssetInfo | null => {
+    const fits = pool.filter((l) => l.durationSec <= maxSec + EPS);
+    if (fits.length === 0) return null;
+    const fresh = fits.filter((l) => !lastPlayed.has(l.id));
+    if (fresh.length === 0) {
+      // Repeat only once every lesson of this level has aired today; then the least recently played goes first.
+      if (pool.some((l) => !lastPlayed.has(l.id) && l.durationSec <= PROMO_MINUTE * 60)) return null;
+      return fits.reduce((best, l) => (lastPlayed.get(l.id)! < lastPlayed.get(best.id)! ? l : best));
     }
-    return null;
+    const high = fresh.filter((l) => l.weight >= LOW_WEIGHT);
+    const tier = high.length > 0 ? high : fresh;
+    let r = rand() * tier.reduce((sum, l) => sum + l.weight, 0);
+    for (const l of tier) {
+      r -= l.weight;
+      if (r <= 0) return l;
+    }
+    return tier[tier.length - 1]!;
   };
 
-  const fillUntil = (endSec: number) => {
+  const fillUntil = (endSec: number, level: Level) => {
+    const pool = lessonsFor(level);
+    let closed = false;
     while (endSec - cursor > EPS) {
       const remaining = endSec - cursor;
-      if (tracksSinceJingle >= TRACKS_PER_JINGLE) {
-        const jingle = jingles.next(remaining);
-        if (jingle) {
-          place(jingle);
-          tracksSinceJingle = 0;
+      const lesson = pickLesson(pool, remaining);
+      if (lesson) {
+        lastPlayed.set(lesson.id, cursor);
+        place(lesson);
+        continue;
+      }
+      if (!closed) {
+        closed = true;
+        const sting = stationIds.next(remaining);
+        if (sting) {
+          place(sting);
           continue;
         }
       }
-      const track = pickTrack(remaining);
-      if (track) {
-        lastArtistStart.set(artistKey(track), cursor);
-        playedTracks.add(track.id);
-        place(track);
-        tracksSinceJingle++;
-        continue;
-      }
-      const closer = jingles.next(remaining);
-      if (closer) {
-        place(closer);
-        tracksSinceJingle = 0;
-        continue;
-      }
-      place(input.bed, remaining);
+      place(musicBeds.next() ?? input.bed, remaining);
     }
   };
 
-  const anchors: { atSec: number; pool: RotationPool }[] = [];
   for (let h = 0; h < 24; h++) {
-    anchors.push({ atSec: h * 3600 + NEWS_MINUTE * 60, pool: news });
-    for (const m of AD_MINUTES) anchors.push({ atSec: h * 3600 + m * 60, pool: ads });
+    const hourStart = h * 3600;
+    const hourEnd = hourStart + 3600;
+    const promoAt = hourStart + PROMO_MINUTE * 60;
+    const level = levelAt(hourStart);
+    const id = stationIds.next(hourEnd - cursor);
+    if (id) place(id);
+    const phrase = phrasePool(level).next(promoAt - cursor);
+    if (phrase) place(phrase);
+    fillUntil(promoAt, level);
+    const promo = promos.next(hourEnd - cursor);
+    if (promo) place(promo);
+    fillUntil(hourEnd, level);
   }
-  anchors.sort((a, b) => a.atSec - b.atSec);
-
-  for (const anchor of anchors) {
-    if (anchor.atSec > cursor) fillUntil(anchor.atSec);
-    const item = anchor.pool.next(DAY_SEC - cursor);
-    if (item) place(item, Math.min(item.durationSec, DAY_SEC - cursor));
-  }
-  fillUntil(DAY_SEC);
   return slots;
 }
 
 export interface DayViolation {
-  kind: "discontinuity" | "artist-spacing";
+  kind: "discontinuity" | "back-to-back";
   atSec: number;
   detail: string;
 }
 
-/** Checks a built day against the healing invariant and the artist-spacing rule. */
-export function validateDay(day: readonly Segment[], artistWindowSec = ARTIST_WINDOW_SEC): DayViolation[] {
+/** Checks a built day against the healing invariant and the no-back-to-back-repeat rule. */
+export function validateDay(day: readonly Segment[]): DayViolation[] {
   const violations: DayViolation[] = [];
   try {
     assertContiguous(day);
   } catch (e) {
     violations.push({ kind: "discontinuity", atSec: 0, detail: e instanceof Error ? e.message : String(e) });
   }
-  const last = new Map<string, number>();
-  for (const seg of day) {
-    if (seg.kind !== "music") continue;
-    const key = seg.artist?.trim().toLowerCase() || `track:${seg.assetId}`;
-    const prev = last.get(key);
-    if (prev !== undefined && seg.startSec - prev < artistWindowSec - EPS) {
-      violations.push({ kind: "artist-spacing", atSec: seg.startSec, detail: `${seg.artist ?? seg.title} again after ${Math.round(seg.startSec - prev)}s` });
+  for (let i = 1; i < day.length; i++) {
+    const seg = day[i]!;
+    if (isLoopingKind(seg.kind)) continue;
+    if (seg.assetId === day[i - 1]!.assetId) {
+      violations.push({ kind: "back-to-back", atSec: seg.startSec, detail: `${seg.title} airs twice in a row` });
     }
-    last.set(key, seg.startSec);
   }
   return violations;
-}
-
-// ---------------------------------------------------------------------------
-// 5. Learning levels: one level per hour, cycling every 4 hours (24 % 4 === 0, so days line up)
-// ---------------------------------------------------------------------------
-
-export const LEVELS = ["beginner", "elementary", "intermediate", "advanced"] as const;
-export type Level = (typeof LEVELS)[number];
-export const LEVEL_LABELS: Record<Level, string> = {
-  beginner: "Beginner",
-  elementary: "Elementary",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-};
-
-export function levelAt(secondsOfDay: number): Level {
-  const hour = Math.floor(Math.min(Math.max(secondsOfDay, 0), DAY_SEC - 1) / 3600);
-  return LEVELS[hour % LEVELS.length]!;
-}
-
-/** Seconds of day when the next hour (and therefore the next level) starts; DAY_SEC at the last hour. */
-export function nextLevelStartSec(secondsOfDay: number): number {
-  return Math.min(DAY_SEC, (Math.floor(secondsOfDay / 3600) + 1) * 3600);
 }
 
 export interface HourSlot {

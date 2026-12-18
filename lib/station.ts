@@ -59,6 +59,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule | null> {
     artist: a.artist,
     durationSec: a.durationSec,
     weight: a.weight,
+    level: a.level,
   });
   const slots: PlannedSlot[] = rows.map((r) => ({
     id: r.id,

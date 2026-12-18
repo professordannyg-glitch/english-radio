@@ -7,7 +7,7 @@ import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
 import { UploadPanel } from "@/components/studio/upload-panel";
 import { getDb, schema } from "@/lib/db";
 import { KIND_LABELS, UPLOAD_KINDS, parseLibraryQuery } from "@/lib/library";
-import { formatDuration, formatHours } from "@/lib/scheduler";
+import { LEVELS, LEVEL_LABELS, formatDuration, formatHours, type Level } from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -39,15 +39,20 @@ export default async function LibraryPage({
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(desc(assets.createdAt))
       .limit(1000),
-    db.select({ kind: assets.kind, items: count(), seconds: sum(assets.durationSec) }).from(assets).groupBy(assets.kind),
+    db
+      .select({ kind: assets.kind, level: assets.level, items: count(), seconds: sum(assets.durationSec) })
+      .from(assets)
+      .groupBy(assets.kind, assets.level),
   ]);
 
   const totalItems = totals.reduce((n, t) => n + t.items, 0);
-  const musicSeconds = Number(totals.find((t) => t.kind === "music")?.seconds ?? 0);
-  const countOf = (k: string) => totals.find((t) => t.kind === k)?.items ?? 0;
+  const lessonSeconds = (level: Level | null) =>
+    Number(totals.find((t) => t.kind === "lesson" && t.level === level)?.seconds ?? 0);
+  const countOf = (k: string) => totals.filter((t) => t.kind === k).reduce((n, t) => n + t.items, 0);
   const data: AssetRowData[] = rows.map((a) => ({
     id: a.id,
     kind: a.kind,
+    level: a.level,
     title: a.title,
     artist: a.artist,
     weight: a.weight,
@@ -68,8 +73,12 @@ export default async function LibraryPage({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            {formatHours(musicSeconds)} of music · {countOf("jingle")} jingles · {countOf("ad")} ad beds ·{" "}
-            {countOf("news") + countOf("talk")} news and talk
+            Lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
+            {lessonSeconds(null) > 0 ? ` · any level ${formatHours(lessonSeconds(null))}` : ""}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {countOf("station_id")} station IDs · {countOf("phrase")} phrases · {countOf("promo")} invitations ·{" "}
+            {countOf("music_bed")} music beds
           </p>
         </div>
       </div>
@@ -81,7 +90,7 @@ export default async function LibraryPage({
           className="mt-10"
           icon={Music}
           title="Your library is empty"
-          description="Upload music, jingles, ad beds and news above. Length and tags are read automatically."
+          description="Upload your lessons, station IDs, Phrases of the Hour and falaemcena.com invitations above. Length is read automatically."
         />
       ) : (
         <section aria-label="Library items" className="mt-10">

@@ -5,6 +5,8 @@ import {
   RotationPool,
   assertContiguous,
   audioOffsetSec,
+  LEVELS,
+  PROMO_MINUTE,
   autoProgramDay,
   buildDay,
   canSeek,
@@ -34,17 +36,18 @@ import {
 const EPOCH = Date.UTC(2026, 0, 1, 3, 0, 0);
 const TZ = "America/Sao_Paulo";
 
-const bed: AssetInfo = { id: "bed", kind: "bed", title: "Station bed", artist: null, durationSec: 60, weight: 0 };
+const bed: AssetInfo = { id: "bed", kind: "bed", title: "Station bed", artist: null, durationSec: 60, weight: 0, level: null };
 const asset = (id: string, durationSec: number, extra: Partial<AssetInfo> = {}): AssetInfo => ({
   id,
-  kind: "music",
+  kind: "lesson",
+  level: null,
   title: id,
   artist: `artist-${id}`,
   durationSec,
   weight: 1,
   ...extra,
 });
-const slot = (id: string, startSec: number, durationSec: number, assetId: string | null = id, kind: PlannedSlot["kind"] = "music"): PlannedSlot => ({
+const slot = (id: string, startSec: number, durationSec: number, assetId: string | null = id, kind: PlannedSlot["kind"] = "lesson"): PlannedSlot => ({
   id,
   kind,
   assetId,
@@ -204,7 +207,7 @@ describe("seek rules", () => {
 });
 
 describe("rotation pools", () => {
-  const items = Array.from({ length: 10 }, (_, i) => asset(`j${i}`, 5 + i, { kind: "jingle" }));
+  const items = Array.from({ length: 10 }, (_, i) => asset(`j${i}`, 5 + i, { kind: "station_id" }));
 
   it("plays every item once before repeating, never back to back", () => {
     const pool = new RotationPool(items, seededRandom(7));
@@ -223,17 +226,20 @@ describe("rotation pools", () => {
   });
 });
 
-describe("autoProgramDay", () => {
-  // ~33 h of music from 120 artists, plus 12 jingles, 12 ads and 12 news items.
-  const music = Array.from({ length: 600 }, (_, i) =>
-    asset(`t${i}`, 150 + ((i * 37) % 150), { artist: `artist-${i % 120}` }),
+describe("autoProgramDay (learning blocks)", () => {
+  // 4 levels × 40 lessons of 4–8 min, plus station IDs, phrases (some level-tagged) and invitations.
+  const lessons = LEVELS.flatMap((level) =>
+    Array.from({ length: 40 }, (_, i) => asset(`${level}-${i}`, 240 + ((i * 37) % 240), { kind: "lesson", level, artist: null })),
   );
-  const jingles = Array.from({ length: 12 }, (_, i) => asset(`j${i}`, 6 + i, { kind: "jingle", artist: null }));
-  const ads = Array.from({ length: 12 }, (_, i) => asset(`ad${i}`, 30 + i * 5, { kind: "ad", artist: null }));
-  const news = Array.from({ length: 12 }, (_, i) => asset(`n${i}`, 120 + i * 10, { kind: "news", artist: null }));
-  const all = mapOf(bed, ...music, ...jingles, ...ads, ...news);
-  const program = (dayIndex: number, lib = music) =>
-    buildDay(autoProgramDay({ dayIndex, music: lib, jingles, ads, news, bed }), all, bed);
+  const stationIds = Array.from({ length: 6 }, (_, i) => asset(`id${i}`, 8 + i, { kind: "station_id", artist: null }));
+  const phrases = LEVELS.flatMap((level) =>
+    Array.from({ length: 3 }, (_, i) => asset(`ph-${level}-${i}`, 45 + i * 5, { kind: "phrase", level, artist: null })),
+  );
+  const promos = Array.from({ length: 3 }, (_, i) => asset(`pr${i}`, 25 + i * 5, { kind: "promo", artist: null }));
+  const all = mapOf(bed, ...lessons, ...stationIds, ...phrases, ...promos);
+  const program = (dayIndex: number, overrides: Partial<Parameters<typeof autoProgramDay>[0]> = {}) =>
+    buildDay(autoProgramDay({ dayIndex, lessons, stationIds, phrases, promos, bed, ...overrides }), all, bed);
+  const levelOf = (assetId: string) => all.get(assetId)?.level ?? null;
 
   it("is deterministic per day and differs between days", () => {
     const ids = (d: Segment[]) => d.map((s) => s.assetId).join();
@@ -245,74 +251,79 @@ describe("autoProgramDay", () => {
     const day = program(3);
     assertContiguous(day);
     expect(day.filter((s) => s.healed !== null)).toEqual([]);
+    expect(validateDay(day)).toEqual([]);
   });
 
-  it("puts news on every hour and ads at :15 and :45", () => {
+  it("runs the hour clock: station ID at :00, Phrase of the Hour next, invitation at :50", () => {
     const day = program(4);
     for (let h = 0; h < 24; h++) {
-      expect(day.find((s) => s.startSec === h * 3600)?.kind).toBe("news");
-      expect(day.find((s) => s.startSec === h * 3600 + 900)?.kind).toBe("ad");
-      expect(day.find((s) => s.startSec === h * 3600 + 2700)?.kind).toBe("ad");
+      const i = day.findIndex((s) => s.startSec === h * 3600);
+      expect(day[i]?.kind).toBe("station_id");
+      expect(day[i + 1]?.kind).toBe("phrase");
+      expect(day.find((s) => s.startSec === h * 3600 + PROMO_MINUTE * 60)?.kind).toBe("promo");
     }
   });
 
-  it("plays a jingle after at most 4 tracks in a row", () => {
-    let run = 0;
+  it("airs only lessons and phrases of the hour's level", () => {
     for (const s of program(5)) {
-      run = s.kind === "music" ? run + 1 : 0;
-      expect(run).toBeLessThanOrEqual(4);
+      if (s.kind !== "lesson" && s.kind !== "phrase") continue;
+      expect(levelOf(s.assetId)).toBe(levelAt(s.startSec));
     }
   });
 
-  it("keeps the same artist 60 minutes apart and repeats no track", () => {
+  it("does not repeat a lesson in the day while unplayed ones of that level fit", () => {
     const day = program(6);
-    expect(validateDay(day)).toEqual([]);
-    const tracks = day.filter((s) => s.kind === "music").map((s) => s.assetId);
-    expect(new Set(tracks).size).toBe(tracks.length);
+    for (const level of LEVELS) {
+      const aired = day.filter((s) => s.kind === "lesson" && levelOf(s.assetId) === level).map((s) => s.assetId);
+      const firstRepeat = aired.findIndex((id, i) => aired.indexOf(id) < i);
+      if (firstRepeat >= 0) expect(new Set(aired.slice(0, firstRepeat)).size).toBe(40);
+    }
   });
 
-  it("deprioritises low-weight tracks while enough others are available", () => {
-    const lib = music.map((t, i) => (i % 2 === 0 ? { ...t, weight: 0.2 } : t)).concat(
-      Array.from({ length: 400 }, (_, i) => asset(`x${i}`, 200, { artist: `extra-${i % 100}` })),
-    );
-    const low = new Set(lib.filter((t) => t.weight < 0.5).map((t) => t.id));
-    const lookup = mapOf(bed, ...lib, ...jingles, ...ads, ...news);
-    const day = buildDay(autoProgramDay({ dayIndex: 8, music: lib, jingles, ads, news, bed }), lookup, bed);
-    expect(day.filter((s) => low.has(s.assetId))).toEqual([]);
-  });
-
-  it("never auto-programs weight 0", () => {
-    const lib = music.map((t) => ({ ...t, weight: 0 }));
-    const day = program(9, lib);
-    expect(day.some((s) => s.kind === "music")).toBe(false);
+  it("when a level's pool is used up, replays the least recently played lesson first", () => {
+    const small = LEVELS.flatMap((level) => [0, 1, 2].map((i) => asset(`s-${level}-${i}`, 600, { kind: "lesson", level, artist: null })));
+    const lookup = mapOf(bed, ...small, ...stationIds, ...phrases, ...promos);
+    const day = buildDay(autoProgramDay({ dayIndex: 1, lessons: small, stationIds, phrases, promos, bed }), lookup, bed);
     assertContiguous(day);
+    const beginner = day.filter((s) => s.kind === "lesson" && s.assetId.startsWith("s-beginner")).map((s) => s.assetId);
+    expect(beginner.length).toBeGreaterThan(6);
+    // After the first full round, the order cycles: each lesson's next airing follows the other two.
+    for (let i = 3; i < beginner.length; i++) expect(beginner[i]).toBe(beginner[i - 3]);
   });
 
-  it("relaxes the rules but still fills the day with a tiny library", () => {
-    const tiny = [asset("a", 200, { artist: "solo" }), asset("b", 210, { artist: "solo" })];
-    const lookup = mapOf(bed, ...tiny, ...jingles, ...ads, ...news);
-    const day = buildDay(autoProgramDay({ dayIndex: 1, music: tiny, jingles, ads, news, bed }), lookup, bed);
-    assertContiguous(day);
-    expect(day.filter((s) => s.kind === "music").length).toBeGreaterThan(100);
-    expect(day.filter((s) => s.healed === "gap")).toEqual([]);
+  it("falls back to untagged lessons when a level has none, and never auto-programs weight 0", () => {
+    const untagged = Array.from({ length: 30 }, (_, i) => asset(`u${i}`, 300, { kind: "lesson", level: null, artist: null }));
+    const lib = [...lessons.filter((l) => l.level !== "advanced"), ...untagged, asset("zero", 300, { kind: "lesson", level: "beginner", weight: 0 })];
+    const lookup = mapOf(bed, ...lib, ...stationIds, ...phrases, ...promos);
+    const day = buildDay(autoProgramDay({ dayIndex: 2, lessons: lib, stationIds, phrases, promos, bed }), lookup, bed);
+    const advancedHour = day.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === "advanced");
+    expect(advancedHour.length).toBeGreaterThan(0);
+    expect(advancedHour.every((s) => s.assetId.startsWith("u"))).toBe(true);
+    expect(day.some((s) => s.assetId === "zero")).toBe(false);
   });
 
-  it("works with no jingles, ads or news at all", () => {
-    const slots = autoProgramDay({ dayIndex: 2, music, jingles: [], ads: [], news: [], bed });
-    const day = buildDay(slots, all, bed);
+  it("closes windows with a royalty-free music bed when one is uploaded", () => {
+    const musicBed = asset("mb", 120, { kind: "music_bed", artist: null, weight: 1 });
+    const lookup = mapOf(bed, musicBed, ...lessons, ...stationIds, ...phrases, ...promos);
+    const day = buildDay(autoProgramDay({ dayIndex: 7, lessons, stationIds, phrases, promos, musicBeds: [musicBed], bed }), lookup, bed);
     assertContiguous(day);
-    expect(day.filter((s) => s.healed !== null)).toEqual([]);
+    expect(day.some((s) => s.assetId === "mb")).toBe(true);
+    expect(day.some((s) => s.assetId === "bed")).toBe(false);
+  });
+
+  it("still fills the day with no station IDs, phrases, invitations or lessons at all", () => {
+    for (const lib of [lessons, []]) {
+      const day = buildDay(autoProgramDay({ dayIndex: 8, lessons: lib, stationIds: [], phrases: [], promos: [], bed }), all, bed);
+      assertContiguous(day);
+      expect(day.filter((s) => s.healed !== null)).toEqual([]);
+    }
   });
 });
 
 describe("validateDay", () => {
-  it("reports artist spacing violations", () => {
-    const day = buildDay(
-      [slot("a", 0, 200), slot("b", 200, 200)],
-      mapOf(asset("a", 200, { artist: "Same" }), asset("b", 200, { artist: "same " })),
-      bed,
-    );
-    expect(validateDay(day)).toMatchObject([{ kind: "artist-spacing", atSec: 200 }]);
+  it("reports the same item airing twice in a row", () => {
+    const day = buildDay([slot("a", 0, 200), slot("a2", 200, 200, "a")], mapOf(asset("a", 200)), bed);
+    expect(validateDay(day)).toMatchObject([{ kind: "back-to-back", atSec: 200 }]);
   });
 });
 

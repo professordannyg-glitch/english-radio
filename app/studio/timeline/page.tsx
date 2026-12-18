@@ -61,6 +61,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
     artist: a.artist,
     durationSec: a.durationSec,
     weight: a.weight,
+    level: a.level,
     isStationBed: a.isStationBed,
     durationLabel: formatDuration(a.durationSec),
   }));
