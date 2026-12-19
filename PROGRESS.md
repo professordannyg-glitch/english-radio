@@ -36,7 +36,8 @@
 - [x] 3.0 Owner decisions (19 Dec 2026): **stay on Vercel Blob**; **remove the falaemcena.com invitation** so the station is clearly non-commercial on Vercel Hobby
 - [x] 3.1 R2 storage swap: not needed (Blob chosen). Blob uploads now cached by browsers for a year to save transfer
 - [x] 3.2 README: first launch step by step (Neon, Vercel, Blob, env, migrate, seed, first day), audio rules, free-tier limits, usage watching
-- [ ] 3.3 First run on the owner's real accounts: follow README §3 (migrate, seed, first uploads, first auto-programmed day). Needs the owner's Neon/Vercel logins
+- [x] 3.3a Live on the owner's accounts (19 Dec 2026): GitHub repo, Vercel project, Neon, Blob, secrets; migrations + seed run on deploy; station on air with the silent bed
+- [ ] 3.3b Owner signs in at /studio, uploads first lessons, auto-programs and saves the first real day
 - [x] 3.4 PWA manifest + static branded icons; accessibility checks (contrast, labels, heading name, lang); no layout shift. Lighthouse CLI could not launch Edge on this PC: run Lighthouse on the deployed site
 - [x] 3.5 build / lint / test green → commit → CLAUDE.md current state
 
