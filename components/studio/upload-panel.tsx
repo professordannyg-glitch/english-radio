@@ -107,7 +107,6 @@ export function UploadPanel({ className }: { className?: string }) {
                   {LEVEL_LABELS[l]}
                 </option>
               ))}
-              <option value="">Any level</option>
             </select>
           </label>
         ) : null}

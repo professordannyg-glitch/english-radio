@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
 import { getDb, schema } from "@/lib/db";
+import { purgeLevelMismatches } from "@/lib/level-guard";
 import {
   LEVELLED_KINDS,
   assetFieldsFromProbe,
@@ -20,6 +21,7 @@ export type ActionResult = { ok: true; message?: string } | { ok: false; error: 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBRARY = "/studio/library";
+const TIMELINE = "/studio/timeline";
 
 /** Called by the upload panel after the browser finished uploading to Blob. */
 export async function registerUpload(input: { url: string; kind: string; level?: string; fileName: string }): Promise<ActionResult> {
@@ -27,6 +29,9 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
   const level = parseLevel(input.level);
   if (level === undefined) return { ok: false, error: "Choose a valid level." };
+  if (LEVELLED_KINDS.includes(input.kind) && level === null) {
+    return { ok: false, error: "Lessons and phrases need a level: they air only in hours of that level." };
+  }
 
   let blob;
   try {
@@ -68,6 +73,8 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     })
     .onConflictDoNothing({ target: schema.assets.blobPathname });
   revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
   return { ok: true, message: warning ? `${fields.title}. ${warning}` : fields.title };
 }
 
@@ -88,9 +95,17 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
   // The station bed keeps its kind; only its title can change.
   const patch = existing.isStationBed ? { title: parsed.value.title } : parsed.value;
   await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
+  // Strict level matching: saved slots this edit made wrong are removed at once (they air the bed).
+  const removed = await purgeLevelMismatches();
   revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
-  return { ok: true, message: "Saved" };
+  return {
+    ok: true,
+    message: removed
+      ? `Saved. Removed ${removed} scheduled slot${removed === 1 ? "" : "s"} that no longer match their hour's level; run Auto-program to refill.`
+      : "Saved",
+  };
 }
 
 export async function deleteAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -109,12 +124,14 @@ export async function deleteAsset(_prev: ActionResult | null, form: FormData): P
 
   // Timeline slots pointing here become NULL (ON DELETE SET NULL) and air the station bed.
   await db.delete(schema.assets).where(eq(schema.assets.id, id));
+  await purgeLevelMismatches();
   try {
     await deleteBlob(asset.blobUrl);
   } catch {
     // The row is gone; an orphaned file costs storage only.
   }
   revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
   return { ok: true };
 }

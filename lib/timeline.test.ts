@@ -7,6 +7,7 @@ import {
   placeAsset,
   removeSlot,
   sanitizeSlots,
+  findLevelErrors,
   snapSec,
   totalGapSec,
   type KnownAsset,
@@ -63,9 +64,18 @@ describe("timeline helpers", () => {
 
 describe("sanitizeSlots", () => {
   const assets = new Map<string, KnownAsset>([
-    ["song", { kind: "lesson", durationSec: 200 }],
-    ["bed", { kind: "bed", durationSec: 60 }],
+    ["song", { kind: "lesson", durationSec: 200, level: "beginner" }],
+    ["adv", { kind: "lesson", durationSec: 200, level: "advanced" }],
+    ["bed", { kind: "bed", durationSec: 60, level: null }],
   ]);
+
+  it("refuses to save a lesson in an hour of another level (strict level matching)", () => {
+    const r = sanitizeSlots([{ id: "x", kind: "lesson", assetId: "adv", startSec: 10, durationSec: 200 }], assets);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/Advanced audio in a Beginner hour/);
+    expect(findLevelErrors([{ id: "x", kind: "lesson", assetId: "adv", startSec: 10, durationSec: 200 }], assets)).toEqual(new Set(["x"]));
+    expect(findLevelErrors([{ id: "y", kind: "lesson", assetId: "adv", startSec: 3 * 3600, durationSec: 200 }], assets).size).toBe(0);
+  });
 
   it("takes kind and length from the database, not the client", () => {
     const r = sanitizeSlots([{ id: "x", kind: "promo", assetId: "song", startSec: 10, durationSec: 5 }], assets);

@@ -1,4 +1,5 @@
 // The airable day, built once per day and cached, so listener traffic never wakes the database.
+import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
@@ -75,10 +76,14 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
-  return { dayIndex, version: `${dayIndex}-${Date.now().toString(36)}`, segments, audio };
+  // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
+  // version and every listener refetches within one sync; an unchanged day keeps its CDN-cached copy.
+  const hash = createHash("sha256").update(JSON.stringify({ segments, audio })).digest("base64url").slice(0, 16);
+  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio };
 }
 
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v2"], {
+// Bump the key whenever the cached shape or the airing rules change, so no deploy serves a day built by old rules.
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v3-strict-levels"], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

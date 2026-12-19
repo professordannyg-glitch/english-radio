@@ -22,7 +22,8 @@ import type { PlayerSchedule } from "@/lib/station";
 import { cn } from "@/lib/utils";
 
 export const STATION_NAME = "Professor Denny English Radio";
-const SYNC_MS = 60_000;
+/** Re-sync often enough that a saved schedule reaches every listener within seconds (/api/now reads the cache only). */
+const SYNC_MS = 15_000;
 const TICK_MS = 250;
 const MAX_DRIFT_SEC = 1.5;
 
@@ -167,7 +168,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     return () => window.clearInterval(id);
   }, [epochUTCms, playLive, sync]);
 
-  // Re-sync every minute while visible, and when the tab comes back.
+  // Re-sync every 15 s while visible, and when the tab comes back.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState === "visible") void sync();

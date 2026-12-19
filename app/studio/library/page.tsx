@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { scheduledCounts } from "@/lib/level-guard";
 import Link from "next/link";
 import { and, count, desc, eq, ilike, or, sum, type SQL } from "drizzle-orm";
 import { Music, Search } from "lucide-react";
@@ -32,7 +33,7 @@ export default async function LibraryPage({
     if (match) conditions.push(match);
   }
 
-  const [rows, totals] = await Promise.all([
+  const [rows, totals, scheduled] = await Promise.all([
     db
       .select()
       .from(assets)
@@ -43,7 +44,9 @@ export default async function LibraryPage({
       .select({ kind: assets.kind, level: assets.level, items: count(), seconds: sum(assets.durationSec) })
       .from(assets)
       .groupBy(assets.kind, assets.level),
+    scheduledCounts(),
   ]);
+  const untagged = totals.filter((t) => (t.kind === "lesson" || t.kind === "phrase") && t.level === null).reduce((n, t) => n + t.items, 0);
 
   const totalItems = totals.reduce((n, t) => n + t.items, 0);
   const lessonSeconds = (level: Level | null) =>
@@ -58,6 +61,7 @@ export default async function LibraryPage({
     weight: a.weight,
     durationLabel: formatDuration(a.durationSec),
     isStationBed: a.isStationBed,
+    scheduledCount: scheduled.get(a.id) ?? 0,
   }));
   const hrefFor = (k: (typeof FILTERS)[number]) => {
     const p = new URLSearchParams();
@@ -74,8 +78,12 @@ export default async function LibraryPage({
           <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
-            {lessonSeconds(null) > 0 ? ` · any level ${formatHours(lessonSeconds(null))}` : ""}
           </p>
+          {untagged > 0 ? (
+            <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {untagged} lesson{untagged === 1 ? "" : "s"}/phrase{untagged === 1 ? "" : "s"} have no level and will never air. Edit them and choose a level.
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-muted-foreground">
             {countOf("station_id")} station IDs · {countOf("phrase")} phrases ·{" "}
             {countOf("music_bed")} music beds

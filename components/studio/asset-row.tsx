@@ -5,7 +5,8 @@ import { Lock, Pencil, Trash2, X } from "lucide-react";
 import { deleteAsset, updateAsset, type ActionResult } from "@/app/studio/library/actions";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
+import { LEVELS, LEVEL_LABELS, cefrLabel, type Level } from "@/lib/scheduler";
+import { LEVEL_STYLE } from "@/lib/level-style";
 import { cn } from "@/lib/utils";
 
 export interface AssetRowData {
@@ -17,6 +18,8 @@ export interface AssetRowData {
   weight: number;
   durationLabel: string;
   isStationBed: boolean;
+  /** How many saved timeline slots use this asset. */
+  scheduledCount: number;
 }
 
 const KIND_STYLES: Record<AssetRowData["kind"], string> = {
@@ -42,6 +45,23 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
     if (saveState?.ok) setEditing(false);
   }, [saveState]);
 
+  const levelled = LEVELLED_KINDS.includes(asset.kind as UploadKind);
+  /** Warn before a change that would pull scheduled audio out of hours it no longer matches. */
+  const confirmLevelChange = (e: React.FormEvent<HTMLFormElement>) => {
+    if (asset.scheduledCount === 0 || asset.isStationBed) return;
+    const data = new FormData(e.currentTarget);
+    const newKind = String(data.get("kind") ?? asset.kind);
+    const newLevel = String(data.get("level") ?? "") || null;
+    const changed = newKind !== asset.kind || (LEVELLED_KINDS.includes(newKind as UploadKind) && newLevel !== asset.level);
+    if (!changed) return;
+    const ok = window.confirm(
+      `"${asset.title}" is scheduled ${asset.scheduledCount} time${asset.scheduledCount === 1 ? "" : "s"}. ` +
+        `Changing its ${newKind !== asset.kind ? "kind" : "level"} removes it from every hour that no longer matches ` +
+        `(those minutes air the silent station bed until you run Auto-program again). Continue?`,
+    );
+    if (!ok) e.preventDefault();
+  };
+
   const error = (saveState && !saveState.ok && saveState.error) || (deleteState && !deleteState.ok && deleteState.error);
 
   return (
@@ -52,9 +72,18 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{asset.title}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {asset.level ? LEVEL_LABELS[asset.level] : LEVELLED_KINDS.includes(asset.kind as UploadKind) ? "Any level" : (asset.artist ?? "—")}
-            {asset.kind === "lesson" ? ` · weight ${asset.weight.toFixed(1)}` : ""}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+            {asset.level ? (
+              <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", LEVEL_STYLE[asset.level].chip)}>
+                {LEVEL_LABELS[asset.level]} · {cefrLabel(asset.level)}
+              </span>
+            ) : levelled ? (
+              <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No level · never airs</span>
+            ) : (
+              <span className="truncate">{asset.artist ?? "Any hour"}</span>
+            )}
+            {asset.kind === "lesson" ? <span>weight {asset.weight.toFixed(1)}</span> : null}
+            {asset.scheduledCount > 0 ? <span>scheduled ×{asset.scheduledCount}</span> : null}
           </p>
         </div>
         <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">{asset.durationLabel}</span>
@@ -89,7 +118,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
       </div>
 
       {editing ? (
-        <form action={save} className="mt-4 grid gap-3 sm:grid-cols-2">
+        <form action={save} onSubmit={confirmLevelChange} className="mt-4 grid gap-3 sm:grid-cols-2">
           <input type="hidden" name="id" value={asset.id} />
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
             Title
@@ -116,8 +145,10 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
           {LEVELLED_KINDS.includes(kind as UploadKind) ? (
             <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               Level
-              <select name="level" defaultValue={asset.level ?? ""} className={field}>
-                <option value="">Any level</option>
+              <select name="level" defaultValue={asset.level ?? ""} required className={field}>
+                <option value="" disabled>
+                  Choose a level (required)
+                </option>
                 {LEVELS.map((l) => (
                   <option key={l} value={l}>
                     {LEVEL_LABELS[l]}
@@ -141,7 +172,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
           </label>
           {asset.isStationBed ? (
             <>
-              <input type="hidden" name="kind" value="lesson" />
+              <input type="hidden" name="kind" value="music_bed" />
               <input type="hidden" name="weight" value="0" />
             </>
           ) : null}
@@ -156,6 +187,11 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
         </form>
       ) : null}
 
+      {saveState?.ok && saveState.message && saveState.message !== "Saved" ? (
+        <p role="status" className="mt-3 text-xs text-amber">
+          {saveState.message}
+        </p>
+      ) : null}
       {error ? (
         <p role="alert" className="mt-3 text-xs text-destructive">
           {error}

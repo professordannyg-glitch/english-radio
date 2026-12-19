@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     headers: {
       "Cache-Control": versioned
         ? "public, max-age=3600, s-maxage=86400, immutable"
-        : "public, max-age=0, s-maxage=60, stale-while-revalidate=300",
+        : "no-store", // unversioned = "whatever airs now": never let a CDN hold an old day
     },
   });
 }

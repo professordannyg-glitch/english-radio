@@ -17,6 +17,7 @@ import {
   formatClock,
   formatLocalTime,
   levelAt,
+  levelFits,
   nextLevelStartSec,
   upcomingHours,
   formatDuration,
@@ -41,7 +42,7 @@ const bed: AssetInfo = { id: "bed", kind: "bed", title: "Station bed", artist: n
 const asset = (id: string, durationSec: number, extra: Partial<AssetInfo> = {}): AssetInfo => ({
   id,
   kind: "lesson",
-  level: null,
+  level: "beginner", // hour 0 is a Beginner hour, where the buildDay tests place their slots
   title: id,
   artist: `artist-${id}`,
   durationSec,
@@ -291,14 +292,12 @@ describe("autoProgramDay (learning blocks)", () => {
     for (let i = 3; i < beginner.length; i++) expect(beginner[i]).toBe(beginner[i - 3]);
   });
 
-  it("falls back to untagged lessons when a level has none, and never auto-programs weight 0", () => {
+  it("never falls back to untagged lessons or another level, and never auto-programs weight 0", () => {
     const untagged = Array.from({ length: 30 }, (_, i) => asset(`u${i}`, 300, { kind: "lesson", level: null, artist: null }));
-    const lib = [...lessons.filter((l) => l.level !== "advanced"), ...untagged, asset("zero", 300, { kind: "lesson", level: "beginner", weight: 0 })];
+    const lib = [...lessons, ...untagged, asset("zero", 300, { kind: "lesson", level: "beginner", weight: 0 })];
     const lookup = mapOf(bed, ...lib, ...stationIds, ...phrases);
     const day = buildDay(autoProgramDay({ dayIndex: 2, lessons: lib, stationIds, phrases, bed }), lookup, bed);
-    const advancedHour = day.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === "advanced");
-    expect(advancedHour.length).toBeGreaterThan(0);
-    expect(advancedHour.every((s) => s.assetId.startsWith("u"))).toBe(true);
+    expect(day.some((s) => s.assetId.startsWith("u"))).toBe(false);
     expect(day.some((s) => s.assetId === "zero")).toBe(false);
   });
 
@@ -317,6 +316,84 @@ describe("autoProgramDay (learning blocks)", () => {
       assertContiguous(day);
       expect(day.filter((s) => s.healed !== null)).toEqual([]);
     }
+  });
+});
+
+describe("STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)", () => {
+  const lessons = LEVELS.flatMap((level) =>
+    Array.from({ length: 12 }, (_, i) => asset(`${level}-${i}`, 300 + i * 20, { kind: "lesson", level, artist: null })),
+  );
+  const phrases = LEVELS.map((level) => asset(`ph-${level}`, 50, { kind: "phrase", level, artist: null }));
+  const stationIds = [asset("id0", 10, { kind: "station_id", artist: null }), asset("id1", 12, { kind: "station_id", artist: null })];
+  const levelled = (day: Segment[]) => day.filter((s) => s.kind === "lesson" || s.kind === "phrase");
+
+  it("(a) every hour contains only assets of exactly that hour's level", () => {
+    for (const dayIndex of [0, 1, 2, 30, 365]) {
+      const all = mapOf(bed, ...lessons, ...phrases, ...stationIds);
+      const day = buildDay(autoProgramDay({ dayIndex, lessons, stationIds, phrases, bed }), all, bed);
+      expect(validateDay(day, all)).toEqual([]);
+      for (let h = 0; h < 24; h++) {
+        const inHour = levelled(day).filter((s) => Math.floor(s.startSec / 3600) === h);
+        expect(inHour.length).toBeGreaterThan(0);
+        for (const s of inHour) {
+          expect(all.get(s.assetId)!.level).toBe(levelAt(h * 3600));
+          expect(Math.floor((s.endSec - 1e-6) / 3600)).toBe(h); // never spills into the next hour
+        }
+      }
+    }
+  });
+
+  it("(b) retagging an asset removes it from wrong-level hours after re-programming", () => {
+    const before = mapOf(bed, ...lessons, ...phrases, ...stationIds);
+    const target = "beginner-0";
+    const oldSlots = autoProgramDay({ dayIndex: 9, lessons, stationIds, phrases, bed });
+    expect(buildDay(oldSlots, before, bed).some((s) => s.assetId === target && levelAt(s.startSec) === "beginner")).toBe(true);
+
+    // The owner retags the lesson to Advanced in the Library.
+    const retagged = lessons.map((l) => (l.id === target ? { ...l, level: "advanced" as const } : l));
+    const after = mapOf(bed, ...retagged, ...phrases, ...stationIds);
+
+    // Even before re-programming, the stale saved day never airs it in a Beginner hour: the bed airs instead.
+    const stale = buildDay(oldSlots, after, bed);
+    expect(stale.some((s) => s.assetId === target && levelAt(s.startSec) !== "advanced")).toBe(false);
+    expect(stale.some((s) => s.healed === "level")).toBe(true);
+
+    // Re-programming places it only in Advanced hours.
+    const fresh = buildDay(autoProgramDay({ dayIndex: 9, lessons: retagged, stationIds, phrases, bed }), after, bed);
+    const placed = fresh.filter((s) => s.assetId === target);
+    expect(placed.length).toBeGreaterThan(0);
+    expect(placed.every((s) => levelAt(s.startSec) === "advanced")).toBe(true);
+    expect(validateDay(fresh, after)).toEqual([]);
+  });
+
+  it("(c) a level with no assets gets only the silent station bed", () => {
+    const noIntermediate = lessons.filter((l) => l.level !== "intermediate");
+    const noIntPhrases = phrases.filter((p) => p.level !== "intermediate");
+    const all = mapOf(bed, ...noIntermediate, ...noIntPhrases, ...stationIds);
+    const day = buildDay(autoProgramDay({ dayIndex: 4, lessons: noIntermediate, stationIds, phrases: noIntPhrases, bed }), all, bed);
+    assertContiguous(day);
+    for (let h = 2; h < 24; h += 4) {
+      const inHour = day.filter((s) => s.startSec < (h + 1) * 3600 && s.endSec > h * 3600);
+      expect(inHour.map((s) => [s.kind, s.assetId, s.startSec, s.endSec])).toEqual([["bed", "bed", h * 3600, (h + 1) * 3600]]);
+    }
+  });
+
+  it("buildDay airs the bed instead of a lesson in the wrong hour, an untagged lesson, or one spilling into the next hour", () => {
+    const b = asset("b", 300, { level: "beginner" });
+    const u = asset("u", 300, { level: null });
+    const day = buildDay([slot("wrong", 3600, 300, "b"), slot("untagged", 0, 300, "u"), slot("spill", 3500, 300, "b")], mapOf(b, u), bed);
+    expect(day.find((s) => s.id === "wrong")).toMatchObject({ kind: "bed", assetId: "bed", healed: "level" });
+    expect(day.find((s) => s.id === "untagged")).toMatchObject({ kind: "bed", healed: "level" });
+    expect(day.find((s) => s.id === "spill")).toMatchObject({ kind: "bed", healed: "level" });
+    expect(day.some((s) => s.assetId === "b" || s.assetId === "u")).toBe(false);
+  });
+
+  it("levelFits allows level-free kinds anywhere and lessons only inside their own hour", () => {
+    expect(levelFits({ kind: "station_id", level: null }, 3600, 10)).toBe(true);
+    expect(levelFits({ kind: "lesson", level: "elementary" }, 3600, 3600)).toBe(true);
+    expect(levelFits({ kind: "lesson", level: "elementary" }, 3600, 3601)).toBe(false);
+    expect(levelFits({ kind: "phrase", level: "beginner" }, 3600, 10)).toBe(false);
+    expect(levelFits({ kind: "lesson", level: null }, 0, 10)).toBe(false);
   });
 });
 

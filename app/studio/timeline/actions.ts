@@ -7,7 +7,8 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { dayClock, type PlannedSlot } from "@/lib/scheduler";
-import { sanitizeSlots, type KnownAsset } from "@/lib/timeline";
+import { knownAssets } from "@/lib/level-guard";
+import { sanitizeSlots } from "@/lib/timeline";
 
 export type SaveResult = { ok: true; templateId: string; message: string } | { ok: false; error: string };
 
@@ -15,14 +16,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIMELINE = "/studio/timeline";
 const CHUNK = 1000;
 
-async function knownAssets(): Promise<Map<string, KnownAsset>> {
-  const rows = await getDb()
-    .select({ id: schema.assets.id, kind: schema.assets.kind, durationSec: schema.assets.durationSec })
-    .from(schema.assets);
-  return new Map(rows.map((r) => [r.id, { kind: r.kind, durationSec: r.durationSec }]));
-}
-
-/** Replaces a template's segments in one batch (atomic on Neon HTTP). */
+/** Replaces ALL of a template's segments in one batch (atomic on Neon HTTP): delete every old row, then insert.
+ * Nothing from the previous day survives a save (CLAUDE.md §13). */
 async function replaceSegments(templateId: string, slots: PlannedSlot[], extra: ReturnType<typeof updateTemplate>[] = []) {
   const db = getDb();
   const rows = slots.map((s, position) => ({

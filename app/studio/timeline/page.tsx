@@ -70,6 +70,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
     <TimelineEditor
       key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
       target={target}
+      todayHasOverride={Boolean(override)}
       templates={templates}
       initialSlots={initialSlots}
       library={library}

@@ -15,7 +15,8 @@ export function isLoopingKind(kind: SegmentKind): boolean {
   return kind === "bed" || kind === "music_bed";
 }
 
-export type HealReason = "missing" | "gap" | "shifted" | "trimmed";
+/** "level" = the audio's level does not match the hour, so the station bed airs instead (never the wrong level). */
+export type HealReason = "missing" | "gap" | "shifted" | "trimmed" | "level";
 
 export interface AssetInfo {
   id: string;
@@ -25,7 +26,7 @@ export interface AssetInfo {
   durationSec: number;
   /** Rotation weight 0–2. 0 = never auto-programmed. */
   weight: number;
-  /** Learning level; null = any level. */
+  /** Learning level. Lessons and phrases air ONLY in hours of exactly this level; null = never aired. */
   level: Level | null;
 }
 
@@ -51,6 +52,8 @@ export interface Segment {
   /** Beds loop their asset to fill the segment. */
   loop: boolean;
   healed: HealReason | null;
+  /** The audio's level (lessons and phrases); null for station IDs and beds. Always equals levelAt(startSec) when set. */
+  level: Level | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -80,6 +83,31 @@ export function cefrLabel(level: Level): string {
 export function levelAt(secondsOfDay: number): Level {
   const hour = Math.floor(Math.min(Math.max(secondsOfDay, 0), DAY_SEC - 1) / 3600);
   return LEVELS[hour % LEVELS.length]!;
+}
+
+// ---------------------------------------------------------------------------
+// 0b. STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)
+// A lesson or phrase airs ONLY inside one hour whose level equals the asset's level.
+// No fallback to another level or to untagged audio, ever. Station IDs, music beds and the
+// station bed carry no level and may air in any hour.
+// ---------------------------------------------------------------------------
+
+/** Kinds whose level must match the hour they air in. */
+export const LEVEL_MATCHED_KINDS: readonly SegmentKind[] = ["lesson", "phrase"];
+
+export function isLevelMatchedKind(kind: SegmentKind): boolean {
+  return LEVEL_MATCHED_KINDS.includes(kind);
+}
+
+/** True when an asset may air from startSec for durationSec: level-free kinds always; lessons and phrases
+ * only when tagged with exactly the hour's level and lying fully inside that one hour. */
+export function levelFits(asset: { kind: SegmentKind; level: Level | null }, startSec: number, durationSec: number): boolean {
+  if (!isLevelMatchedKind(asset.kind)) return true;
+  if (asset.level === null) return false;
+  const endSec = startSec + Math.max(0, durationSec);
+  const hour = Math.floor(Math.max(0, startSec + EPS) / 3600);
+  const lastHour = Math.floor(Math.max(0, endSec - EPS) / 3600);
+  return hour === lastHour && levelAt(startSec + EPS) === asset.level;
 }
 
 /** Seconds of day when the next hour (and therefore the next level) starts; DAY_SEC at the last hour. */
@@ -211,6 +239,7 @@ export function buildDay(
     startSec,
     loop: true,
     healed,
+    level: null,
   });
 
   for (const slot of sorted) {
@@ -223,9 +252,12 @@ export function buildDay(
 
     if (!asset) {
       push(bedSegment(slot.id, start, "missing"), slot.durationSec);
+    } else if (!levelFits(asset, start, isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec)) {
+      // Wrong level for this hour (or spills into the next hour): the station bed airs, never the wrong level.
+      push(bedSegment(slot.id, start, "level"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
     } else if (isLoopingKind(slot.kind)) {
       push(
-        { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null },
+        { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null, level: null },
         slot.durationSec,
       );
     } else {
@@ -239,6 +271,7 @@ export function buildDay(
           startSec: start,
           loop: false,
           healed: shifted ? "shifted" : null,
+          level: isLevelMatchedKind(asset.kind) ? asset.level : null,
         },
         asset.durationSec,
       );
@@ -376,20 +409,13 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
   const rand = seededRandom(0x5741_5645 ^ Math.imul(input.dayIndex + 1, 2654435761));
   const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
   const stationIds = new RotationPool(input.stationIds.filter(usable), rand);
-  const allPhrases = input.phrases.filter(usable);
-  const phrasePools = new Map<Level | "any", RotationPool>();
-  const phrasePool = (level: Level): RotationPool => {
-    const matched = allPhrases.filter((p) => p.level === level);
-    const key = matched.length > 0 ? level : "any";
-    let pool = phrasePools.get(key);
-    if (!pool) phrasePools.set(key, (pool = new RotationPool(matched.length > 0 ? matched : allPhrases, rand)));
-    return pool;
-  };
-  const lessons = input.lessons.filter(usable);
-  const lessonsFor = (level: Level) => {
-    const matched = lessons.filter((l) => l.level === level);
-    return matched.length > 0 ? matched : lessons.filter((l) => l.level === null);
-  };
+  // Strict level matching: each level draws ONLY from audio tagged with exactly that level. No fallback.
+  const allPhrases = input.phrases.filter((p) => usable(p) && p.kind === "phrase");
+  const phrasePools = new Map<Level, RotationPool>(
+    LEVELS.map((level) => [level, new RotationPool(allPhrases.filter((p) => p.level === level), rand)]),
+  );
+  const lessons = input.lessons.filter((l) => usable(l) && l.kind === "lesson");
+  const lessonsFor = (level: Level) => lessons.filter((l) => l.level === level);
   const musicBeds = new RotationPool((input.musicBeds ?? []).filter((b) => b.durationSec > 0), rand);
 
   const slots: PlannedSlot[] = [];
@@ -408,7 +434,10 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
     if (fresh.length === 0) {
       // Repeat only once every lesson of this level has aired today; then the least recently played goes first.
       if (pool.some((l) => !lastPlayed.has(l.id) && l.durationSec <= MAX_WINDOW_SEC)) return null;
-      return fits.reduce((best, l) => (lastPlayed.get(l.id)! < lastPlayed.get(best.id)! ? l : best));
+      const previous = slots[slots.length - 1]?.assetId;
+      const replay = fits.filter((l) => l.id !== previous); // never the same lesson twice in a row
+      if (replay.length === 0) return null;
+      return replay.reduce((best, l) => (lastPlayed.get(l.id)! < lastPlayed.get(best.id)! ? l : best));
     }
     const high = fresh.filter((l) => l.weight >= LOW_WEIGHT);
     const tier = high.length > 0 ? high : fresh;
@@ -447,9 +476,14 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
     const level = levelAt(hourStart);
+    if (lessonsFor(level).length === 0 && phrasePools.get(level)!.size === 0) {
+      // A level with no audio gets the silent station bed for the whole hour, never another level.
+      place(input.bed, hourEnd - cursor);
+      continue;
+    }
     const id = stationIds.next(hourEnd - cursor);
     if (id) place(id);
-    const phrase = phrasePool(level).next(hourEnd - cursor);
+    const phrase = phrasePools.get(level)!.next(hourEnd - cursor);
     if (phrase) place(phrase);
     fillUntil(hourEnd, level);
   }
@@ -457,23 +491,28 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
 }
 
 export interface DayViolation {
-  kind: "discontinuity" | "back-to-back";
+  kind: "discontinuity" | "back-to-back" | "level";
   atSec: number;
   detail: string;
 }
 
-/** Checks a built day against the healing invariant and the no-back-to-back-repeat rule. */
-export function validateDay(day: readonly Segment[]): DayViolation[] {
+/** Checks a built day against the healing invariant, the no-back-to-back-repeat rule and (given the
+ * assets) strict level matching. */
+export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string, AssetInfo>): DayViolation[] {
   const violations: DayViolation[] = [];
   try {
     assertContiguous(day);
   } catch (e) {
     violations.push({ kind: "discontinuity", atSec: 0, detail: e instanceof Error ? e.message : String(e) });
   }
-  for (let i = 1; i < day.length; i++) {
+  for (let i = 0; i < day.length; i++) {
     const seg = day[i]!;
+    const asset = assets?.get(seg.assetId);
+    if (asset && !levelFits(asset, seg.startSec, seg.durationSec)) {
+      violations.push({ kind: "level", atSec: seg.startSec, detail: `${seg.title} (${asset.level ?? "no level"}) airs in a ${levelAt(seg.startSec)} hour` });
+    }
     if (isLoopingKind(seg.kind)) continue;
-    if (seg.assetId === day[i - 1]!.assetId) {
+    if (i > 0 && seg.assetId === day[i - 1]!.assetId) {
       violations.push({ kind: "back-to-back", atSec: seg.startSec, detail: `${seg.title} airs twice in a row` });
     }
   }

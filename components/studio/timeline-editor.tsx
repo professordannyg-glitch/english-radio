@@ -19,7 +19,7 @@ import {
   LEVEL_LABELS,
   type Level,
 } from "@/lib/scheduler";
-import { findGaps, findOverlaps, moveSlot, placeAsset, removeSlot, totalGapSec } from "@/lib/timeline";
+import { findGaps, findLevelErrors, findOverlaps, levelErrorMessage, moveSlot, placeAsset, removeSlot, totalGapSec } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
 
 export interface LibraryItem {
@@ -46,13 +46,15 @@ interface EditorProps {
   dayIndex: number;
   todayLabel: string;
   hourLabels: string[];
+  /** A today-only override airs instead of the default template until midnight. */
+  todayHasOverride: boolean;
 }
 
 const ZOOMS = [60, 240, 960, 3840];
 const field =
   "h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none";
 
-export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels }: EditorProps) {
+export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride }: EditorProps) {
   const router = useRouter();
   const [slots, setSlots] = useState(initialSlots);
   const [dirty, setDirty] = useState(false);
@@ -71,6 +73,9 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
   const titles = useMemo(() => new Map(library.map((a) => [a.id, a.title])), [library]);
   const gaps = useMemo(() => findGaps(slots), [slots]);
   const overlaps = useMemo(() => findOverlaps(slots), [slots]);
+  // Strict level matching (CLAUDE.md §13): wrong-level items are red and block saving.
+  const levelErrors = useMemo(() => findLevelErrors(slots, byId), [slots, byId]);
+  const blocked = levelErrors.size > 0;
   const bed = library.find((a) => a.isStationBed) ?? null;
   const selected = slots.find((s) => s.id === selectedId) ?? null;
   const armed = armedId ? (byId.get(armedId) ?? null) : null;
@@ -193,6 +198,52 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         </div>
       </div>
 
+      {target.type === "template" && target.isDefault && todayHasOverride ? (
+        <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/60 bg-amber/10 p-4 text-sm text-amber">
+          <p>Today is airing a today-only override, so saving this default template changes the station from tomorrow.</p>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() =>
+              window.confirm("Remove today's override so this default template airs now?") &&
+              startTransition(async () => {
+                setResult(await removeTodayOverride());
+                router.refresh();
+              })
+            }
+          >
+            Air the default template now
+          </Button>
+        </section>
+      ) : null}
+
+      {blocked ? (
+        <section role="alert" className="flex flex-col gap-2 rounded-xl border border-destructive/60 bg-destructive/10 p-4 text-sm text-destructive">
+          <p className="font-semibold">
+            {levelErrors.size} item{levelErrors.size > 1 ? "s don't" : " doesn't"} match the hour&apos;s level. Saving is blocked until this is fixed.
+          </p>
+          <ul className="list-disc pl-5 text-xs">
+            {slots
+              .filter((s) => levelErrors.has(s.id))
+              .slice(0, 5)
+              .map((s) => (
+                <li key={s.id}>
+                  {titles.get(s.assetId ?? "") ?? "Audio"}: {levelErrorMessage(s, byId.get(s.assetId ?? ""))}
+                </li>
+              ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => update(slots.filter((s) => !levelErrors.has(s.id)))}>
+              Remove wrong-level items
+            </Button>
+            <Button size="sm" variant="outline" onClick={autoProgram} disabled={!bed}>
+              Auto-program again
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
       {armed ? (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-amber/50 bg-amber/10 px-4 py-2.5 text-sm text-amber">
           <span>Tap the timeline to place “{armed.title}”.</span>
@@ -207,6 +258,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         titles={titles}
         gaps={gaps}
         overlaps={overlaps}
+        levelErrors={levelErrors}
         pxPerHour={ZOOMS[zoom]!}
         hourLabels={hourLabels}
         selectedId={selectedId}
@@ -263,11 +315,11 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
               Default day
             </label>
             <div className="flex gap-2">
-              <Button onClick={() => save(false)} disabled={pending || !name.trim()}>
+              <Button onClick={() => save(false)} disabled={pending || blocked || !name.trim()}>
                 {pending ? "Saving…" : target.id ? "Save" : "Create template"}
               </Button>
               {target.id ? (
-                <Button variant="outline" onClick={() => save(true)} disabled={pending || !name.trim()}>
+                <Button variant="outline" onClick={() => save(true)} disabled={pending || blocked || !name.trim()}>
                   Save as new
                 </Button>
               ) : null}
@@ -281,7 +333,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
                 : "Changes here air today only. Tomorrow follows the default template."}
             </p>
             <div className="flex gap-2">
-              <Button onClick={() => save(false)} disabled={pending}>
+              <Button onClick={() => save(false)} disabled={pending || blocked}>
                 {pending ? "Saving…" : "Save for today"}
               </Button>
               {target.hasOverride ? (

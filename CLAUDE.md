@@ -82,7 +82,7 @@ Pure functions: inputs in, values out, no DB, no `Date.now()` inside.
 - Beds loop their file (`loop: true`, `audioOffsetSec()` wraps).
 
 ### 5.3 Client sync and seek rules (unchanged)
-- Server renders the true state on first paint; a 250 ms tick follows the clock (rAF draws the line); re-syncs `/api/now` every 60 s while visible and on `visibilitychange`, correcting device-clock offset by half the round trip; audio drifting > 1.5 s is re-seeked. A new `version` or a new day fetches `/api/schedule`.
+- Server renders the true state on first paint; a 250 ms tick follows the clock (rAF draws the line); re-syncs `/api/now` every 15 s while visible (so a saved day reaches listeners within seconds; `/api/now` reads the cache only) and on `visibilitychange`, correcting device-clock offset by half the round trip; audio drifting > 1.5 s is re-seeked. A new `version` or a new day fetches `/api/schedule`.
 - `ALLOW_SEEK_FORWARD=false`. Catch-up into today's aired items is allowed; reaching live snaps back to live.
 
 ### 5.4 Programming blocks by level (NEW: replaces the music rotation)
@@ -98,7 +98,7 @@ Four learning levels, each a block of one full hour, **cycling every 4 hours**. 
 
 **Hour clock (every hour):**
 - **:00** station ID jingle "Professor Denny English Radio" (rotates through the station-ID pool).
-- **right after** "Phrase of the Hour" (rotates; may be level-matched if the owner tags them).
+- **right after** "Phrase of the Hour" of the hour's level (rotates; only phrases tagged with that level).
 - **lesson segments** of the hour's level fill the rest of the hour.
 - Windows close exactly on the anchors with a short transition (station ID/sting if one fits, else the silent bed). **Auto-program never produces gaps.**
 
@@ -108,7 +108,7 @@ Four learning levels, each a block of one full hour, **cycling every 4 hours**. 
 
 ### 5.5 Levels and auto-program in code (as built, L1–L2)
 `LEVELS`, `LEVEL_LABELS`, `levelAt(secondsOfDay)` (hour % 4), `nextLevelStartSec`, `upcomingHours(clock, epoch, n)` (absolute instants), `formatLocalTime(utcMs, zone?)` for the listener's own zone.
-`autoProgramDay({ dayIndex, lessons, stationIds, phrases, musicBeds?, bed })`: per hour station ID → phrase (level-matched pool, else all phrases) → lessons until the next hour. `promo` exists only as a legacy kind for old "ad" rows and is never aired or offered on upload. Lessons of the hour's level, else untagged ones; weight 0 never; low weight (< 0.5) only when needed. A lesson repeats only after every lesson of that level that fits a window (≤ `MAX_WINDOW_SEC`) has aired, then least recently played first. Each window closes with at most one station ID, then a music bed (if uploaded) or the silent bed. `isLoopingKind` = bed or music_bed (both loop and can be any length). `validateDay` checks contiguity and back-to-back repeats.
+`autoProgramDay({ dayIndex, lessons, stationIds, phrases, musicBeds?, bed })`: per hour station ID → phrase (that level's pool only) → lessons until the next hour; a level with no lessons and no phrases gets one silent-bed slot for the whole hour (see §13). `promo` exists only as a legacy kind for old "ad" rows and is never aired or offered on upload. Lessons of the hour's level only (never untagged, never another level); weight 0 never; low weight (< 0.5) only when needed. A lesson repeats only after every lesson of that level that fits a window (≤ `MAX_WINDOW_SEC`) has aired, then least recently played first. Each window closes with at most one station ID, then a music bed (if uploaded) or the silent bed. `isLoopingKind` = bed or music_bed (both loop and can be any length). `validateDay(day, assets?)` checks contiguity, back-to-back repeats and (with assets) strict level matching. Never the same lesson twice in a row, even when a level's pool is used up.
 
 ### 5.6 Time labels
 Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStationDate`, `formatClock`, `formatDuration`, `formatHours`), never in components.
@@ -182,6 +182,22 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 13. PERMANENT INVARIANTS: strict level matching and fresh schedules (owner rule, 19 Dec 2026)
+
+> Added after a bug where the Beginner hour aired Elementary lessons and a retag + re-save kept airing the old day. **No future change may break these.** The tests named below must stay green; changing them to make a feature pass is not allowed.
+
+1. **Strict level matching.** A `lesson` or `phrase` airs ONLY inside one hour whose level (`levelAt`) equals the asset's `level`, and must not run past that hour's end. **No fallback, ever**: not to another level, not to untagged audio. Station IDs, music beds and the station bed have no level and may air in any hour. Single source of truth: `levelFits()` in `lib/scheduler.ts`. It is enforced in every layer:
+   - **Auto-program** (`autoProgramDay`): per-level pools only. A level with no lessons and no phrases → the whole hour is ONE silent station-bed slot.
+   - **Airing** (`buildDay`, used by `lib/station.ts` for the listener page, `/api/now` and `/api/schedule`): a slot that fails `levelFits` airs the silent bed (`healed: "level"`), so a stale or hand-edited saved day can never air the wrong level. Segments carry `level` so the public schedule shows it.
+   - **Saving** templates and today-only overrides (`sanitizeSlots` → `findLevelErrors` in `lib/timeline.ts`): refused with a clear message.
+   - **Studio Timeline**: wrong-level slots are red, a red banner lists them with "Remove wrong-level items" / "Auto-program again", and Save is disabled until fixed.
+   - **Library**: lessons and phrases must have a level (upload and edit refuse "no level"); each row shows a level chip, untagged rows say "No level · never airs", and changing the kind/level of scheduled audio asks for confirmation first.
+2. **No stale schedules.** Editing an asset (level/kind) or deleting one runs `purgeLevelMismatches()` (`lib/level-guard.ts`), which deletes every saved segment, in all templates and overrides, that no longer matches; that time airs the bed until Auto-program is re-run. Every Library change (upload, edit, delete) and every Timeline save calls `revalidateTag("schedule")`. A save replaces ALL of a template's segments in one atomic batch (delete all, then insert): zero leftovers.
+3. **Immediate reflection.** The schedule `version` is a hash of the airing day, so any change yields a new version; players poll `/api/now` every 15 s and refetch the day when the version changes. Unversioned `/api/schedule` is `no-store`. The cache key (`day-schedule-v3-strict-levels`) must be bumped whenever the cached shape or airing rules change. A today-only override airs instead of the default template; the Timeline warns about it and offers "Air the default template now".
+4. **Tests that guard this** (`lib/scheduler.test.ts`, block "STRICT LEVEL MATCHING"): (a) every hour contains only matching-level assets, (b) retagging removes an asset from wrong-level hours (stale day airs the bed; re-programming places it only in its new level), (c) a level with no assets gets only the station bed; plus buildDay's wrong-hour/untagged/spill cases. `lib/timeline.test.ts` covers the save refusal; `lib/library.test.ts` covers "level required".
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -201,7 +217,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Launch (L3):** invitation removed everywhere (scheduler, upload kinds, home footer now credits Professor Denny without a link); one-year `cacheControlMaxAge` on uploads; `app/manifest.ts` + static icons (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/route.tsx` force-static, drawn by `lib/brand-icon.tsx`); `StationName` gives screen readers the name in one piece; README rewritten for the owner; `.env.example` trimmed (no cron/HLS), `cronSecret` removed from `lib/env.ts`.
 - **Installable app (PWA, 19 Dec 2026):** `public/sw.js` (service worker: offline fallback for page loads only; never caches audio, API or the schedule; served no-cache via `next.config.ts`), `app/offline/page.tsx`, `components/install-app.tsx` (registers the worker; "Install the app" button via `beforeinstallprompt` on Chrome/Edge/Android; Add to Home Screen steps on iPhone/iPad; hidden once installed), manifest `id` + portrait, `appleWebApp` metadata. No app-store apps (Apple $99/yr, Google $25): owner budget is free only.
 - **Earlier work (P1–P5, still valid):** tokens + fonts, Drizzle schema + migration `0000`, scrypt + Auth.js `requireAdmin()`, seed + hash scripts, pure scheduler, Blob upload library, drag-drop timeline with templates and today-only override.
-- **Tests:** 68 passing (scheduler covers the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Strict levels (19 Dec 2026):** see §13. Live check before the fix showed Elementary lessons at 00:00 (Beginner) and a silent Elementary hour.
+- **Tests:** 76 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

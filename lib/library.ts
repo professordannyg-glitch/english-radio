@@ -113,6 +113,9 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   if (!Number.isFinite(weight) || weight < 0 || weight > 2) return { ok: false, error: "Weight must be between 0 and 2." };
   const level = parseLevel(form.get("level"));
   if (level === undefined) return { ok: false, error: "Choose a valid level." };
+  if (LEVELLED_KINDS.includes(kind) && level === null) {
+    return { ok: false, error: "Lessons and phrases need a level: they air only in hours of that level." };
+  }
   return {
     ok: true,
     value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null, weight: Math.round(weight * 10) / 10 },

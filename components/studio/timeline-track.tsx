@@ -36,6 +36,8 @@ export interface TrackProps {
   titles: ReadonlyMap<string, string>;
   gaps: TimelineGap[];
   overlaps: ReadonlySet<string>;
+  /** Slots whose level doesn't match their hour: drawn red (saving is blocked). */
+  levelErrors: ReadonlySet<string>;
   pxPerHour: number;
   hourLabels: string[];
   selectedId: string | null;
@@ -47,7 +49,7 @@ export interface TrackProps {
 }
 
 export function TimelineTrack(props: TrackProps) {
-  const { slots, titles, gaps, overlaps, pxPerHour, hourLabels, selectedId, armedTitle } = props;
+  const { slots, titles, gaps, overlaps, levelErrors, pxPerHour, hourLabels, selectedId, armedTitle } = props;
   const pxPerSec = pxPerHour / 3600;
   const width = Math.round(DAY_SEC * pxPerSec);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -245,7 +247,7 @@ export function TimelineTrack(props: TrackProps) {
                   key={s.id}
                   id={`slot-${s.id}`}
                   type="button"
-                  aria-label={`${title}${overlaps.has(s.id) ? ", overlaps the item before it" : ""}`}
+                  aria-label={`${title}${overlaps.has(s.id) ? ", overlaps the item before it" : ""}${levelErrors.has(s.id) ? ", wrong level for this hour" : ""}`}
                   aria-pressed={selected}
                   onPointerDown={(e) => onBlockPointerDown(e, s)}
                   onPointerMove={onBlockPointerMove}
@@ -259,6 +261,7 @@ export function TimelineTrack(props: TrackProps) {
                   className={cn(
                     "absolute inset-y-2 touch-none overflow-hidden rounded-md border px-1.5 text-left text-[11px] leading-tight transition-shadow duration-200",
                     s.assetId ? BLOCK_STYLES[s.kind] : "border-dashed border-destructive bg-destructive/10 text-destructive",
+                    levelErrors.has(s.id) && "z-10 bg-destructive/40 ring-2 ring-destructive text-white",
                     overlaps.has(s.id) && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgb(245_165_36/0.25)_6px_12px)]",
                     selected && "z-10 ring-2 ring-foreground",
                     preview?.id === s.id && "z-20 opacity-90 shadow-lg",

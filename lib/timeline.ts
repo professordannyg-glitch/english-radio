@@ -1,5 +1,5 @@
 // Pure helpers for the 24 h timeline builder. Positions are seconds from station midnight.
-import { DAY_SEC, isLoopingKind, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
+import { DAY_SEC, LEVEL_LABELS, formatClock, isLoopingKind, levelAt, levelFits, type Level, type PlannedSlot, type SegmentKind } from "@/lib/scheduler";
 
 export const SNAP_SEC = 5;
 export const MAX_SLOTS = 5000;
@@ -76,6 +76,34 @@ export function totalGapSec(gaps: readonly TimelineGap[]): number {
 export interface KnownAsset {
   kind: SegmentKind;
   durationSec: number;
+  level: Level | null;
+}
+
+/**
+ * Slots whose audio breaks strict level matching: a lesson or phrase in an hour of another level,
+ * untagged, or spilling into the next hour. Shown red in the studio, refused on save, and deleted
+ * from saved days when the Library changes (see purgeLevelMismatches).
+ */
+export function findLevelErrors(slots: readonly PlannedSlot[], assets: ReadonlyMap<string, KnownAsset>): Set<string> {
+  const ids = new Set<string>();
+  for (const s of slots) {
+    const a = s.assetId ? assets.get(s.assetId) : undefined;
+    if (!a) continue;
+    const duration = isLoopingKind(a.kind) ? s.durationSec : a.durationSec;
+    if (!levelFits(a, s.startSec, duration)) ids.add(s.id);
+  }
+  return ids;
+}
+
+/** One line for the owner: why a slot is red. */
+export function levelErrorMessage(slot: PlannedSlot, asset: KnownAsset | undefined): string {
+  const hourLevel = LEVEL_LABELS[levelAt(slot.startSec)];
+  if (!asset) return "";
+  if (asset.level === null) return `At ${formatClock(slot.startSec)}: this audio has no level, so it can't air. Give it a level in the Library.`;
+  if (asset.level !== levelAt(slot.startSec)) {
+    return `At ${formatClock(slot.startSec)}: ${LEVEL_LABELS[asset.level]} audio in a ${hourLevel} hour.`;
+  }
+  return `At ${formatClock(slot.startSec)}: it runs past the end of the ${hourLevel} hour.`;
 }
 
 /**
@@ -111,6 +139,14 @@ export function sanitizeSlots(
       startSec: Math.round(startSec * 1000) / 1000,
       durationSec: Math.round(Math.min(durationSec, DAY_SEC - startSec) * 1000) / 1000,
     });
+  }
+  const levelErrors = findLevelErrors(out, assets);
+  if (levelErrors.size > 0) {
+    const first = out.find((s) => levelErrors.has(s.id))!;
+    return {
+      ok: false,
+      error: `${levelErrors.size} item${levelErrors.size === 1 ? "" : "s"} don't match the hour's level (shown in red). ${levelErrorMessage(first, assets.get(first.assetId!))} Fix them or run Auto-program, then save.`,
+    };
   }
   return { ok: true, slots: sortSlots(out) };
 }
