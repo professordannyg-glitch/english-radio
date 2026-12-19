@@ -23,7 +23,10 @@ export interface PlayerSchedule extends DaySchedule {
   nextDayFirst: Segment | null;
 }
 
-async function buildSchedule(dayIndex: number): Promise<DaySchedule | null> {
+/** Thrown (never cached) while nothing is programmed, so the first saved programme shows up at once. */
+class NotProgrammedError extends Error {}
+
+async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   const db = getDb();
   const { assets, templates, templateSegments, dayOverrides } = schema;
 
@@ -42,7 +45,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule | null> {
     templateId = def?.id;
   }
   const [bedRow] = await db.select().from(assets).where(eq(assets.isStationBed, true)).limit(1);
-  if (!templateId || !bedRow) return null;
+  if (!templateId || !bedRow) throw new NotProgrammedError("nothing is programmed yet");
 
   const rows = await db
     .select()
@@ -75,7 +78,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule | null> {
   return { dayIndex, version: `${dayIndex}-${Date.now().toString(36)}`, segments, audio };
 }
 
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v1"], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v2"], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });
@@ -85,6 +88,7 @@ export async function getDaySchedule(dayIndex: number): Promise<DaySchedule | nu
   try {
     return await cachedSchedule(dayIndex);
   } catch (error) {
+    if (error instanceof NotProgrammedError) return null;
     console.error("[station] could not build the day schedule:", error instanceof Error ? error.message : error);
     return null;
   }
