@@ -5,7 +5,8 @@ import { Check, Copy, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const PAYPAL_URL = "https://www.paypal.com/donate/?business=danielyourenglishteacher@gmail.com";
-const PIX_KEY = "875.684.461-15";
+const PIX_KEY = "62994444099"; // phone key, copied exactly as the owner gave it
+const PIX_KEY_LABEL = "(62) 99444-4099";
 const PIX_NAME = "Daniel Gouvea Garcia";
 
 /** Copies text, with a fallback for browsers or embedded views without the Clipboard API. */
@@ -73,7 +74,7 @@ export function DonateCard({ className }: { className?: string }) {
       </div>
 
       <p className="mt-4 text-sm text-muted-foreground">
-        PIX: <span className="font-mono text-foreground select-all">{PIX_KEY}</span> · {PIX_NAME}
+        PIX (phone / celular): <span className="font-mono text-foreground select-all">{PIX_KEY_LABEL}</span> · {PIX_NAME}
       </p>
       <p aria-live="polite" className="mt-1 min-h-5 text-sm">
         {status === "copied" ? (
