@@ -39,12 +39,7 @@ export default async function ListenerHome() {
       )}
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-16 text-sm text-muted-foreground">
-        <p>
-          Learn more with Professor Denny at{" "}
-          <a href="https://falaemcena.com" className="text-foreground underline-offset-4 hover:underline">
-            falaemcena.com
-          </a>
-        </p>
+        <p>A free station by Professor Denny, an English teacher in Brazil.</p>
         <Button asChild variant="ghost" size="sm">
           <Link href="/studio">
             <SlidersHorizontal />

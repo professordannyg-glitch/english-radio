@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 export interface AssetRowData {
   id: string;
-  kind: UploadKind | "bed";
+  kind: UploadKind | "promo" | "bed";
   level: Level | null;
   title: string;
   artist: string | null;

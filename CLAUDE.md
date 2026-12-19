@@ -16,8 +16,8 @@
 | Audience | English learners from all over the world, basic to advanced |
 | Home page one-liner | "Free English radio for learners everywhere: beginner to advanced, 24 hours a day." |
 | Content | The owner's own lesson audios and teacher-made segments only (see §7) |
-| Promotion | One short, friendly invitation per hour to **falaemcena.com**. No aggressive ads. |
-| Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. Listeners worldwide see local times later (P-later). |
+| Promotion | **None** (owner decision 19 Dec 2026: keeps the station non-commercial for Vercel Hobby). No ads, no links to falaemcena.com. |
+| Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. The listener page shows the next 24 hours in each listener's own zone. |
 | Budget | **Free tiers only** (see §8). Claude Pro with strict limits (see §12). |
 
 ---
@@ -27,9 +27,8 @@
 - **Next.js 15** App Router, **TypeScript strict** (`strict`, `noUncheckedIndexedAccess`, `allowImportingTsExtensions`).
 - **Tailwind v4** + **shadcn/ui**, re-themed. **Framer Motion**, **lucide-react**.
 - **Neon Postgres** + **Drizzle ORM** (`drizzle-kit`).
-- **Vercel Blob** for audio (see §8: free transfer is tiny; Cloudflare R2 is the documented escape plan, owner decision).
+- **Vercel Blob** for audio (owner decision 19 Dec 2026). Free transfer is tiny (§8); Cloudflare R2 is the escape plan if it runs out.
 - **Auth.js** credentials, single admin seeded from env. **music-metadata** for duration/ID3. **Vitest**. **pnpm**.
-- **hls.js** only for the opt-in `LIVE_HLS_MODE` adapter (postponed, see PROGRESS).
 - **Runtime:** `export const runtime = "nodejs"` wherever DB or Blob is touched. **Never edge.**
 
 ---
@@ -101,16 +100,15 @@ Four learning levels, each a block of one full hour, **cycling every 4 hours**. 
 - **:00** station ID jingle "Professor Denny English Radio" (rotates through the station-ID pool).
 - **right after** "Phrase of the Hour" (rotates; may be level-matched if the owner tags them).
 - **lesson segments** of the hour's level fill the rest of the hour.
-- **around :50** one short invitation to falaemcena.com (rotating promo pool, ~20–40 s).
 - Windows close exactly on the anchors with a short transition (station ID/sting if one fits, else the silent bed). **Auto-program never produces gaps.**
 
-**Repeat rules for lessons** (replace the artist rules): the same lesson does not repeat within the same day while unplayed lessons of that level remain; when a level's pool is used up, the least-recently-played lesson goes first. Station IDs, phrases and promos rotate in shuffled order with no back-to-back repeats (existing `RotationPool`). Selection stays seeded by `dayIndex` (same day = same programme).
+**Repeat rules for lessons** (replace the artist rules): the same lesson does not repeat within the same day while unplayed lessons of that level remain; when a level's pool is used up, the least-recently-played lesson goes first. Station IDs and phrases rotate in shuffled order with no back-to-back repeats (existing `RotationPool`). Selection stays seeded by `dayIndex` (same day = same programme).
 
 **Data model (built in L2, migration `0001_learning_levels`):** asset kinds are `lesson | station_id | phrase | promo | bed` (plus optional `music_bed` for royalty-free beds), and assets have a `level` column (`beginner | elementary | intermediate | advanced | null`; only lessons and phrases keep one). The migration maps old kinds: `music`/`talk`/`news` → `lesson`, `jingle` → `station_id`, `ad` → `promo`.
 
 ### 5.5 Levels and auto-program in code (as built, L1–L2)
 `LEVELS`, `LEVEL_LABELS`, `levelAt(secondsOfDay)` (hour % 4), `nextLevelStartSec`, `upcomingHours(clock, epoch, n)` (absolute instants), `formatLocalTime(utcMs, zone?)` for the listener's own zone.
-`autoProgramDay({ dayIndex, lessons, stationIds, phrases, promos, musicBeds?, bed })`: per hour station ID → phrase (level-matched pool, else all phrases) → lessons until :50 (`PROMO_MINUTE`) → promo → lessons. Lessons of the hour's level, else untagged ones; weight 0 never; low weight (< 0.5) only when needed. A lesson repeats only after every lesson of that level that fits a window (≤ 50 min) has aired, then least recently played first. Each window closes with at most one station ID, then a music bed (if uploaded) or the silent bed. `isLoopingKind` = bed or music_bed (both loop and can be any length). `validateDay` checks contiguity and back-to-back repeats.
+`autoProgramDay({ dayIndex, lessons, stationIds, phrases, musicBeds?, bed })`: per hour station ID → phrase (level-matched pool, else all phrases) → lessons until the next hour. `promo` exists only as a legacy kind for old "ad" rows and is never aired or offered on upload. Lessons of the hour's level, else untagged ones; weight 0 never; low weight (< 0.5) only when needed. A lesson repeats only after every lesson of that level that fits a window (≤ `MAX_WINDOW_SEC`) has aired, then least recently played first. Each window closes with at most one station ID, then a music bed (if uploaded) or the silent bed. `isLoopingKind` = bed or music_bed (both loop and can be any length). `validateDay` checks contiguity and back-to-back repeats.
 
 ### 5.6 Time labels
 Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStationDate`, `formatClock`, `formatDuration`, `formatHours`), never in components.
@@ -142,7 +140,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 | **Neon Free** | 100 CU-hours compute per project · 1 GB storage · 5 GB egress | Compute **suspended until next month**; writes fail over 1 GB | [Neon free-plan FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 | *Escape:* **Cloudflare R2** | 10 GB storage · 1 M Class A · 10 M Class B ops · **egress free** | Pay-as-you-go beyond (~$0.015/GB-month) | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
 
-**Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). A free radio that invites listeners to falaemcena.com may be judged commercial. **Owner decision before launch:** ask Vercel support, move to Pro, or move hosting.
+**Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). **Decided 19 Dec 2026:** the station carries no promotion or links to falaemcena.com. Do not add any while on Hobby.
 
 **What breaks first as listeners grow** (audio at 48 kbps mono ≈ **21.6 MB per listener-hour**):
 1. **Blob data transfer (10 GB).** About 460 listener-hours a month, **less than one listener 24/7**. Breaks first, and the station goes silent for 30 days. *Escape:* serve audio from **Cloudflare R2** (free egress; 10 GB holds ~460 h of audio at 48 kbps). Cost: a free Cloudflare account and one storage swap (an owner-approved stack change).
@@ -154,7 +152,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 ### Audio format rules (save bandwidth)
 - Speech: **MP3 mono, 48 kbps, 44.1 kHz** (32 kbps acceptable for Listen-and-Repeat pauses). Royalty-free beds: mono 64 kbps.
 - Normalise loudness (about −16 LUFS) so segments match; trim long silences except intentional repeat pauses.
-- The upload panel should warn when a file is stereo or above 64 kbps (planned; music-metadata exposes channels and bitrate).
+- The studio warns after upload when a file is stereo or above 64 kbps. Uploads are served with a one-year browser cache (unique names), so returning listeners don't re-download.
 
 ---
 
@@ -168,7 +166,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ## 10. Env and delivery
 - `.env.example` lists every variable with a comment; never invent or commit secrets.
-- Variables: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`, `LIVE_HLS_MODE`, `LIVE_HLS_URL`, `CRON_SECRET` (cron postponed).
+- Variables: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`. (Cron is cut; HLS mode is postponed and not in `.env.example`.)
 - README: local setup, Neon + Blob provisioning, `vercel link`, env vars, deploy, free-tier notes.
 - Lighthouse mobile performance ≥ 90, no layout shift.
 
@@ -188,19 +186,21 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 > Rewrite this section at the end of every phase.
 
-- **Phase:** L1 (rebrand + listener player) and L2 (learning-block programming) done. **Next:** L3 (launch on free tiers), which starts with two owner decisions.
-- **Location / git:** repo root `D:\wave\wave` (external drive; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain, not merged, no remote: `master` → `feat/p1-scaffold` → `feat/p2-database` → `feat/p3-scheduler` → `feat/p4-library` → `feat/p5-timeline` (308f51b; direction-change docs 6b036eb) → `feat/l1-listener` → `feat/l2-programming`.
+- **Phase:** L1, L2 and L3 done in code. **Next:** the owner's first real run (PROGRESS 3.3, README §3): deploy, migrate, seed, upload, auto-program. Then L4 only if wanted.
+- **Location / git:** repo root `D:\wave\wave` (external drive; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain, not merged, no remote: `master` → `feat/p1-scaffold` → `feat/p2-database` → `feat/p3-scheduler` → `feat/p4-library` → `feat/p5-timeline` (308f51b; direction-change docs 6b036eb) → `feat/l1-listener` → `feat/l2-programming` → `feat/l3-launch`.
 - **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9, Vitest 5, ESLint 9, drizzle-orm 0.45 / drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2, music-metadata 13.6. `package.json` has `"type": "module"`.
 - **Listener side (L1):**
   - `lib/station.ts`: `getDaySchedule(dayIndex)` builds the day (override → default template → `buildDay` with the station bed) inside `unstable_cache` (tag `schedule`, 6 h revalidate); returns null when unprogrammed or the DB is unreachable. `getPlayerSchedule` adds tomorrow's first segment. Timeline saves and library edits/deletes call `revalidateTag("schedule")`.
-  - `/` server-renders `StationPlayer` (or a "getting the studio ready" empty state) with the one-liner and a falaemcena.com footer link.
+  - `/` server-renders `StationPlayer` (or a "getting the studio ready" empty state) with the one-liner and a footer crediting Professor Denny (no link).
   - `components/player/station-player.tsx`: play/pause (always rejoins live), live pill, level pill, now/next, elapsed/remaining, drift correction, segment hand-off, retry with back-off, offline/reconnecting messages (only after a 2 s stall), "Tap to listen" overlay when autoplay is blocked, Media Session metadata + actions.
   - `frequency-line.tsx`: canvas line, amber = aired; waves with a Web Audio analyser when the audio host sends CORS headers (falls back to a flat moving line; reduced motion = flat).
   - `today-list.tsx`: next 24 hours by level in the listener's own time zone, rendered after mount.
   - `components/station-name.tsx`: the name in the display face (`compact` = "Prof. Denny Radio." for the studio header). Metadata, login and studio renamed.
 - **Programming (L2):** asset kinds `lesson | station_id | phrase | promo | music_bed | bed` + `level` (migration `0001_learning_levels`, hand-edited to convert old rows before re-typing; not yet run against a real database). Library: level picker on upload and edit (lessons and phrases only), level totals on the library page, size warning after upload when a file is stereo or above 64 kbps (from music-metadata channels/bitrate). Timeline: level bands under the ruler, new kind colours, auto-program uses the hour clock (§5.5).
+- **Launch (L3):** invitation removed everywhere (scheduler, upload kinds, home footer now credits Professor Denny without a link); one-year `cacheControlMaxAge` on uploads; `app/manifest.ts` + static icons (`app/icon.tsx`, `app/apple-icon.tsx`, `app/icons/[name]/route.tsx` force-static, drawn by `lib/brand-icon.tsx`); `StationName` gives screen readers the name in one piece; README rewritten for the owner; `.env.example` trimmed (no cron/HLS), `cronSecret` removed from `lib/env.ts`.
 - **Earlier work (P1–P5, still valid):** tokens + fonts, Drizzle schema + migration `0000`, scrypt + Auth.js `requireAdmin()`, seed + hash scripts, pure scheduler, Blob upload library, drag-drop timeline with templates and today-only override.
 - **Tests:** 68 passing (scheduler covers the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
-- **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). **Not verified:** migration `0001` on a real database, the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and anything needing Neon/Blob credentials (migrate, seed, login, upload, save).
-- **Known issues:** dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
-- **Open owner decisions:** (1) audio storage: Vercel Blob vs Cloudflare R2 (§8); (2) Vercel Hobby commercial-use question (§8).
+- **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), migration `0001` on a real database, the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and anything needing Neon/Blob credentials (migrate, seed, login, upload, save).
+- **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
+- **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; no promotion on air or on the site.
+- **Known risk:** Blob's 10 GB/month transfer ≈ 460 listener-hours. Watch Vercel → Usage; R2 swap if it runs out.

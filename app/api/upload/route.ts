@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { requireAdmin } from "@/lib/auth";
 import { serverEnv } from "@/lib/env";
-import { AUDIO_MIME_TYPES, MAX_UPLOAD_BYTES, isUploadKind } from "@/lib/library";
+import { AUDIO_CACHE_MAX_AGE_SEC, AUDIO_MIME_TYPES, MAX_UPLOAD_BYTES, isUploadKind } from "@/lib/library";
 
 export const runtime = "nodejs";
 
@@ -26,6 +26,9 @@ export async function POST(request: Request) {
           allowedContentTypes: AUDIO_MIME_TYPES,
           maximumSizeInBytes: MAX_UPLOAD_BYTES,
           addRandomSuffix: true,
+          // Every upload gets a unique name and never changes, so browsers can keep it for a year:
+          // a returning listener does not download the same lesson again (saves Blob data transfer).
+          cacheControlMaxAge: AUDIO_CACHE_MAX_AGE_SEC,
         };
       },
     });

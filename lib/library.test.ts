@@ -56,9 +56,9 @@ describe("library helpers", () => {
   });
 
   it("validates asset edits", () => {
-    expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "promo", level: "advanced", weight: "1.26" }))).toEqual({
+    expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "station_id", level: "advanced", weight: "1.26" }))).toEqual({
       ok: true,
-      value: { title: "A", artist: null, kind: "promo", level: null, weight: 1.3 },
+      value: { title: "A", artist: null, kind: "station_id", level: null, weight: 1.3 },
     });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);

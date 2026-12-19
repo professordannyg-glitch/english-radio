@@ -33,15 +33,16 @@
 - [x] 2.5 build / lint / test green → commit → CLAUDE.md current state → /compact
 
 ## L3 — Launch on free tiers
-- [ ] 3.0 **Owner decisions:** audio storage (Vercel Blob vs Cloudflare R2, see CLAUDE.md §8) and the Vercel Hobby commercial-use question
-- [ ] 3.1 If R2 is chosen: swap the storage adapter in `lib/blob.ts` + upload route (owner-approved stack change)
-- [ ] 3.2 README: local setup, Neon + storage provisioning, `vercel link`, env vars, deploy, free-tier notes and audio format rules
-- [ ] 3.3 Guided first run on the owner's accounts: migrate, seed, first uploads, first auto-programmed day
-- [ ] 3.4 PWA manifest + icons (cheap), Lighthouse mobile ≥ 90, no layout shift, WCAG AA check on the listener page
-- [ ] 3.5 build / lint / test green → commit → CLAUDE.md current state → /compact
+- [x] 3.0 Owner decisions (19 Dec 2026): **stay on Vercel Blob**; **remove the falaemcena.com invitation** so the station is clearly non-commercial on Vercel Hobby
+- [x] 3.1 R2 storage swap: not needed (Blob chosen). Blob uploads now cached by browsers for a year to save transfer
+- [x] 3.2 README: first launch step by step (Neon, Vercel, Blob, env, migrate, seed, first day), audio rules, free-tier limits, usage watching
+- [ ] 3.3 First run on the owner's real accounts: follow README §3 (migrate, seed, first uploads, first auto-programmed day). Needs the owner's Neon/Vercel logins
+- [x] 3.4 PWA manifest + static branded icons; accessibility checks (contrast, labels, heading name, lang); no layout shift. Lighthouse CLI could not launch Edge on this PC: run Lighthouse on the deployed site
+- [x] 3.5 build / lint / test green → commit → CLAUDE.md current state
 
 ## Cut or postponed (no harm to the listener experience at launch)
 - **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.
 - **Cut for now:** the per-listener analytics heartbeat. It writes to Neon for every listener and would burn the free compute; add a cheap aggregate counter later if wanted.
-- **Postponed (L4, only if budget allows):** catch-up playback of earlier segments; `LIVE_HLS_MODE` adapter; light theme; keyboard shortcuts; extra motion polish; studio-only polish (skeletons, timeline niceties); worldwide time-zone picker beyond the automatic local time.
+- **Removed (owner decision, 19 Dec 2026):** the hourly falaemcena.com invitation and the home-page link (Vercel Hobby is non-commercial).
+- **Postponed (L4, only if budget allows):** Cloudflare R2 if Blob transfer runs out; catch-up playback of earlier segments; `LIVE_HLS_MODE` adapter; light theme; keyboard shortcuts; extra motion polish; studio-only polish (skeletons, timeline niceties); worldwide time-zone picker beyond the automatic local time.
 - **Kept because listeners feel them:** Media Session, autoplay overlay, offline/reconnect states, PWA manifest, accessibility, reduced motion.

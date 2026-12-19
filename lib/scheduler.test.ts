@@ -6,7 +6,6 @@ import {
   assertContiguous,
   audioOffsetSec,
   LEVELS,
-  PROMO_MINUTE,
   autoProgramDay,
   buildDay,
   canSeek,
@@ -227,7 +226,7 @@ describe("rotation pools", () => {
 });
 
 describe("autoProgramDay (learning blocks)", () => {
-  // 4 levels × 40 lessons of 4–8 min, plus station IDs, phrases (some level-tagged) and invitations.
+  // 4 levels × 40 lessons of 4–8 min, plus station IDs and level-tagged phrases.
   const lessons = LEVELS.flatMap((level) =>
     Array.from({ length: 40 }, (_, i) => asset(`${level}-${i}`, 240 + ((i * 37) % 240), { kind: "lesson", level, artist: null })),
   );
@@ -235,10 +234,9 @@ describe("autoProgramDay (learning blocks)", () => {
   const phrases = LEVELS.flatMap((level) =>
     Array.from({ length: 3 }, (_, i) => asset(`ph-${level}-${i}`, 45 + i * 5, { kind: "phrase", level, artist: null })),
   );
-  const promos = Array.from({ length: 3 }, (_, i) => asset(`pr${i}`, 25 + i * 5, { kind: "promo", artist: null }));
-  const all = mapOf(bed, ...lessons, ...stationIds, ...phrases, ...promos);
+  const all = mapOf(bed, ...lessons, ...stationIds, ...phrases);
   const program = (dayIndex: number, overrides: Partial<Parameters<typeof autoProgramDay>[0]> = {}) =>
-    buildDay(autoProgramDay({ dayIndex, lessons, stationIds, phrases, promos, bed, ...overrides }), all, bed);
+    buildDay(autoProgramDay({ dayIndex, lessons, stationIds, phrases, bed, ...overrides }), all, bed);
   const levelOf = (assetId: string) => all.get(assetId)?.level ?? null;
 
   it("is deterministic per day and differs between days", () => {
@@ -254,14 +252,14 @@ describe("autoProgramDay (learning blocks)", () => {
     expect(validateDay(day)).toEqual([]);
   });
 
-  it("runs the hour clock: station ID at :00, Phrase of the Hour next, invitation at :50", () => {
+  it("runs the hour clock: station ID at :00, then the Phrase of the Hour, and never a promo", () => {
     const day = program(4);
     for (let h = 0; h < 24; h++) {
       const i = day.findIndex((s) => s.startSec === h * 3600);
       expect(day[i]?.kind).toBe("station_id");
       expect(day[i + 1]?.kind).toBe("phrase");
-      expect(day.find((s) => s.startSec === h * 3600 + PROMO_MINUTE * 60)?.kind).toBe("promo");
     }
+    expect(day.some((s) => s.kind === "promo")).toBe(false);
   });
 
   it("airs only lessons and phrases of the hour's level", () => {
@@ -282,8 +280,8 @@ describe("autoProgramDay (learning blocks)", () => {
 
   it("when a level's pool is used up, replays the least recently played lesson first", () => {
     const small = LEVELS.flatMap((level) => [0, 1, 2].map((i) => asset(`s-${level}-${i}`, 600, { kind: "lesson", level, artist: null })));
-    const lookup = mapOf(bed, ...small, ...stationIds, ...phrases, ...promos);
-    const day = buildDay(autoProgramDay({ dayIndex: 1, lessons: small, stationIds, phrases, promos, bed }), lookup, bed);
+    const lookup = mapOf(bed, ...small, ...stationIds, ...phrases);
+    const day = buildDay(autoProgramDay({ dayIndex: 1, lessons: small, stationIds, phrases, bed }), lookup, bed);
     assertContiguous(day);
     const beginner = day.filter((s) => s.kind === "lesson" && s.assetId.startsWith("s-beginner")).map((s) => s.assetId);
     expect(beginner.length).toBeGreaterThan(6);
@@ -294,8 +292,8 @@ describe("autoProgramDay (learning blocks)", () => {
   it("falls back to untagged lessons when a level has none, and never auto-programs weight 0", () => {
     const untagged = Array.from({ length: 30 }, (_, i) => asset(`u${i}`, 300, { kind: "lesson", level: null, artist: null }));
     const lib = [...lessons.filter((l) => l.level !== "advanced"), ...untagged, asset("zero", 300, { kind: "lesson", level: "beginner", weight: 0 })];
-    const lookup = mapOf(bed, ...lib, ...stationIds, ...phrases, ...promos);
-    const day = buildDay(autoProgramDay({ dayIndex: 2, lessons: lib, stationIds, phrases, promos, bed }), lookup, bed);
+    const lookup = mapOf(bed, ...lib, ...stationIds, ...phrases);
+    const day = buildDay(autoProgramDay({ dayIndex: 2, lessons: lib, stationIds, phrases, bed }), lookup, bed);
     const advancedHour = day.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === "advanced");
     expect(advancedHour.length).toBeGreaterThan(0);
     expect(advancedHour.every((s) => s.assetId.startsWith("u"))).toBe(true);
@@ -304,16 +302,16 @@ describe("autoProgramDay (learning blocks)", () => {
 
   it("closes windows with a royalty-free music bed when one is uploaded", () => {
     const musicBed = asset("mb", 120, { kind: "music_bed", artist: null, weight: 1 });
-    const lookup = mapOf(bed, musicBed, ...lessons, ...stationIds, ...phrases, ...promos);
-    const day = buildDay(autoProgramDay({ dayIndex: 7, lessons, stationIds, phrases, promos, musicBeds: [musicBed], bed }), lookup, bed);
+    const lookup = mapOf(bed, musicBed, ...lessons, ...stationIds, ...phrases);
+    const day = buildDay(autoProgramDay({ dayIndex: 7, lessons, stationIds, phrases, musicBeds: [musicBed], bed }), lookup, bed);
     assertContiguous(day);
     expect(day.some((s) => s.assetId === "mb")).toBe(true);
     expect(day.some((s) => s.assetId === "bed")).toBe(false);
   });
 
-  it("still fills the day with no station IDs, phrases, invitations or lessons at all", () => {
+  it("still fills the day with no station IDs, phrases or lessons at all", () => {
     for (const lib of [lessons, []]) {
-      const day = buildDay(autoProgramDay({ dayIndex: 8, lessons: lib, stationIds: [], phrases: [], promos: [], bed }), all, bed);
+      const day = buildDay(autoProgramDay({ dayIndex: 8, lessons: lib, stationIds: [], phrases: [], bed }), all, bed);
       assertContiguous(day);
       expect(day.filter((s) => s.healed !== null)).toEqual([]);
     }

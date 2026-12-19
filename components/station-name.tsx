@@ -11,9 +11,13 @@ export function StationName({ compact = false, className }: { compact?: boolean;
   }
   return (
     <span className={cn("block font-display font-bold leading-[0.95] tracking-tight", className)}>
-      Professor Denny
-      <span className="block text-foreground/80">
-        English Radio<span className="text-amber">.</span>
+      {/* Two visual lines; screen readers get the name in one piece. */}
+      <span className="sr-only">Professor Denny English Radio</span>
+      <span aria-hidden>
+        Professor Denny
+        <span className="block text-foreground/80">
+          English Radio<span className="text-amber">.</span>
+        </span>
       </span>
     </span>
   );

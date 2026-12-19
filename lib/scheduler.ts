@@ -5,7 +5,7 @@ export const DAY_SEC = 86_400;
 export const DAY_MS = DAY_SEC * 1000;
 const EPS = 1e-6;
 
-/** lesson = teaching audio; station_id = jingle/sting; phrase = Phrase of the Hour; promo = falaemcena.com invitation;
+/** lesson = teaching audio; station_id = jingle/sting; phrase = Phrase of the Hour; promo = legacy (old "ad" rows, never auto-programmed);
  * music_bed = royalty-free bed the owner uploaded; bed = the silent station bed. */
 export type SegmentKind = "lesson" | "station_id" | "phrase" | "promo" | "music_bed" | "bed";
 
@@ -282,8 +282,8 @@ export function resolvePlayback(
 // ---------------------------------------------------------------------------
 
 export const LOW_WEIGHT = 0.5;
-/** Hour clock: station ID at :00, Phrase of the Hour right after, falaemcena.com invitation at :50. */
-export const PROMO_MINUTE = 50;
+/** Longest lesson that can still fit an hour window (after the station ID and the Phrase of the Hour). */
+export const MAX_WINDOW_SEC = 3600;
 
 /** Deterministic PRNG (mulberry32). */
 export function seededRandom(seed: number): () => number {
@@ -350,7 +350,6 @@ export interface AutoProgramInput {
   lessons: readonly AssetInfo[];
   stationIds: readonly AssetInfo[];
   phrases: readonly AssetInfo[];
-  promos: readonly AssetInfo[];
   /** Royalty-free beds (optional): fill the last seconds of a window instead of silence. */
   musicBeds?: readonly AssetInfo[];
   bed: AssetInfo;
@@ -358,8 +357,7 @@ export interface AutoProgramInput {
 
 /**
  * Programs a whole day of learning blocks. Each hour has one level (4-hour cycle) and runs:
- * station ID at :00 → Phrase of the Hour → lessons of the hour's level → falaemcena.com
- * invitation at :50 → lessons until the hour. A lesson does not repeat in the day while
+ * station ID at :00 → Phrase of the Hour → lessons of the hour's level until the next hour. A lesson does not repeat in the day while
  * unplayed lessons of that level fit; after that the least recently played goes first.
  * Windows close with a station ID (once) or a bed, so the day never has gaps. Same dayIndex → same day.
  */
@@ -367,7 +365,6 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
   const rand = seededRandom(0x5741_5645 ^ Math.imul(input.dayIndex + 1, 2654435761));
   const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
   const stationIds = new RotationPool(input.stationIds.filter(usable), rand);
-  const promos = new RotationPool(input.promos.filter(usable), rand);
   const allPhrases = input.phrases.filter(usable);
   const phrasePools = new Map<Level | "any", RotationPool>();
   const phrasePool = (level: Level): RotationPool => {
@@ -399,7 +396,7 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
     const fresh = fits.filter((l) => !lastPlayed.has(l.id));
     if (fresh.length === 0) {
       // Repeat only once every lesson of this level has aired today; then the least recently played goes first.
-      if (pool.some((l) => !lastPlayed.has(l.id) && l.durationSec <= PROMO_MINUTE * 60)) return null;
+      if (pool.some((l) => !lastPlayed.has(l.id) && l.durationSec <= MAX_WINDOW_SEC)) return null;
       return fits.reduce((best, l) => (lastPlayed.get(l.id)! < lastPlayed.get(best.id)! ? l : best));
     }
     const high = fresh.filter((l) => l.weight >= LOW_WEIGHT);
@@ -438,15 +435,11 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
   for (let h = 0; h < 24; h++) {
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
-    const promoAt = hourStart + PROMO_MINUTE * 60;
     const level = levelAt(hourStart);
     const id = stationIds.next(hourEnd - cursor);
     if (id) place(id);
-    const phrase = phrasePool(level).next(promoAt - cursor);
+    const phrase = phrasePool(level).next(hourEnd - cursor);
     if (phrase) place(phrase);
-    fillUntil(promoAt, level);
-    const promo = promos.next(hourEnd - cursor);
-    if (promo) place(promo);
     fillUntil(hourEnd, level);
   }
   return slots;

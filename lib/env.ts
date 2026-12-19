@@ -54,6 +54,5 @@ export const serverEnv = {
   authSecret: () => required(process.env, "AUTH_SECRET"),
   adminEmail: () => required(process.env, "ADMIN_EMAIL"),
   adminPasswordHash: () => required(process.env, "ADMIN_PASSWORD_HASH"),
-  cronSecret: () => required(process.env, "CRON_SECRET"),
   station: () => readStationConfig(process.env),
 };

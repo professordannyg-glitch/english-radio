@@ -38,6 +38,7 @@ async function main() {
       contentType: "audio/wav",
       addRandomSuffix: false,
       allowOverwrite: true,
+      cacheControlMaxAge: 7 * 24 * 3600, // fixed name, may be overwritten by a re-seed
       token: serverEnv.blobToken(),
     });
     [bed] = await db

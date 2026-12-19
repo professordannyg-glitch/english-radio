@@ -104,7 +104,6 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         lessons: info("lesson"),
         stationIds: info("station_id"),
         phrases: info("phrase"),
-        promos: info("promo"),
         musicBeds: info("music_bed"),
         bed: { id: bed.id, kind: "bed", title: bed.title, artist: null, durationSec: bed.durationSec, weight: 0, level: null },
       }),

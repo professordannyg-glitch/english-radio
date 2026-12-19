@@ -13,7 +13,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-// lesson = teaching audio · station_id = jingle/sting · phrase = Phrase of the Hour · promo = falaemcena.com invitation
+// lesson = teaching audio · station_id = jingle/sting · phrase = Phrase of the Hour · promo = legacy (old "ad" rows; never aired)
 // music_bed = royalty-free bed the owner uploaded (licence kept) · bed = the silent station bed
 export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed"]);
 export type AssetKind = (typeof assetKind.enumValues)[number];
@@ -33,7 +33,7 @@ export const assets = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     kind: assetKind("kind").notNull(),
-    /** Learning level; null = any level (station IDs, promos, beds, untagged lessons). */
+    /** Learning level; null = any level (station IDs, beds, untagged lessons). */
     level: assetLevel("level"),
     title: text("title").notNull(),
     artist: text("artist"),

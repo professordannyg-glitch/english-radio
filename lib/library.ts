@@ -1,14 +1,14 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
 import { LEVELS, type Level } from "./scheduler";
 
-export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "promo", "music_bed"] as const;
+export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
-export const KIND_LABELS: Record<UploadKind | "bed", string> = {
+export const KIND_LABELS: Record<UploadKind | "promo" | "bed", string> = {
   lesson: "Lesson",
   station_id: "Station ID",
   phrase: "Phrase of the Hour",
-  promo: "Invitation",
+  promo: "Old promo (not aired)",
   music_bed: "Music bed",
   bed: "Station bed",
 };
@@ -46,6 +46,8 @@ export const AUDIO_MIME_TYPES = [
 ];
 
 export const MAX_UPLOAD_BYTES = 200 * 1024 * 1024;
+/** Uploaded audio never changes (unique names), so browsers may cache it for a year. */
+export const AUDIO_CACHE_MAX_AGE_SEC = 365 * 24 * 3600;
 export const MAX_TEXT = 200;
 
 export function isUploadKind(value: unknown): value is UploadKind {

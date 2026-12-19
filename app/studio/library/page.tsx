@@ -77,7 +77,7 @@ export default async function LibraryPage({
             {lessonSeconds(null) > 0 ? ` · any level ${formatHours(lessonSeconds(null))}` : ""}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {countOf("station_id")} station IDs · {countOf("phrase")} phrases · {countOf("promo")} invitations ·{" "}
+            {countOf("station_id")} station IDs · {countOf("phrase")} phrases ·{" "}
             {countOf("music_bed")} music beds
           </p>
         </div>
@@ -90,7 +90,7 @@ export default async function LibraryPage({
           className="mt-10"
           icon={Music}
           title="Your library is empty"
-          description="Upload your lessons, station IDs, Phrases of the Hour and falaemcena.com invitations above. Length is read automatically."
+          description="Upload your lessons, station IDs and Phrases of the Hour above. Length is read automatically."
         />
       ) : (
         <section aria-label="Library items" className="mt-10">
