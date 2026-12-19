@@ -43,7 +43,7 @@ Every variable is explained in [`.env.example`](.env.example).
 | `DATABASE_URL` | the Neon connection string from 3.1 |
 | `AUTH_SECRET` | a long random text, e.g. from `openssl rand -base64 32` or any password generator (40+ characters) |
 | `ADMIN_EMAIL` | the email you will sign in with |
-| `ADMIN_PASSWORD_HASH` | the line printed by `pnpm hash-password "your password"` (step 3.4); never the plain password |
+| `ADMIN_PASSWORD_HASH` | the line printed by `pnpm hash-password` (step 3.4; it asks for the password with hidden typing); never the plain password |
 | `STATION_TZ` | `America/Sao_Paulo` |
 | `STATION_EPOCH_UTC_MS` | `1767236400000` |
 | `ALLOW_SEEK_FORWARD` | `false` |
@@ -53,7 +53,7 @@ Every variable is explained in [`.env.example`](.env.example).
 pnpm install
 pnpm dlx vercel link          # choose the project you created
 pnpm dlx vercel env pull .env.local
-pnpm hash-password "choose a strong password"   # paste the printed line into Vercel as ADMIN_PASSWORD_HASH, then pull again
+pnpm hash-password            # asks for your password (hidden); paste the printed value into Vercel as ADMIN_PASSWORD_HASH
 pnpm db:migrate               # creates the tables
 pnpm db:seed                  # admin account, silent station bed, an empty "Demo day"
 ```
