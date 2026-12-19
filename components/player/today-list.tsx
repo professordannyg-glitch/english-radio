@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LEVEL_LABELS, formatLocalTime, upcomingHours, type Level } from "@/lib/scheduler";
+import { LEVEL_LABELS, cefrLabel, formatLocalTime, upcomingHours, type Level } from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 
 const LEVEL_NOTES: Record<Level, string> = {
@@ -51,7 +51,12 @@ export function TodayList({ epochUTCms, dayIndex, secondsOfDay, nextLevel, nextL
               {zone ? formatLocalTime(h.startUTCms) : "--:--"}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-medium">{LEVEL_LABELS[h.level]}</span>
+              <span className="flex items-center gap-2 text-sm font-medium">
+                {LEVEL_LABELS[h.level]}
+                <span className="rounded-full border border-secondary/40 bg-secondary/10 px-2 py-0.5 font-mono text-[11px] font-semibold leading-none tracking-wide text-secondary">
+                  {cefrLabel(h.level)}
+                </span>
+              </span>
               <span className="block truncate text-xs text-muted-foreground">{LEVEL_NOTES[h.level]}</span>
             </span>
             {h.isNow ? <span className="shrink-0 text-xs font-semibold uppercase tracking-widest text-amber">Now</span> : null}

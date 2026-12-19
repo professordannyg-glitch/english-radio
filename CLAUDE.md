@@ -16,7 +16,7 @@
 | Audience | English learners from all over the world, basic to advanced |
 | Home page one-liner | "Free English radio for learners everywhere: beginner to advanced, 24 hours a day." |
 | Content | The owner's own lesson audios and teacher-made segments only (see §7) |
-| Promotion | **None** (owner decision 19 Dec 2026: keeps the station non-commercial for Vercel Hobby). No ads, no links to falaemcena.com. |
+| Promotion | **Donations only** (owner moved to **Vercel Pro** and approved donations, 19 Dec 2026): PayPal + PIX card on the home page. Still no ads and no falaemcena.com links unless the owner asks. |
 | Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. The listener page shows the next 24 hours in each listener's own zone. |
 | Budget | **Free tiers only** (see §8). Claude Pro with strict limits (see §12). |
 
@@ -140,7 +140,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 | **Neon Free** | 100 CU-hours compute per project · 1 GB storage · 5 GB egress | Compute **suspended until next month**; writes fail over 1 GB | [Neon free-plan FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 | *Escape:* **Cloudflare R2** | 10 GB storage · 1 M Class A · 10 M Class B ops · **egress free** | Pay-as-you-go beyond (~$0.015/GB-month) | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
 
-**Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). **Decided 19 Dec 2026:** the station carries no promotion or links to falaemcena.com. Do not add any while on Hobby.
+**Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). **Update 19 Dec 2026:** the owner is now on **Vercel Pro** and approved a donation card (PayPal + PIX). Pro has higher limits than the Hobby figures in the table above; check Vercel → Usage for the real numbers.
 
 **What breaks first as listeners grow** (audio at 48 kbps mono ≈ **21.6 MB per listener-hour**):
 1. **Blob data transfer (10 GB).** About 460 listener-hours a month, **less than one listener 24/7**. Breaks first, and the station goes silent for 30 days. *Escape:* serve audio from **Cloudflare R2** (free egress; 10 GB holds ~460 h of audio at 48 kbps). Cost: a free Cloudflare account and one storage swap (an owner-approved stack change).
@@ -204,5 +204,5 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Tests:** 68 passing (scheduler covers the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
-- **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; no promotion on air or on the site.
+- **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).
 - **Known risk:** Blob's 10 GB/month transfer ≈ 460 listener-hours. Watch Vercel → Usage; R2 swap if it runs out.

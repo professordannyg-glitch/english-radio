@@ -65,6 +65,17 @@ export const LEVEL_LABELS: Record<Level, string> = {
   intermediate: "Intermediate",
   advanced: "Advanced",
 };
+/** CEFR bands each level covers (Common European Framework of Reference). */
+export const LEVEL_CEFR: Record<Level, readonly string[]> = {
+  beginner: ["A1"],
+  elementary: ["A2"],
+  intermediate: ["B1", "B2"],
+  advanced: ["C1", "C2"],
+};
+/** "A1", "B1–B2": the CEFR label shown next to a level. */
+export function cefrLabel(level: Level): string {
+  return LEVEL_CEFR[level].join("–");
+}
 
 export function levelAt(secondsOfDay: number): Level {
   const hour = Math.floor(Math.min(Math.max(secondsOfDay, 0), DAY_SEC - 1) / 3600);

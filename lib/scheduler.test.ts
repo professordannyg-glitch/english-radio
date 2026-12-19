@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  cefrLabel,
+  LEVEL_CEFR,
   DAY_MS,
   DAY_SEC,
   RotationPool,
@@ -382,5 +384,17 @@ describe("learning levels", () => {
     expect(formatLocalTime(EPOCH, "America/Sao_Paulo")).toBe("00:00");
     expect(formatLocalTime(EPOCH, "Europe/London")).toBe("03:00");
     expect(formatLocalTime(EPOCH, "Asia/Tokyo")).toBe("12:00");
+  });
+});
+
+describe("CEFR labels", () => {
+  it("maps every level to its CEFR bands", () => {
+    expect(cefrLabel("beginner")).toBe("A1");
+    expect(cefrLabel("elementary")).toBe("A2");
+    expect(cefrLabel("intermediate")).toBe("B1–B2");
+    expect(cefrLabel("advanced")).toBe("C1–C2");
+  });
+  it("covers A1 to C2 exactly once, in order", () => {
+    expect(Object.values(LEVEL_CEFR).flat()).toEqual(["A1", "A2", "B1", "B2", "C1", "C2"]);
   });
 });

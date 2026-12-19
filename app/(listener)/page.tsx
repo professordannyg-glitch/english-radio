@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Radio, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { InstallApp } from "@/components/install-app";
+import { DonateCard } from "@/components/listener/donate-card";
+import { LevelBadges } from "@/components/listener/level-badges";
 import { StationPlayer } from "@/components/player/station-player";
 import { StationName } from "@/components/station-name";
 import { Button } from "@/components/ui/button";
@@ -26,6 +28,7 @@ export default async function ListenerHome() {
         <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
           Free English radio for learners everywhere: beginner to advanced, 24 hours a day.
         </p>
+        <LevelBadges />
         <InstallApp />
       </header>
 
@@ -39,6 +42,8 @@ export default async function ListenerHome() {
           description="The station goes on air as soon as the first day is programmed. Every listener then hears the same moment."
         />
       )}
+
+      <DonateCard className="mt-14" />
 
       <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-16 text-sm text-muted-foreground">
         <p>A free station by Professor Denny, an English teacher in Brazil.</p>
