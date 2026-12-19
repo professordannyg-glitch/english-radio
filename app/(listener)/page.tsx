@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Radio, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { InstallApp } from "@/components/install-app";
 import { StationPlayer } from "@/components/player/station-player";
 import { StationName } from "@/components/station-name";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ export default async function ListenerHome() {
         <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
           Free English radio for learners everywhere: beginner to advanced, 24 hours a day.
         </p>
+        <InstallApp />
       </header>
 
       {schedule ? (

@@ -14,6 +14,8 @@ const display = Unbounded({
 export const metadata: Metadata = {
   title: { default: "Professor Denny English Radio", template: "%s · Professor Denny English Radio" },
   description: "Free 24-hour English radio for learners everywhere, from beginner to advanced.",
+  applicationName: "Professor Denny English Radio",
+  appleWebApp: { capable: true, title: "Prof. Denny Radio", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
