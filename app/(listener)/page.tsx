@@ -3,7 +3,9 @@ import { Radio, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { InstallApp } from "@/components/install-app";
 import { DonateCard } from "@/components/listener/donate-card";
+import { HeroVisual } from "@/components/listener/hero-visual";
 import { LevelBadges } from "@/components/listener/level-badges";
+import { OnAirBadge } from "@/components/listener/on-air-badge";
 import { StationPlayer } from "@/components/player/station-player";
 import { StationName } from "@/components/station-name";
 import { Button } from "@/components/ui/button";
@@ -20,15 +22,19 @@ export default async function ListenerHome() {
   const schedule = await getPlayerSchedule(dayClock(serverNowUTCms, epochUTCms).dayIndex);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-6 pb-10 pt-14 sm:pt-20">
-      <header>
-        <h1 className="text-4xl sm:text-5xl">
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-5 pb-28 pt-10 sm:px-6 sm:pt-16">
+      <header className="animate-rise-in">
+        <div className="flex items-center justify-between gap-4">
+          {schedule ? <OnAirBadge /> : <span />}
+          <HeroVisual className="size-20 shrink-0 sm:size-28" />
+        </div>
+        <h1 className="mt-4 text-[2.6rem] sm:text-6xl">
           <StationName />
         </h1>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-          Free English radio for learners everywhere: beginner to advanced, 24 hours a day.
+        <p className="mt-5 max-w-md text-base font-medium leading-relaxed text-foreground/85 sm:text-lg">
+          Free English Radio <span className="text-cyan">—</span> 24/7 <span className="text-cyan">—</span> Beginner to Advanced
         </p>
-        <LevelBadges />
+        <LevelBadges className="mt-5" />
         <InstallApp />
       </header>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { LEVEL_LABELS, cefrLabel, formatLocalTime, upcomingHours, type Level } from "@/lib/scheduler";
+import { LEVEL_STYLE } from "@/lib/level-style";
 import { cn } from "@/lib/utils";
 
 const LEVEL_NOTES: Record<Level, string> = {
@@ -44,22 +45,33 @@ export function TodayList({ epochUTCms, dayIndex, secondsOfDay, nextLevel, nextL
           </>
         ) : null}
       </p>
-      <ol className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
+      <ol className="mt-6 space-y-2">
         {hours.map((h) => (
-          <li key={h.startUTCms} className={cn("flex items-center gap-4 px-4 py-3", h.isNow && "bg-amber/5")}>
+          <li
+            key={h.startUTCms}
+            className={cn(
+              "relative flex items-center gap-4 overflow-hidden rounded-2xl border px-4 py-3.5 transition-colors duration-200",
+              h.isNow ? "glass border-cyan/40" : "border-white/[0.07] bg-white/[0.025] hover:bg-white/[0.05]",
+            )}
+          >
+            <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", LEVEL_STYLE[h.level].bar)} />
             <span className="w-12 shrink-0 font-mono text-sm tabular-nums text-muted-foreground">
               {zone ? formatLocalTime(h.startUTCms) : "--:--"}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-2 text-sm font-medium">
-                {LEVEL_LABELS[h.level]}
-                <span className="rounded-full border border-secondary/40 bg-secondary/10 px-2 py-0.5 font-mono text-[11px] font-semibold leading-none tracking-wide text-secondary">
+              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                <span className={LEVEL_STYLE[h.level].text}>{LEVEL_LABELS[h.level]}</span>
+                <span className={cn("rounded-full border px-2 py-0.5 font-mono text-[11px] font-semibold leading-none tracking-wide", LEVEL_STYLE[h.level].chip)}>
                   {cefrLabel(h.level)}
                 </span>
               </span>
-              <span className="block truncate text-xs text-muted-foreground">{LEVEL_NOTES[h.level]}</span>
+              <span className="mt-0.5 block truncate text-xs text-muted-foreground">{LEVEL_NOTES[h.level]}</span>
             </span>
-            {h.isNow ? <span className="shrink-0 text-xs font-semibold uppercase tracking-widest text-amber">Now</span> : null}
+            {h.isNow ? (
+              <span className="shrink-0 rounded-full border border-onair/50 bg-onair/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-red-300">
+                Now
+              </span>
+            ) : null}
           </li>
         ))}
       </ol>

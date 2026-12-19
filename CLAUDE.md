@@ -159,7 +159,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 ## 9. Design brief and branding
 - **Name everywhere:** "Professor Denny English Radio" (replaces "WAVE" in UI, metadata, manifest, README).
 - **Home page one-liner (English):** who it is for: English learners, beginner to advanced, 24 hours.
-- **Keep:** dark charcoal `#0B0D10`, amber signal `#F5A524`, cool blue `#5B8DEF`, the frequency line (reacts to audio, doubles as progress), Geist UI + one expressive display face for the station name, 200–400 ms ease-out motion, `prefers-reduced-motion`, mobile-first thumb-reachable controls, skeletons + empty states, WCAG AA.
+- **Look (redesign 19 Dec 2026):** deep navy gradient `#050B1A → #0A1A3A`, glowing cyan `#22D3EE` accents and primary buttons, amber `#F5A524` for live elements (LIVE pill, play buttons), red `#EF4444` ON AIR badge with pulsing dot, glass cards (`glass` utility in `globals.css`), level colours A1 emerald / A2 cyan / B1–B2 violet / C1–C2 rose / Business amber (`lib/level-style.ts`). Hero: ON AIR badge + globe-and-mic motif with waveform bars (`components/listener/hero-visual.tsx`), tagline "Free English Radio — 24/7 — Beginner to Advanced". Player: glass Now Playing card, Next up preview, sticky mini-player when the card scrolls away (IntersectionObserver, design only). Keep: the frequency line (cyan, reacts to audio, doubles as progress), Geist UI + one expressive display face for the station name, 200–400 ms ease-out motion, `prefers-reduced-motion`, mobile-first thumb-reachable controls, skeletons + empty states, WCAG AA.
 - The player shows the **current level** (Beginner/Elementary/Intermediate/Advanced) and when the next level starts.
 
 ---

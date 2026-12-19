@@ -6,9 +6,11 @@ import type { NowResponse } from "@/app/api/now/route";
 import { FrequencyLine } from "@/components/player/frequency-line";
 import { TodayList } from "@/components/player/today-list";
 import { Button } from "@/components/ui/button";
+import { LEVEL_STYLE } from "@/lib/level-style";
 import {
   LEVEL_LABELS,
   audioOffsetSec,
+  cefrLabel,
   dayClock,
   findSegmentIndex,
   formatDuration,
@@ -58,6 +60,19 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const corsOk = useRef(true);
+  const cardRef = useRef<HTMLElement>(null);
+  const [showMini, setShowMini] = useState(false);
+
+  // Design only: show the sticky mini-player while the main player card is off screen.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setShowMini(entry ? !entry.isIntersecting : false), {
+      threshold: 0.15,
+    });
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, []);
   const retryMs = useRef(2000);
 
   scheduleRef.current = schedule;
@@ -315,25 +330,28 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     <>
       <audio ref={audioRef} preload="none" crossOrigin="anonymous" />
 
-      <section aria-label="Live player" className="mt-12 sm:mt-16">
+      <section ref={cardRef} aria-label="Live player" className="glass mt-10 rounded-3xl p-5 animate-rise-in sm:mt-12 sm:p-7">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-widest",
-              status === "playing" ? "border-amber/60 text-amber" : "border-border text-muted-foreground",
+              "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] transition-colors duration-300",
+              status === "playing" ? "border-amber/60 bg-amber/10 text-amber" : "border-white/10 text-muted-foreground",
             )}
           >
             <span aria-hidden className={cn("size-1.5 rounded-full bg-amber", status === "playing" && "animate-pulse")} />
             Live
           </span>
-          <span className="rounded-full bg-signal/15 px-3 py-1 text-xs font-medium text-signal">{LEVEL_LABELS[level]} hour</span>
+          <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", LEVEL_STYLE[level].chip)}>
+            {LEVEL_LABELS[level]} hour
+            <span className="font-mono opacity-80">{cefrLabel(level)}</span>
+          </span>
         </div>
 
-        <p className="mt-8 text-xs uppercase tracking-widest text-muted-foreground">Now playing</p>
+        <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/80">Now playing</p>
         <h2 className="mt-2 min-h-[2lh] text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>
 
         <FrequencyLine
-          className="mt-6"
+          className="mt-5"
           progressRef={progressRef}
           analyserRef={analyserRef}
           active={status === "playing"}
@@ -344,23 +362,23 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           <span>−{formatDuration(current ? current.durationSec - elapsed : 0)}</span>
         </div>
 
-        <div className="mt-8 flex items-center gap-4">
+        <div className="mt-7 flex items-center gap-4">
           <Button
             size="lg"
-            className="size-16 rounded-full p-0 [&_svg]:size-6"
+            className="size-[4.5rem] shrink-0 rounded-full bg-amber p-0 text-[#1a1204] shadow-[0_0_0_1px_rgb(245_165_36/0.5),0_12px_36px_-8px_rgb(245_165_36/0.7)] hover:bg-amber/90 [&_svg]:size-7"
             aria-label={playing ? "Pause" : "Listen live"}
             onClick={playing ? stop : listen}
           >
             {playing ? <Pause /> : <Play className="translate-x-0.5" />}
           </Button>
-          <div className="min-w-0 text-sm">
-            <p className="text-muted-foreground">Next</p>
-            <p className="truncate">{titleOf(next) || "—"}</p>
+          <div className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Next up</p>
+            <p className="mt-0.5 truncate text-sm font-medium">{titleOf(next) || "—"}</p>
           </div>
         </div>
 
         {status === "offline" || status === "reconnecting" ? (
-          <p role="status" className="mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground">
+          <p role="status" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground">
             {status === "offline" ? <WifiOff aria-hidden className="size-4" /> : <Radio aria-hidden className="size-4 animate-pulse" />}
             {status === "offline" ? "You're offline. The station will rejoin live when you're back." : "Reconnecting to the live signal…"}
           </p>
@@ -368,7 +386,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
       </section>
 
       <TodayList
-        className="mt-16"
+        className="mt-14"
         epochUTCms={epochUTCms}
         dayIndex={view.dayIndex}
         secondsOfDay={view.secondsOfDay}
@@ -376,12 +394,43 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
         nextLevelUTCms={nextLevelUTCms}
       />
 
+      {/* Sticky mini-player: appears when the main player scrolls out of view. */}
+      <div
+        aria-hidden={!showMini}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[transform,opacity] duration-300 ease-wave",
+          showMini ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0",
+        )}
+      >
+        <div className="glass mx-auto flex max-w-2xl items-center gap-3 rounded-2xl p-2.5 pr-4">
+          <Button
+            size="icon"
+            tabIndex={showMini ? 0 : -1}
+            className="size-12 shrink-0 rounded-full bg-amber text-[#1a1204] hover:bg-amber/90 [&_svg]:size-5"
+            aria-label={playing ? "Pause" : "Listen live"}
+            onClick={playing ? stop : listen}
+          >
+            {playing ? <Pause /> : <Play className="translate-x-0.5" />}
+          </Button>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              <span aria-hidden className={cn("size-1.5 rounded-full", LEVEL_STYLE[level].dot)} />
+              {LEVEL_LABELS[level]} · {cefrLabel(level)}
+            </p>
+            <p className="truncate text-sm font-medium">{titleOf(current)}</p>
+          </div>
+          <span className="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-white/10" aria-hidden>
+            <span className="block h-full rounded-full bg-cyan transition-[width] duration-300" style={{ width: `${percent}%` }} />
+          </span>
+        </div>
+      </div>
+
       {status === "blocked" && wantsAudio ? (
         <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-6 backdrop-blur-sm">
-          <div className="flex flex-col items-center text-center">
+          <div className="glass flex flex-col items-center rounded-3xl px-8 py-10 text-center">
             <p className="font-display text-xl font-bold">{STATION_NAME}</p>
             <p className="mt-2 text-sm text-muted-foreground">Your browser needs one tap before sound can play.</p>
-            <Button size="lg" className="mt-8" onClick={listen} autoFocus>
+            <Button size="lg" className="mt-8 bg-amber text-[#1a1204] hover:bg-amber/90" onClick={listen} autoFocus>
               <Play /> Tap to listen live
             </Button>
             <button type="button" onClick={stop} className="mt-4 text-sm text-muted-foreground underline-offset-4 hover:underline">

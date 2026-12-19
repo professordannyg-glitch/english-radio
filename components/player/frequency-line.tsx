@@ -15,12 +15,12 @@ interface FrequencyLineProps {
   className?: string;
 }
 
-const AMBER = "#F5A524";
-const REST = "#3A414B";
+const AIRED = "#22D3EE";
+const REST = "#1E3358";
 
 /**
  * The station's signature element: a horizontal line that reacts to the audio
- * and doubles as segment progress (amber = already aired).
+ * and doubles as segment progress (cyan = already aired).
  */
 export function FrequencyLine({ progressRef, analyserRef, active, percent, className }: FrequencyLineProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -62,7 +62,7 @@ export function FrequencyLine({ progressRef, analyserRef, active, percent, class
       ctx.lineWidth = Math.max(1.5, (window.devicePixelRatio || 1) * 1.5);
       ctx.lineJoin = "round";
       for (const [from, to, color] of [
-        [0, split, AMBER],
+        [0, split, AIRED],
         [split, w, REST],
       ] as const) {
         if (to - from < 1) continue;
@@ -73,9 +73,12 @@ export function FrequencyLine({ progressRef, analyserRef, active, percent, class
       }
       // Playhead dot
       ctx.beginPath();
-      ctx.fillStyle = AMBER;
+      ctx.fillStyle = AIRED;
+      ctx.shadowColor = AIRED;
+      ctx.shadowBlur = 12 * (window.devicePixelRatio || 1);
       ctx.arc(split, yAt(split), Math.max(3, h * 0.07), 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);

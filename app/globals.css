@@ -3,28 +3,37 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* WAVE design tokens — late-night FM.
-   Dark is the default station look; the light theme is completed in P7. */
+/* Professor Denny English Radio design tokens — deep navy night sky, glowing cyan signal,
+   amber for everything live / on air. */
 :root {
-  --wave-charcoal: #0b0d10;
+  --wave-navy: #050b1a;
+  --wave-navy-2: #0a1a3a;
+  --wave-cyan: #22d3ee;
   --wave-amber: #f5a524;
-  --wave-blue: #5b8def;
+  --wave-red: #ef4444;
+  --wave-blue: var(--wave-cyan); /* legacy name: the "signal" colour */
 
-  --background: var(--wave-charcoal);
-  --foreground: #e8e6e1;
-  --surface: #12151a;
-  --surface-raised: #181c22;
-  --border: #242a32;
-  --muted: #161a20;
-  --muted-foreground: #9198a1;
-  --primary: var(--wave-amber);
-  --primary-foreground: #1a1204;
-  --secondary: var(--wave-blue);
-  --secondary-foreground: #06101f;
-  --accent: #1d232c;
-  --accent-foreground: #e8e6e1;
-  --destructive: #ef5b5b;
-  --ring: var(--wave-amber);
+  /* Level colours (UI only): A1 emerald, A2 cyan, B1–B2 violet, C1–C2 rose, Business amber. */
+  --level-beginner: #34d399;
+  --level-elementary: #22d3ee;
+  --level-intermediate: #a78bfa;
+  --level-advanced: #f472b6;
+
+  --background: var(--wave-navy);
+  --foreground: #e6edf7;
+  --surface: #0c1830;
+  --surface-raised: #11213f;
+  --border: #1c2e52;
+  --muted: #0e1b36;
+  --muted-foreground: #93a4c3;
+  --primary: var(--wave-cyan);
+  --primary-foreground: #031319;
+  --secondary: var(--wave-cyan);
+  --secondary-foreground: #031319;
+  --accent: #142648;
+  --accent-foreground: #e6edf7;
+  --destructive: #f87171;
+  --ring: var(--wave-cyan);
   --radius: 0.875rem;
 
   --ease-out-wave: cubic-bezier(0.22, 1, 0.36, 1);
@@ -51,7 +60,13 @@
   --color-destructive: var(--destructive);
   --color-ring: var(--ring);
   --color-amber: var(--wave-amber);
-  --color-signal: var(--wave-blue);
+  --color-signal: var(--wave-cyan);
+  --color-cyan: var(--wave-cyan);
+  --color-onair: var(--wave-red);
+  --color-level-beginner: var(--level-beginner);
+  --color-level-elementary: var(--level-elementary);
+  --color-level-intermediate: var(--level-intermediate);
+  --color-level-advanced: var(--level-advanced);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -73,10 +88,17 @@
     color-scheme: dark;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply text-foreground font-sans antialiased;
+    background-color: var(--wave-navy);
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, color-mix(in oklab, var(--wave-cyan) 14%, transparent), transparent 70%),
+      radial-gradient(40rem 30rem at -10% 30%, color-mix(in oklab, var(--wave-navy-2) 90%, transparent), transparent 70%),
+      linear-gradient(180deg, var(--wave-navy) 0%, var(--wave-navy-2) 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
   }
   ::selection {
-    background: color-mix(in oklab, var(--wave-amber) 35%, transparent);
+    background: color-mix(in oklab, var(--wave-cyan) 35%, transparent);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -92,4 +114,52 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Glass card: translucent navy with a hairline border and soft depth. */
+@utility glass {
+  background: color-mix(in oklab, #0c1830 62%, transparent);
+  border: 1px solid color-mix(in oklab, #ffffff 9%, transparent);
+  box-shadow:
+    0 1px 0 0 color-mix(in oklab, #ffffff 6%, transparent) inset,
+    0 24px 60px -24px rgb(0 0 0 / 0.65);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+@utility glow-cyan {
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--wave-cyan) 45%, transparent),
+    0 10px 34px -8px color-mix(in oklab, var(--wave-cyan) 60%, transparent);
+}
+
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+@keyframes onair-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--wave-red) 70%, transparent); }
+  70% { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes ring-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.04); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-wave-bar {
+  animation: wave-bar 1.2s var(--ease-out-wave) infinite;
+  transform-origin: bottom;
+}
+@utility animate-onair {
+  animation: onair-pulse 1.8s ease-out infinite;
+}
+@utility animate-ring-glow {
+  animation: ring-glow 4s ease-in-out infinite;
+}
+@utility animate-rise-in {
+  animation: rise-in 400ms var(--ease-out-wave) both;
 }

@@ -15,7 +15,7 @@ export function StationName({ compact = false, className }: { compact?: boolean;
       <span className="sr-only">Professor Denny English Radio</span>
       <span aria-hidden>
         Professor Denny
-        <span className="block text-foreground/80">
+        <span className="block bg-gradient-to-r from-cyan via-sky-300 to-cyan bg-clip-text text-transparent">
           English Radio<span className="text-amber">.</span>
         </span>
       </span>

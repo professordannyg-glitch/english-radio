@@ -41,13 +41,13 @@ export function DonateCard({ className }: { className?: string }) {
     <section
       aria-labelledby="donate-heading"
       className={[
-        "rounded-2xl border border-amber/30 bg-gradient-to-br from-amber/10 via-surface to-surface p-6 sm:p-8",
+        "glass relative overflow-hidden rounded-3xl p-6 sm:p-8 before:pointer-events-none before:absolute before:-right-16 before:-top-16 before:size-48 before:rounded-full before:bg-amber/20 before:blur-3xl",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
     >
-      <span className="grid size-11 place-items-center rounded-full bg-amber/15 text-amber">
+      <span className="relative grid size-11 place-items-center rounded-full bg-amber/15 text-amber ring-1 ring-amber/30">
         <Heart aria-hidden className="size-5" />
       </span>
       <h2 id="donate-heading" className="mt-5 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
@@ -58,7 +58,7 @@ export function DonateCard({ className }: { className?: string }) {
       </p>
 
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button asChild>
+        <Button asChild className="glow-cyan">
           <a href={PAYPAL_URL} target="_blank" rel="noopener noreferrer">
             Donate with PayPal
           </a>

@@ -1,5 +1,5 @@
-// The station mark: the amber frequency line on charcoal. Used by the app icons and the manifest.
-export const BRAND = { charcoal: "#0B0D10", amber: "#F5A524", blue: "#5B8DEF" } as const;
+// The station mark: the cyan frequency line on deep navy. Used by the app icons and the manifest.
+export const BRAND = { navy: "#050B1A", line: "#22D3EE", dot: "#F5A524" } as const;
 
 function wavePath(): string {
   // One frequency line across the icon: calm at the edges, strongest in the middle.
@@ -21,13 +21,13 @@ export function BrandIcon({ size, maskable = false }: { size: number; maskable?:
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: BRAND.charcoal,
+        background: BRAND.navy,
         borderRadius: maskable ? 0 : size * 0.22,
       }}
     >
       <svg width={size * (maskable ? 0.7 : 0.9)} height={size * (maskable ? 0.7 : 0.9)} viewBox="0 0 100 100">
-        <path d={wavePath()} fill="none" stroke={BRAND.amber} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={50} cy={50} r={5} fill={BRAND.blue} />
+        <path d={wavePath()} fill="none" stroke={BRAND.line} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx={50} cy={50} r={5} fill={BRAND.dot} />
       </svg>
     </div>
   );
