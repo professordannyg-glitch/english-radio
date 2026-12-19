@@ -1,45 +1,75 @@
-// Asks questions in the terminal; typed characters are hidden on a real terminal (for passwords).
+// Asks for passwords in the terminal. On a real terminal each typed character shows as "*".
 import { createInterface } from "node:readline";
 
-export function askHidden(questions: string[]): Promise<string[]> {
-  const tty = Boolean(process.stdin.isTTY);
-  const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: tty });
-  if (tty) {
-    const writer = rl as unknown as { _writeToOutput: (s: string) => void };
-    let showNext = true;
-    writer._writeToOutput = (s: string) => {
-      if (showNext) {
-        process.stdout.write(s); // the question itself
-        showNext = false;
-      } else if (s.includes("\n") || s.includes("\r")) {
-        process.stdout.write("\n");
-      }
-    };
-    rl.on("line", () => {
-      showNext = true;
-    });
-  }
-  const answers: string[] = [];
+/** One masked answer on a real terminal (raw mode): "*" per character, Backspace works, Ctrl+C quits. */
+function askMasked(question: string): Promise<string> {
   return new Promise((resolve) => {
-    const next = () => {
-      const q = questions[answers.length];
-      if (q === undefined) {
-        rl.close();
-        resolve(answers);
-        return;
+    const stdin = process.stdin;
+    process.stdout.write(question);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+    let answer = "";
+    const onData = (chunk: string) => {
+      for (const ch of chunk) {
+        if (ch === "\r" || ch === "\n") {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.removeListener("data", onData);
+          process.stdout.write("\n");
+          resolve(answer);
+          return;
+        }
+        if (ch === "\u0003") {
+          process.stdout.write("\n");
+          process.exit(130);
+        }
+        if (ch === "\u0008" || ch === "\u007f") {
+          if (answer.length > 0) {
+            answer = answer.slice(0, -1);
+            process.stdout.write("\b \b");
+          }
+          continue;
+        }
+        if (ch >= " ") {
+          answer += ch;
+          process.stdout.write("*");
+        }
       }
-      rl.question(q, (answer) => {
-        answers.push(answer);
-        next();
-      });
     };
-    next();
+    stdin.on("data", onData);
   });
 }
 
-/** Asks for a new password twice (hidden) and checks it. */
+/** Plain line reading, for piped input (tests). */
+function askPiped(questions: string[]): Promise<string[]> {
+  const rl = createInterface({ input: process.stdin, terminal: false });
+  const answers: string[] = [];
+  return new Promise((resolve) => {
+    rl.on("line", (line) => {
+      answers.push(line);
+      if (answers.length === questions.length) {
+        rl.close();
+        resolve(answers);
+      }
+    });
+    rl.on("close", () => resolve(answers));
+  });
+}
+
+export async function askHidden(questions: string[]): Promise<string[]> {
+  if (!process.stdin.isTTY) return askPiped(questions);
+  const answers: string[] = [];
+  for (const q of questions) answers.push(await askMasked(q));
+  return answers;
+}
+
+/** Asks for a new password twice and checks it. */
 export async function askNewPassword(): Promise<string> {
-  const [first = "", second = ""] = await askHidden(["Studio password (typing is hidden): ", "Type it again: "]);
+  const [first = "", second = ""] = await askHidden([
+    "Studio password (each letter shows as *): ",
+    "Type it again: ",
+  ]);
   if (first !== second) throw new Error("The two passwords don't match. Run it again.");
   if (first.length < 10) throw new Error("Use at least 10 characters.");
   return first;
