@@ -55,4 +55,6 @@ export const serverEnv = {
   adminEmail: () => required(process.env, "ADMIN_EMAIL"),
   adminPasswordHash: () => required(process.env, "ADMIN_PASSWORD_HASH"),
   station: () => readStationConfig(process.env),
+  /** Set by Vercel on every deployment (system env vars); "local" elsewhere. Scopes caches to one deployment. */
+  deploymentId: () => process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local",
 };

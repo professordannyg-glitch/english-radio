@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
+import { serverEnv } from "@/lib/env";
 import { buildDay, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
 
 export const SCHEDULE_TAG = "schedule";
@@ -82,8 +83,9 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio };
 }
 
-// Bump the key whenever the cached shape or the airing rules change, so no deploy serves a day built by old rules.
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v3-strict-levels"], {
+// Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
+// with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v3-strict-levels", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });
