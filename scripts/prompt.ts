@@ -72,5 +72,10 @@ export async function askNewPassword(): Promise<string> {
   ]);
   if (first !== second) throw new Error("The two passwords don't match. Run it again.");
   if (first.length < 10) throw new Error("Use at least 10 characters.");
+  // Accents and keyboard-layout symbols can reach this window differently from the browser.
+  if (!/^[A-Za-z0-9!#$%&*+\-.=?@_]+$/.test(first)) {
+    throw new Error("Use only letters (no accents), numbers and these symbols: ! # $ % & * + - . = ? @ _  Run it again.");
+  }
+  console.log(`OK: ${first.length} characters.`);
   return first;
 }
