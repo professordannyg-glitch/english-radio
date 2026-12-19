@@ -13,7 +13,9 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file-if-exists=.env.local scripts/seed.ts",
-    "hash-password": "node scripts/hash-password.ts"
+    "hash-password": "node scripts/hash-password.ts",
+    "vercel-build": "node scripts/deploy-setup.ts && next build",
+    "setup-secrets": "node scripts/setup-secrets.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -43,5 +45,8 @@
     "tw-animate-css": "^1.5.0",
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
