@@ -218,8 +218,11 @@ export function buildDay(
   const day: Segment[] = [];
   let cursor = 0;
 
+  // Times are rounded to the millisecond so sums of float lengths never land a hair before an hour
+  // boundary (e.g. 57599.99999999999 instead of 16:00), which would blur which level's hour a segment is in.
+  const ms = (sec: number) => Math.round(sec * 1000) / 1000;
   const push = (seg: Omit<Segment, "endSec" | "durationSec">, durationSec: number) => {
-    const end = Math.min(DAY_SEC, seg.startSec + durationSec);
+    const end = Math.min(DAY_SEC, ms(seg.startSec + durationSec));
     if (end - seg.startSec <= EPS) return;
     const trimmed = end < seg.startSec + durationSec - EPS;
     day.push({
@@ -244,7 +247,7 @@ export function buildDay(
 
   for (const slot of sorted) {
     if (cursor >= DAY_SEC - EPS) break;
-    const plannedStart = Math.max(0, slot.startSec);
+    const plannedStart = ms(Math.max(0, slot.startSec));
     if (plannedStart > cursor + EPS) push(bedSegment(`gap-${cursor}`, cursor, "gap"), plannedStart - cursor);
     const start = cursor;
     const shifted = start > plannedStart + EPS;

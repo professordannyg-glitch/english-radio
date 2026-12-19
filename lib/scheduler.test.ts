@@ -388,6 +388,14 @@ describe("STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)", () => {
     expect(day.some((s) => s.assetId === "b" || s.assetId === "u")).toBe(false);
   });
 
+  it("keeps hour boundaries exact even when float lengths add up (e.g. 0.1 + 0.2)", () => {
+    const parts = Array.from({ length: 36 }, (_, i) => asset(`p${i}`, 99.99999999999 + (i % 3) * 1e-12, { kind: "station_id" }));
+    const slots = parts.map((p, i) => slot(`s${i}`, i * 100, p.durationSec, p.id, "station_id"));
+    const day = buildDay([...slots, slot("next", 3600, 300, "e")], mapOf(...parts, asset("e", 300, { level: "elementary" })), bed);
+    expect(day.find((s) => s.id === "next")).toMatchObject({ startSec: 3600, assetId: "e", level: "elementary" });
+    for (const s of day) expect(s.startSec).toBe(Math.round(s.startSec * 1000) / 1000);
+  });
+
   it("levelFits allows level-free kinds anywhere and lessons only inside their own hour", () => {
     expect(levelFits({ kind: "station_id", level: null }, 3600, 10)).toBe(true);
     expect(levelFits({ kind: "lesson", level: "elementary" }, 3600, 3600)).toBe(true);
