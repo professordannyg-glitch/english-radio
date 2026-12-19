@@ -187,7 +187,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 > Rewrite this section at the end of every phase.
 
 - **Phase:** L1, L2 and L3 done in code. **Next:** the owner's first real run (PROGRESS 3.3, README §3): deploy, migrate, seed, upload, auto-program. Then L4 only if wanted.
-- **Location / git:** repo root `D:\wave\wave` (external drive; `D:\wave` also holds unrelated Review 9 files, leave them alone). Branch chain, not merged, no remote: `master` → `feat/p1-scaffold` → `feat/p2-database` → `feat/p3-scheduler` → `feat/p4-library` → `feat/p5-timeline` (308f51b; direction-change docs 6b036eb) → `feat/l1-listener` → `feat/l2-programming` → `feat/l3-launch`.
+- **Location / git:** repo root `D:\wave\wave` (external drive; `D:\wave` also holds unrelated Review 9 files, leave them alone). **All phases are on `master`** (fast-forwarded to f01e2af on 19 Dec 2026; the `feat/*` branches remain as history). No remote yet: the owner creates a GitHub repo and pushes `master`, then Vercel deploys from it.
 - **Versions:** Next 15.5, React 19.1, Tailwind 4.3, TS 5.9, Vitest 5, ESLint 9, drizzle-orm 0.45 / drizzle-kit 0.31, next-auth 5.0.0-beta.32, @vercel/blob 3, @neondatabase/serverless 1.2, music-metadata 13.6. `package.json` has `"type": "module"`.
 - **Listener side (L1):**
   - `lib/station.ts`: `getDaySchedule(dayIndex)` builds the day (override → default template → `buildDay` with the station bed) inside `unstable_cache` (tag `schedule`, 6 h revalidate); returns null when unprogrammed or the DB is unreachable. `getPlayerSchedule` adds tomorrow's first segment. Timeline saves and library edits/deletes call `revalidateTag("schedule")`.
