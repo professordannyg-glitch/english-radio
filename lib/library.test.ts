@@ -6,6 +6,8 @@ import {
   isUploadKind,
   audioSizeWarning,
   parseAssetPatch,
+  itemsForDay,
+  parseDayFilter,
   parseDays,
   parseLibraryQuery,
   titleFromFileName,
@@ -89,6 +91,30 @@ describe("library helpers", () => {
     expect(parseLibraryQuery({ q: "  night ", kind: "station_id" })).toEqual({ q: "night", kind: "station_id" });
     expect(parseLibraryQuery({ kind: ["bed", "lesson"] })).toEqual({ q: "", kind: "bed" });
     expect(parseLibraryQuery({ kind: "nope" })).toEqual({ q: "", kind: null });
+  });
+});
+
+describe("Library day view (§16)", () => {
+  const item = (title: string, kind: "lesson" | "station_id" | "phrase", level: "beginner" | "advanced" | null, days: number) => ({ title, kind, level, days });
+  const items = [
+    item("Adv-Mon", "lesson", "advanced", 1),
+    item("ID-1", "station_id", null, 127),
+    item("Beg-Every", "lesson", "beginner", 127),
+    item("Beg-Tue", "lesson", "beginner", 2),
+    item("Beg-Mon", "lesson", "beginner", 1),
+    item("Phrase-1", "phrase", null, 127),
+  ];
+  it("shows only what airs that day: its lessons by level, then level-free items", () => {
+    expect(itemsForDay(items, "mon").map((a) => a.title)).toEqual(["Beg-Every", "Beg-Mon", "Adv-Mon", "ID-1", "Phrase-1"]);
+    expect(itemsForDay(items, "tue").map((a) => a.title)).toEqual(["Beg-Every", "Beg-Tue", "ID-1", "Phrase-1"]);
+    expect(itemsForDay(items, "sun").map((a) => a.title)).toEqual(["Beg-Every", "ID-1", "Phrase-1"]);
+    expect(itemsForDay(items, "all")).toHaveLength(items.length);
+  });
+  it("reads the day from the address", () => {
+    expect(parseDayFilter({ day: "wed" })).toBe("wed");
+    expect(parseDayFilter({ day: "all" })).toBe("all");
+    expect(parseDayFilter({ day: "funday" })).toBeNull();
+    expect(parseDayFilter({})).toBeNull();
   });
 });
 

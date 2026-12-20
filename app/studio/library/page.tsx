@@ -7,8 +7,21 @@ import { EmptyState } from "@/components/empty-state";
 import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
 import { UploadPanel } from "@/components/studio/upload-panel";
 import { getDb, schema } from "@/lib/db";
-import { KIND_LABELS, UPLOAD_KINDS, parseLibraryQuery } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, formatDuration, formatHours, type Level } from "@/lib/scheduler";
+import { KIND_LABELS, UPLOAD_KINDS, itemsForDay, parseDayFilter, parseLibraryQuery } from "@/lib/library";
+import { serverEnv } from "@/lib/env";
+import {
+  LEVELS,
+  LEVEL_LABELS,
+  WEEKDAYS,
+  WEEKDAY_LABELS,
+  WEEKDAY_SHORT,
+  dayClock,
+  formatDuration,
+  formatHours,
+  weekdayOf,
+  type Level,
+  type Weekday,
+} from "@/lib/scheduler";
 import { cn } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -21,7 +34,12 @@ export default async function LibraryPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { q, kind } = parseLibraryQuery(await searchParams);
+  const params = await searchParams;
+  const { q, kind } = parseLibraryQuery(params);
+  // Day view (§16): by default the list shows only what airs today; a day tab shows only what airs that day.
+  const station = serverEnv.station();
+  const today = weekdayOf(dayClock(Date.now(), station.epochUTCms).dayIndex, station.epochUTCms);
+  const day: Weekday | "all" = parseDayFilter(params) ?? today;
   const { assets } = schema;
   const db = getDb();
 
@@ -52,7 +70,7 @@ export default async function LibraryPage({
   const lessonSeconds = (level: Level | null) =>
     Number(totals.find((t) => t.kind === "lesson" && t.level === level)?.seconds ?? 0);
   const countOf = (k: string) => totals.filter((t) => t.kind === k).reduce((n, t) => n + t.items, 0);
-  const data: AssetRowData[] = rows.map((a) => ({
+  const data: AssetRowData[] = itemsForDay(rows, day).map((a) => ({
     id: a.id,
     kind: a.kind,
     level: a.level,
@@ -64,10 +82,12 @@ export default async function LibraryPage({
     isStationBed: a.isStationBed,
     scheduledCount: scheduled.get(a.id) ?? 0,
   }));
-  const hrefFor = (k: (typeof FILTERS)[number]) => {
+  const dayLessons = day === "all" ? [] : data.filter((a) => a.kind === "lesson");
+  const hrefFor = (k: (typeof FILTERS)[number], d: Weekday | "all" | null = day === today ? null : day) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (k) p.set("kind", k);
+    if (d) p.set("day", d);
     const s = p.toString();
     return s ? `/studio/library?${s}` : "/studio/library";
   };
@@ -106,6 +126,37 @@ export default async function LibraryPage({
         />
       ) : (
         <section aria-label="Library items" className="mt-10">
+          <nav aria-label="Show what airs on" className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 pb-1">
+            {[...WEEKDAYS, "all" as const].map((d) => (
+              <Link
+                key={d}
+                href={hrefFor(kind, d === today ? null : d)}
+                aria-current={day === d ? "page" : undefined}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200",
+                  day === d ? "border-signal/60 bg-signal/15 text-signal" : "border-border text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {d === "all" ? "All days" : WEEKDAY_SHORT[d]}
+                {d === today ? <span className="ml-1 text-[10px] opacity-70">today</span> : null}
+              </Link>
+            ))}
+          </nav>
+          <p className="mb-4 text-sm text-muted-foreground">
+            {day === "all" ? (
+              "Everything in the library, every day."
+            ) : (
+              <>
+                <span className="font-medium text-foreground">
+                  Plays on {WEEKDAY_LABELS[day]}
+                  {day === today ? " (today)" : ""}
+                </span>
+                {": "}
+                {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${dayLessons.filter((a) => a.level === l).length}`).join(" · ")} lessons, plus station
+                IDs, phrases and music beds (they play every day).
+              </>
+            )}
+          </p>
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <nav aria-label="Filter by kind" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
               {FILTERS.map((k) => (
@@ -126,6 +177,7 @@ export default async function LibraryPage({
             </nav>
             <form role="search" className="relative md:w-72">
               {kind ? <input type="hidden" name="kind" value={kind} /> : null}
+              {day !== today ? <input type="hidden" name="day" value={day} /> : null}
               <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"
@@ -139,7 +191,9 @@ export default async function LibraryPage({
           </div>
 
           {data.length === 0 ? (
-            <p className="mt-10 text-center text-sm text-muted-foreground">Nothing matches that search.</p>
+            <p className="mt-10 text-center text-sm text-muted-foreground">
+              {day === "all" ? "Nothing matches that search." : `Nothing matches on ${WEEKDAY_LABELS[day]}. Try All days.`}
+            </p>
           ) : (
             <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
               {data.map((a) => (

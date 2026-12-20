@@ -6,7 +6,7 @@ import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
 import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
-import { ALL_DAYS, LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
+import { ALL_DAYS, LEVELS, LEVEL_LABELS, daysList, type Level } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { cn } from "@/lib/utils";
 
@@ -32,6 +32,16 @@ export function UploadPanel({ className }: { className?: string }) {
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [, startTransition] = useTransition();
+
+  /** Picking one day also shows that day's list below (what will play that day). */
+  const pickDays = (next: number) => {
+    setDays(next);
+    const only = next === ALL_DAYS ? null : daysList(next);
+    if (only?.length !== 1) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("day", only[0]!);
+    router.replace(`${url.pathname}?${url.searchParams.toString()}`, { scroll: false });
+  };
 
   const patch = (key: string, next: Partial<QueueItem>) =>
     setQueue((q) => q.map((item) => (item.key === key ? { ...item, ...next } : item)));
@@ -117,7 +127,7 @@ export function UploadPanel({ className }: { className?: string }) {
       {LEVELLED_KINDS.includes(kind) ? (
         <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <span className="text-xs text-muted-foreground">Airs on</span>
-          <DayPicker value={days} onChange={setDays} disabled={busy} />
+          <DayPicker value={days} onChange={pickDays} disabled={busy} />
         </div>
       ) : null}
 

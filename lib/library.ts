@@ -1,5 +1,5 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
-import { ALL_DAYS, LEVELS, type Level } from "./scheduler";
+import { ALL_DAYS, LEVELS, WEEKDAYS, dayFits, type Level, type SegmentKind, type Weekday } from "./scheduler";
 
 export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -132,6 +132,28 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
       days: LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS,
       weight: Math.round(weight * 10) / 10 },
   };
+}
+
+/** The Library's day view (§16): `?day=mon…sun` or `all`; missing or unknown = null (the page shows today). */
+export function parseDayFilter(params: Record<string, string | string[] | undefined>): Weekday | "all" | null {
+  const raw = params.day;
+  const d = (Array.isArray(raw) ? raw[0] : raw) ?? "";
+  return d === "all" || (WEEKDAYS as readonly string[]).includes(d) ? (d as Weekday | "all") : null;
+}
+
+/** What airs on `day`: lessons booked for it (Every day ones included), grouped Beginner → Advanced then by title,
+ * followed by everything level-free (station IDs, phrases, music beds, the station bed play every day).
+ * "all" keeps every item in its original order. */
+export function itemsForDay<T extends { kind: SegmentKind; level: Level | null; days: number; title: string }>(
+  items: readonly T[],
+  day: Weekday | "all",
+): T[] {
+  if (day === "all") return [...items];
+  const rank = (l: Level | null) => (l === null ? LEVELS.length : LEVELS.indexOf(l));
+  const lessons = items
+    .filter((a) => a.kind === "lesson" && dayFits(a, day))
+    .sort((a, b) => rank(a.level) - rank(b.level) || a.title.localeCompare(b.title));
+  return [...lessons, ...items.filter((a) => a.kind !== "lesson")];
 }
 
 export function parseLibraryQuery(params: Record<string, string | string[] | undefined>): {
