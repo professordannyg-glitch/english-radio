@@ -30,7 +30,7 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   const level = parseLevel(input.level);
   if (level === undefined) return { ok: false, error: "Choose a valid level." };
   if (LEVELLED_KINDS.includes(input.kind) && level === null) {
-    return { ok: false, error: "Lessons and phrases need a level: they air only in hours of that level." };
+    return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
 
   let blob;

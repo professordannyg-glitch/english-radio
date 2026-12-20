@@ -265,9 +265,9 @@ describe("autoProgramDay (learning blocks)", () => {
     expect(day.some((s) => s.kind === "promo")).toBe(false);
   });
 
-  it("airs only lessons and phrases of the hour's level", () => {
+  it("airs only lessons of the hour's level", () => {
     for (const s of program(5)) {
-      if (s.kind !== "lesson" && s.kind !== "phrase") continue;
+      if (s.kind !== "lesson") continue;
       expect(levelOf(s.assetId)).toBe(levelAt(s.startSec));
     }
   });
@@ -325,7 +325,7 @@ describe("STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)", () => {
   );
   const phrases = LEVELS.map((level) => asset(`ph-${level}`, 50, { kind: "phrase", level, artist: null }));
   const stationIds = [asset("id0", 10, { kind: "station_id", artist: null }), asset("id1", 12, { kind: "station_id", artist: null })];
-  const levelled = (day: Segment[]) => day.filter((s) => s.kind === "lesson" || s.kind === "phrase");
+  const levelled = (day: Segment[]) => day.filter((s) => s.kind === "lesson");
 
   it("(a) every hour contains only assets of exactly that hour's level", () => {
     for (const dayIndex of [0, 1, 2, 30, 365]) {
@@ -366,16 +366,38 @@ describe("STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)", () => {
     expect(validateDay(fresh, after)).toEqual([]);
   });
 
-  it("(c) a level with no assets gets only the silent station bed", () => {
+  it("(c) a level with no lessons gets no other level's lessons: only the hour clock, then the silent station bed", () => {
     const noIntermediate = lessons.filter((l) => l.level !== "intermediate");
-    const noIntPhrases = phrases.filter((p) => p.level !== "intermediate");
-    const all = mapOf(bed, ...noIntermediate, ...noIntPhrases, ...stationIds);
-    const day = buildDay(autoProgramDay({ dayIndex: 4, lessons: noIntermediate, stationIds, phrases: noIntPhrases, bed }), all, bed);
+    const all = mapOf(bed, ...noIntermediate, ...phrases, ...stationIds);
+    const day = buildDay(autoProgramDay({ dayIndex: 4, lessons: noIntermediate, stationIds, phrases, bed }), all, bed);
     assertContiguous(day);
     for (let h = 2; h < 24; h += 4) {
       const inHour = day.filter((s) => s.startSec < (h + 1) * 3600 && s.endSec > h * 3600);
-      expect(inHour.map((s) => [s.kind, s.assetId, s.startSec, s.endSec])).toEqual([["bed", "bed", h * 3600, (h + 1) * 3600]]);
+      expect(inHour.map((s) => s.kind)).toEqual(["station_id", "phrase", "bed"]);
+      expect(inHour[0]!.startSec).toBe(h * 3600);
+      expect(inHour[2]).toMatchObject({ assetId: "bed", endSec: (h + 1) * 3600 });
     }
+    // With no station IDs or phrases at all, the whole hour is the silent bed.
+    const bare = buildDay(autoProgramDay({ dayIndex: 4, lessons: noIntermediate, stationIds: [], phrases: [], bed }), all, bed);
+    expect(bare.filter((s) => s.startSec < 3 * 3600 && s.endSec > 2 * 3600).map((s) => [s.kind, s.startSec, s.endSec])).toEqual([["bed", 7200, 10800]]);
+  });
+
+  it("station IDs, Phrases of the Hour and music beds have no level: they play in every hour at their fixed places", () => {
+    const musicBed = asset("mb", 120, { kind: "music_bed", artist: null });
+    const all = mapOf(bed, musicBed, ...lessons, ...phrases, ...stationIds);
+    const day = buildDay(autoProgramDay({ dayIndex: 6, lessons, stationIds, phrases, musicBeds: [musicBed], bed }), all, bed);
+    expect(validateDay(day, all)).toEqual([]);
+    const phraseLevels = new Set<string | null>();
+    for (let h = 0; h < 24; h++) {
+      const i = day.findIndex((s) => s.startSec === h * 3600);
+      expect(day[i]?.kind).toBe("station_id"); // :00
+      expect(day[i + 1]?.kind).toBe("phrase"); // right after
+      expect(day[i + 1]?.level).toBeNull();
+      phraseLevels.add(all.get(day[i + 1]!.assetId)!.level);
+    }
+    expect(phraseLevels.size).toBeGreaterThan(1); // phrases tagged long ago still rotate through every hour
+    // A phrase placed by hand in any hour is fine.
+    expect(levelFits({ kind: "phrase", level: "beginner" }, 3 * 3600, 50)).toBe(true);
   });
 
   it("buildDay airs the bed instead of a lesson in the wrong hour, an untagged lesson, or one spilling into the next hour", () => {
@@ -400,7 +422,8 @@ describe("STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)", () => {
     expect(levelFits({ kind: "station_id", level: null }, 3600, 10)).toBe(true);
     expect(levelFits({ kind: "lesson", level: "elementary" }, 3600, 3600)).toBe(true);
     expect(levelFits({ kind: "lesson", level: "elementary" }, 3600, 3601)).toBe(false);
-    expect(levelFits({ kind: "phrase", level: "beginner" }, 3600, 10)).toBe(false);
+    expect(levelFits({ kind: "phrase", level: "beginner" }, 3600, 10)).toBe(true);
+    expect(levelFits({ kind: "music_bed", level: null }, 3600, 600)).toBe(true);
     expect(levelFits({ kind: "lesson", level: null }, 0, 10)).toBe(false);
   });
 });

@@ -73,14 +73,14 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{asset.title}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-            {asset.level ? (
+            {levelled && asset.level ? (
               <span className={cn("rounded-full border px-2 py-0.5 text-[11px] font-semibold", LEVEL_STYLE[asset.level].chip)}>
                 {LEVEL_LABELS[asset.level]} · {cefrLabel(asset.level)}
               </span>
             ) : levelled ? (
               <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No level · never airs</span>
             ) : (
-              <span className="truncate">{asset.artist ?? "Any hour"}</span>
+              <span className="truncate">{asset.artist ?? "Plays every hour"}</span>
             )}
             {asset.kind === "lesson" ? <span>weight {asset.weight.toFixed(1)}</span> : null}
             {asset.scheduledCount > 0 ? <span>scheduled ×{asset.scheduledCount}</span> : null}

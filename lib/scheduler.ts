@@ -26,7 +26,7 @@ export interface AssetInfo {
   durationSec: number;
   /** Rotation weight 0–2. 0 = never auto-programmed. */
   weight: number;
-  /** Learning level. Lessons and phrases air ONLY in hours of exactly this level; null = never aired. */
+  /** Learning level (lessons only). A lesson airs ONLY in hours of exactly this level; untagged = never aired. Ignored for other kinds. */
   level: Level | null;
 }
 
@@ -52,7 +52,7 @@ export interface Segment {
   /** Beds loop their asset to fill the segment. */
   loop: boolean;
   healed: HealReason | null;
-  /** The audio's level (lessons and phrases); null for station IDs and beds. Always equals levelAt(startSec) when set. */
+  /** The lesson's level; null for station IDs, phrases and beds. Always equals levelAt(startSec) when set. */
   level: Level | null;
 }
 
@@ -87,19 +87,20 @@ export function levelAt(secondsOfDay: number): Level {
 
 // ---------------------------------------------------------------------------
 // 0b. STRICT LEVEL MATCHING (permanent invariant, CLAUDE.md §13)
-// A lesson or phrase airs ONLY inside one hour whose level equals the asset's level.
-// No fallback to another level or to untagged audio, ever. Station IDs, music beds and the
-// station bed carry no level and may air in any hour.
+// A lesson airs ONLY inside one hour whose level equals the lesson's level.
+// No fallback to another level or to untagged audio, ever. Station IDs, Phrases of the Hour,
+// music beds and the station bed carry no level: they air in every hour at their fixed places
+// (station ID at :00, Phrase of the Hour right after, a sting or bed closing the hour).
 // ---------------------------------------------------------------------------
 
 /** Kinds whose level must match the hour they air in. */
-export const LEVEL_MATCHED_KINDS: readonly SegmentKind[] = ["lesson", "phrase"];
+export const LEVEL_MATCHED_KINDS: readonly SegmentKind[] = ["lesson"];
 
 export function isLevelMatchedKind(kind: SegmentKind): boolean {
   return LEVEL_MATCHED_KINDS.includes(kind);
 }
 
-/** True when an asset may air from startSec for durationSec: level-free kinds always; lessons and phrases
+/** True when an asset may air from startSec for durationSec: level-free kinds always; lessons
  * only when tagged with exactly the hour's level and lying fully inside that one hour. */
 export function levelFits(asset: { kind: SegmentKind; level: Level | null }, startSec: number, durationSec: number): boolean {
   if (!isLevelMatchedKind(asset.kind)) return true;
@@ -412,11 +413,9 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
   const rand = seededRandom(0x5741_5645 ^ Math.imul(input.dayIndex + 1, 2654435761));
   const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
   const stationIds = new RotationPool(input.stationIds.filter(usable), rand);
-  // Strict level matching: each level draws ONLY from audio tagged with exactly that level. No fallback.
-  const allPhrases = input.phrases.filter((p) => usable(p) && p.kind === "phrase");
-  const phrasePools = new Map<Level, RotationPool>(
-    LEVELS.map((level) => [level, new RotationPool(allPhrases.filter((p) => p.level === level), rand)]),
-  );
+  // Phrases of the Hour have no level: one pool rotates through every hour.
+  const phrases = new RotationPool(input.phrases.filter((p) => usable(p) && p.kind === "phrase"), rand);
+  // Strict level matching: each hour draws lessons ONLY from that level. No fallback.
   const lessons = input.lessons.filter((l) => usable(l) && l.kind === "lesson");
   const lessonsFor = (level: Level) => lessons.filter((l) => l.level === level);
   const musicBeds = new RotationPool((input.musicBeds ?? []).filter((b) => b.durationSec > 0), rand);
@@ -479,15 +478,16 @@ export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
     const level = levelAt(hourStart);
-    if (lessonsFor(level).length === 0 && phrasePools.get(level)!.size === 0) {
-      // A level with no audio gets the silent station bed for the whole hour, never another level.
+    // Every hour keeps its clock: station ID at :00, then the Phrase of the Hour (any level).
+    const id = stationIds.next(hourEnd - cursor);
+    if (id) place(id);
+    const phrase = phrases.next(hourEnd - cursor);
+    if (phrase) place(phrase);
+    if (lessonsFor(level).length === 0) {
+      // A level with no lessons: the rest of the hour is the silent station bed, never another level's lessons.
       place(input.bed, hourEnd - cursor);
       continue;
     }
-    const id = stationIds.next(hourEnd - cursor);
-    if (id) place(id);
-    const phrase = phrasePools.get(level)!.next(hourEnd - cursor);
-    if (phrase) place(phrase);
     fillUntil(hourEnd, level);
   }
   return slots;

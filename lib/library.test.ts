@@ -62,9 +62,10 @@ describe("library helpers", () => {
     });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);
-    // Strict level matching: a lesson or phrase without a level would never air, so it is refused.
+    // Strict level matching: a lesson without a level would never air, so it is refused.
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "", weight: "1" })).ok).toBe(false);
-    expect(parseAssetPatch(form({ title: "A", kind: "phrase", level: "", weight: "1" })).ok).toBe(false);
+    // Phrases of the Hour have no level (they play in every hour): any level sent is dropped.
+    expect(parseAssetPatch(form({ title: "A", kind: "phrase", level: "beginner", weight: "1" }))).toMatchObject({ ok: true, value: { level: null } });
     expect(parseAssetPatch(form({ title: "", kind: "lesson", weight: "1" })).ok).toBe(false);
     expect(parseAssetPatch(form({ title: "A", kind: "bed", weight: "1" })).ok).toBe(false);
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", weight: "3" })).ok).toBe(false);

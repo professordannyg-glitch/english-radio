@@ -46,7 +46,7 @@ export default async function LibraryPage({
       .groupBy(assets.kind, assets.level),
     scheduledCounts(),
   ]);
-  const untagged = totals.filter((t) => (t.kind === "lesson" || t.kind === "phrase") && t.level === null).reduce((n, t) => n + t.items, 0);
+  const untagged = totals.filter((t) => t.kind === "lesson" && t.level === null).reduce((n, t) => n + t.items, 0);
 
   const totalItems = totals.reduce((n, t) => n + t.items, 0);
   const lessonSeconds = (level: Level | null) =>
@@ -79,9 +79,12 @@ export default async function LibraryPage({
           <p className="mt-2 text-sm text-muted-foreground">
             Lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
           </p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Only lessons have a level. Station IDs, Phrases of the Hour and music beds play in every hour.
+          </p>
           {untagged > 0 ? (
             <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-              {untagged} lesson{untagged === 1 ? "" : "s"}/phrase{untagged === 1 ? "" : "s"} have no level and will never air. Edit them and choose a level.
+              {untagged} lesson{untagged === 1 ? " has" : "s have"} no level and will never air. Edit them and choose a level.
             </p>
           ) : null}
           <p className="mt-1 text-sm text-muted-foreground">

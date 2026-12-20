@@ -15,6 +15,13 @@
       "when": 1797631832787,
       "tag": "0001_learning_levels",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797725772412,
+      "tag": "0002_levels_only_for_lessons",
+      "breakpoints": true
     }
   ]
 }

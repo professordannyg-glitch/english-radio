@@ -13,8 +13,8 @@ export const KIND_LABELS: Record<UploadKind | "promo" | "bed", string> = {
   bed: "Station bed",
 };
 
-/** Kinds that carry a learning level (others always air at any level). */
-export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson", "phrase"];
+/** Kinds that carry a learning level: lessons only. Station IDs, Phrases of the Hour and music beds air in every hour. */
+export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson"];
 
 export function parseLevel(value: unknown): Level | null | undefined {
   if (value === null || value === undefined || value === "") return null;
@@ -114,7 +114,7 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   const level = parseLevel(form.get("level"));
   if (level === undefined) return { ok: false, error: "Choose a valid level." };
   if (LEVELLED_KINDS.includes(kind) && level === null) {
-    return { ok: false, error: "Lessons and phrases need a level: they air only in hours of that level." };
+    return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
   return {
     ok: true,
