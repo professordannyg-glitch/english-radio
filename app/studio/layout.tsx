@@ -17,6 +17,7 @@ async function logout() {
 const nav = [
   { href: "/studio/library", label: "Library" },
   { href: "/studio/timeline", label: "Timeline" },
+  { href: "/studio/requests", label: "Script Requests" },
 ];
 
 // Auth gate lives here (Node runtime), not in middleware. Server actions still call requireAdmin().
@@ -32,12 +33,12 @@ export default async function StudioLayout({ children }: Readonly<{ children: Re
               Studio
             </span>
           </Link>
-          <nav aria-label="Studio" className="flex gap-1">
+          <nav aria-label="Studio" className="flex min-w-0 gap-1 overflow-x-auto">
             {nav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
+                className="shrink-0 rounded-full px-3 py-1.5 text-sm text-muted-foreground transition-colors duration-200 hover:bg-accent hover:text-foreground"
               >
                 {item.label}
               </Link>

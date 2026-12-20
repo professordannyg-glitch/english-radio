@@ -3,30 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const PAYPAL_URL = "https://www.paypal.com/donate/?business=danielyourenglishteacher@gmail.com";
-const PIX_KEY = "62994444099"; // phone key, copied exactly as the owner gave it
-const PIX_KEY_LABEL = "(62) 99444-4099";
-const PIX_NAME = "Daniel Gouvea Garcia";
-
-/** Copies text, with a fallback for browsers or embedded views without the Clipboard API. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
-  }
-}
+import { PAYPAL_DONATE_URL, PIX_KEY, PIX_KEY_LABEL, PIX_NAME, copyText } from "@/lib/payment-config";
 
 /** Listener donation card: PayPal link and a PIX key that copies with one tap. */
 export function DonateCard({ className }: { className?: string }) {
@@ -60,7 +37,7 @@ export function DonateCard({ className }: { className?: string }) {
 
       <div className="mt-6 flex flex-wrap gap-3">
         <Button asChild className="glow-cyan">
-          <a href={PAYPAL_URL} target="_blank" rel="noopener noreferrer">
+          <a href={PAYPAL_DONATE_URL} target="_blank" rel="noopener noreferrer">
             Donate with PayPal
           </a>
         </Button>

@@ -5,6 +5,8 @@ import { Pause, Play, Radio, WifiOff } from "lucide-react";
 import type { NowResponse } from "@/app/api/now/route";
 import { FrequencyLine } from "@/components/player/frequency-line";
 import { TodayList } from "@/components/player/today-list";
+import { ScriptRequestButton } from "@/components/listener/script-request";
+import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
 import { Button } from "@/components/ui/button";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import {
@@ -377,6 +379,12 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
             <p className="mt-0.5 truncate text-sm font-medium">{titleOf(next) || "—"}</p>
           </div>
         </div>
+
+        <ScriptRequestButton
+          className="mt-5 w-full sm:w-auto"
+          lessonId={current?.kind === "lesson" ? current.assetId : undefined}
+          label={current?.kind === "lesson" ? `Get this lesson's script — ${SCRIPT_PRICE_LABEL}` : `Request a Script — ${SCRIPT_PRICE_LABEL}`}
+        />
 
         {status === "offline" || status === "reconnecting" ? (
           <p role="status" className="mt-5 inline-flex items-center gap-2 text-sm text-muted-foreground">

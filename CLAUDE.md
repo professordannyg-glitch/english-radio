@@ -16,7 +16,7 @@
 | Audience | English learners from all over the world, basic to advanced |
 | Home page one-liner | "Free English radio for learners everywhere: beginner to advanced, 24 hours a day." |
 | Content | The owner's own lesson audios and teacher-made segments only (see §7) |
-| Promotion | **Donations only** (owner moved to **Vercel Pro** and approved donations, 19 Dec 2026): PayPal + PIX card on the home page. Still no ads and no falaemcena.com links unless the owner asks. |
+| Promotion | Donations (PayPal + PIX card) and **paid lesson scripts, US$5 each** (§15), both approved by the owner on **Vercel Pro** (19 Dec 2026). Still no ads and no falaemcena.com links unless the owner asks. |
 | Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. The listener page shows the next 24 hours in each listener's own zone. |
 | Budget | **Free tiers only** (see §8). Claude Pro with strict limits (see §12). |
 
@@ -210,6 +210,17 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 15. Request a Script (US$5), added 19 Dec 2026
+
+- **Listener side:** "Request a Script — US$5" card next to the donation card, plus a button in the Now Playing card ("Get this lesson's script" pre-selects the lesson on air). One `<dialog>` per page (`components/listener/script-request.tsx`, opened with the `script-request:open` window event): lesson picker grouped by level (cached catalog `lib/lesson-catalog.ts`, tag `schedule`), name, email, PayPal or PIX, hidden honeypot field. Step 2 shows the payment: amount, a payment note `Script: <lesson> (SR-XXXXX)`, then a PayPal button or the PIX key (+ "send the equivalent in BRL", since PIX is reais only).
+- **Payment details live ONLY in `lib/payment-config.ts`** (shared with the donation card); never hardcode them elsewhere and never show more than the donation card does. PayPal uses a "Buy Now" link (`cmd=_xclick`, US$5.00, item = the note) to the same account, because PayPal's Donate links are for donations, not sales.
+- **Data:** table `script_requests` (migration `0005`): reference (unique), name, email, lesson id (set null if deleted) + title/level snapshot, payment method, price, status `pending_payment → paid → sent` (+ one-step undo; never sent before paid: `nextStatus` in `lib/script-requests.ts`), timestamps. Max 5 unpaid requests per email per 24 h. Nothing is ever sent automatically. Listener name/email are personal data: shown only in the Studio.
+- **Studio:** `/studio/requests` ("Script Requests" in the nav): filter by status, Paid / Sent / Undo buttons, and an Email button (mailto with address, subject and a short message; the owner attaches the PDF).
+- **Owner notifications by email: NOT enabled** (no email service configured). To enable: create a free Resend account, verify a sending domain, add `RESEND_API_KEY` and `NOTIFY_EMAIL` on Vercel, then add a send call in `createScriptRequest` (owner OK needed: it's a new service).
+- **Tests:** `lib/script-requests.test.ts` (validation, honeypot, reference codes, payment note, PayPal link, status changes).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -231,7 +242,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Earlier work (P1–P5, still valid):** tokens + fonts, Drizzle schema + migration `0000`, scrypt + Auth.js `requireAdmin()`, seed + hash scripts, pure scheduler, Blob upload library, drag-drop timeline with templates and today-only override.
 - **Strict levels (19 Dec 2026):** see §13. Live check before the fix showed Elementary lessons at 00:00 (Beginner) and a silent Elementary hour.
 - **Shuffle-bag rotation (19 Dec 2026):** see §14; migration `0003_auto_days` (tables `station_days`, `station_settings`).
-- **Tests:** 88 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Script requests (19 Dec 2026):** see §15.
+- **Tests:** 97 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

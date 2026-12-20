@@ -22,6 +22,9 @@ export type AssetKind = (typeof assetKind.enumValues)[number];
 export const assetLevel = pgEnum("asset_level", ["beginner", "elementary", "intermediate", "advanced"]);
 export type AssetLevel = (typeof assetLevel.enumValues)[number];
 
+export const paymentMethod = pgEnum("payment_method", ["paypal", "pix"]);
+export const scriptRequestStatus = pgEnum("script_request_status", ["pending_payment", "paid", "sent"]);
+
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
@@ -109,6 +112,29 @@ export const stationSettings = pgTable("station_settings", {
   autoDaily: boolean("auto_daily").notNull().default(true),
 });
 
+/** "Request a Script" (CLAUDE.md §15). Listener name/email are personal data: shown only in the Studio. */
+export const scriptRequests = pgTable(
+  "script_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Short code the listener writes on the payment, e.g. "SR-7KQ2M". */
+    reference: text("reference").notNull().unique(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    /** The lesson; null if it was later deleted (the title snapshot below remains). */
+    lessonId: uuid("lesson_id").references(() => assets.id, { onDelete: "set null" }),
+    lessonTitle: text("lesson_title").notNull(),
+    lessonLevel: assetLevel("lesson_level"),
+    paymentMethod: paymentMethod("payment_method").notNull(),
+    priceUsd: doublePrecision("price_usd").notNull(),
+    status: scriptRequestStatus("status").notNull().default("pending_payment"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("script_requests_created_at_idx").on(t.createdAt), index("script_requests_email_idx").on(t.email)],
+);
+
 export const listenHeartbeats = pgTable(
   "listen_heartbeats",
   {
@@ -127,3 +153,4 @@ export type Template = typeof templates.$inferSelect;
 export type TemplateSegment = typeof templateSegments.$inferSelect;
 export type DayOverride = typeof dayOverrides.$inferSelect;
 export type StationDay = typeof stationDays.$inferSelect;
+export type ScriptRequest = typeof scriptRequests.$inferSelect;
