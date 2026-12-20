@@ -110,10 +110,11 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
               <span
                 className={cn(
                   "rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                  isEveryDay(asset.days) ? "border-border text-muted-foreground" : "border-signal/40 text-signal",
+                  isEveryDay(asset.days) && !dayMode ? "border-border text-muted-foreground" : "border-signal/40 text-signal",
                 )}
               >
-                {daysLabel(asset.days)}
+                {/* In a day view only that day is shown (its other days are managed in their own tabs); All days shows them all. */}
+                {dayMode ? WEEKDAY_LABELS[viewDay] : daysLabel(asset.days)}
               </span>
             ) : null}
             {asset.kind === "lesson" ? <span>weight {asset.weight.toFixed(1)}</span> : null}
