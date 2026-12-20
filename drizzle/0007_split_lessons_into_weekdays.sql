@@ -18,7 +18,7 @@ FROM (
 ) s
 WHERE "assets"."id" = s."id";
 --> statement-breakpoint
--- Today's and tomorrow's stored auto days were programmed before the split: drop them so they re-program with the
+-- Meant to drop today's and later stored auto days (see 0008: it guessed wrong when more future days were stored) so they re-program with the
 -- weekday pools on the next request (the rotation continues from the last kept day). Past days are never rewritten.
 DELETE FROM "templates" WHERE "id" IN (
   SELECT "template_id" FROM "station_days" WHERE "day_index" >= (SELECT MAX("day_index") - 1 FROM "station_days")

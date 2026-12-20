@@ -57,6 +57,13 @@
       "when": 1797768166062,
       "tag": "0007_split_lessons_into_weekdays",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797768414727,
+      "tag": "0008_reprogram_today_after_split",
+      "breakpoints": true
     }
   ]
 }
