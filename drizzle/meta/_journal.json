@@ -29,6 +29,13 @@
       "when": 1797727162214,
       "tag": "0003_auto_days",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797728321629,
+      "tag": "0004_reprogram_future_auto_days",
+      "breakpoints": true
     }
   ]
 }

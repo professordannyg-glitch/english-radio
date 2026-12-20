@@ -96,6 +96,9 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
 
   const clock = dayClock(nowUTCms, serverEnv.station().epochUTCms);
   if (dayIndex < clock.dayIndex) return null; // never rewrite the past
+  // Days are programmed in order: tomorrow must start from today's END rotation, so today is stored first.
+  // (The player asks for today and tomorrow at the same moment; without this, tomorrow started a fresh cycle.)
+  if (dayIndex > clock.dayIndex) await ensureAutoDay(dayIndex - 1, nowUTCms);
   const library = await loadLibrary();
   if (!library) return null;
 
