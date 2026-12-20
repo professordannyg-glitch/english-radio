@@ -58,16 +58,19 @@ describe("library helpers", () => {
     expect(assetFieldsFromProbe({ durationSec: Number.NaN }, "broken.mp3")).toHaveProperty("error");
   });
 
-  it("reads lesson weekdays (§16): every day by default, a mask 1–127, never empty", () => {
-    expect(parseDays(undefined)).toBe(127);
-    expect(parseDays("")).toBe(127);
+  it("reads lesson weekdays (§16): a mask 1–127, and a lesson must pick at least one day", () => {
+    for (const missing of [undefined, null, ""]) expect(parseDays(missing)).toBeUndefined();
     expect(parseDays("1")).toBe(1); // Monday only
     expect(parseDays(65)).toBe(65); // Monday + Sunday
+    expect(parseDays("127")).toBe(127); // all seven ticked
     for (const bad of ["0", "128", "-1", "1.5", "mon"]) expect(parseDays(bad)).toBeUndefined();
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 1 } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", days: "0", weight: "1" })).ok).toBe(false);
-    // Only lessons have days: station IDs, phrases and beds always play every day.
+    // No "Every day" default any more: a lesson with no day picked is refused.
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", weight: "1" })).ok).toBe(false);
+    // Only lessons have days: station IDs, phrases and beds always play every day, whatever is sent.
     expect(parseAssetPatch(form({ title: "A", kind: "phrase", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 127 } });
+    expect(parseAssetPatch(form({ title: "A", kind: "station_id", weight: "1" }))).toMatchObject({ ok: true, value: { days: 127 } });
   });
 
   it("validates asset edits", () => {
@@ -75,7 +78,7 @@ describe("library helpers", () => {
       ok: true,
       value: { title: "A", artist: null, kind: "station_id", level: null, days: 127, weight: 1.3 },
     });
-    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", days: "127", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);
     // Strict level matching: a lesson without a level would never air, so it is refused.
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "", weight: "1" })).ok).toBe(false);

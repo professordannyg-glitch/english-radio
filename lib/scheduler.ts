@@ -165,9 +165,9 @@ export function daysFromList(list: readonly Weekday[]): number {
   return list.reduce((m, w) => m | dayBit(w), 0);
 }
 
-/** "Every day", "Mon", "Mon, Wed, Fri". */
+/** "All 7 days", "Mon", "Mon, Wed, Fri". */
 export function daysLabel(days: number | null | undefined): string {
-  return isEveryDay(days) ? "Every day" : daysList(days).map((w) => WEEKDAY_SHORT[w]).join(", ");
+  return isEveryDay(days) ? "All 7 days" : daysList(days).map((w) => WEEKDAY_SHORT[w]).join(", ");
 }
 
 /** The weekday of a station day (taken at midday, so any station time zone within ±12 h is right). */

@@ -55,7 +55,7 @@ export function WeekPlan({
         </h2>
         <p className="w-full text-xs text-muted-foreground sm:ml-auto sm:w-auto">
           Set a lesson&apos;s days in the Library. Each level+day rotates its
-          own lessons; empty days fall back to Every day lessons.
+          own lessons; after them come lessons booked for all 7 days.
         </p>
       </div>
 
@@ -168,8 +168,8 @@ export function WeekPlan({
                   ) : null}
                   <p className="mt-2 text-xs text-muted-foreground">
                     {everyDay.length
-                      ? `${booked.length ? "Then" : "Plays"} ${everyDay.length} Every day lesson${everyDay.length === 1 ? "" : "s"}`
-                      : "No Every day lessons to fall back on"}
+                      ? `${booked.length ? "Then" : "Plays"} ${everyDay.length} all-week lesson${everyDay.length === 1 ? "" : "s"} (booked for all 7 days)`
+                      : "No all-week lessons to fall back on"}
                   </p>
                 </>
               )}

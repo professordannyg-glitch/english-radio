@@ -35,8 +35,8 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (LEVELLED_KINDS.includes(input.kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
-  const days = parseDays(input.days);
-  if (days === undefined) return { ok: false, error: "Pick at least one day, or Every day." };
+  const days = LEVELLED_KINDS.includes(input.kind) ? parseDays(input.days) : ALL_DAYS;
+  if (days === undefined) return { ok: false, error: "Pick at least one day for this lesson." };
 
   let blob;
   try {

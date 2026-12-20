@@ -27,7 +27,8 @@ export function UploadPanel({ className }: { className?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<UploadKind>("lesson");
   const [level, setLevel] = useState<Level | "">("beginner");
-  const [days, setDays] = useState<number>(ALL_DAYS);
+  // No day is picked at first: a lesson needs its day(s) chosen before files can be dropped (§16).
+  const [days, setDays] = useState<number>(0);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -36,8 +37,8 @@ export function UploadPanel({ className }: { className?: string }) {
   /** Picking one day also shows that day's list below (what will play that day). */
   const pickDays = (next: number) => {
     setDays(next);
-    const only = next === ALL_DAYS ? null : daysList(next);
-    if (only?.length !== 1) return;
+    const only = daysList(next);
+    if (next === 0 || only.length !== 1) return;
     const url = new URL(window.location.href);
     url.searchParams.set("day", only[0]!);
     router.replace(`${url.pathname}?${url.searchParams.toString()}`, { scroll: false });
@@ -46,9 +47,11 @@ export function UploadPanel({ className }: { className?: string }) {
   const patch = (key: string, next: Partial<QueueItem>) =>
     setQueue((q) => q.map((item) => (item.key === key ? { ...item, ...next } : item)));
 
+  const needsDays = LEVELLED_KINDS.includes(kind) && days === 0;
+
   async function handleFiles(fileList: FileList | null) {
     const files = Array.from(fileList ?? []);
-    if (files.length === 0 || busy) return;
+    if (files.length === 0 || busy || needsDays) return;
     const batchKind = kind;
     const batchLevel = LEVELLED_KINDS.includes(kind) ? level : "";
     const batchDays = LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS;
@@ -146,12 +149,12 @@ export function UploadPanel({ className }: { className?: string }) {
         className={cn(
           "mt-4 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors duration-200",
           dragging ? "border-amber bg-amber/5" : "border-border hover:border-amber/50",
-          busy && "pointer-events-none opacity-60",
+          (busy || needsDays) && "pointer-events-none opacity-60",
         )}
       >
         <Upload aria-hidden className="size-5 text-amber" />
         <span className="text-sm font-medium">
-          {busy ? "Uploading…" : `Drop files or choose ${KIND_LABELS[kind].toLowerCase()} to upload`}
+          {busy ? "Uploading…" : needsDays ? "First pick the day(s) this lesson airs, above" : `Drop files or choose ${KIND_LABELS[kind].toLowerCase()} to upload`}
         </span>
         <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps (speech) or 64 kbps (music beds). Only audio you own or have a licence to broadcast.</span>
         <input
@@ -160,7 +163,7 @@ export function UploadPanel({ className }: { className?: string }) {
           type="file"
           accept="audio/*"
           multiple
-          disabled={busy}
+          disabled={busy || needsDays}
           className="sr-only"
           onChange={(e) => void handleFiles(e.target.files)}
         />

@@ -21,10 +21,10 @@ export function parseLevel(value: unknown): Level | null | undefined {
   return typeof value === "string" && (LEVELS as readonly string[]).includes(value) ? (value as Level) : undefined;
 }
 
-/** Weekdays a lesson airs (§16): a mask 1–127 (Monday = 1 … Sunday = 64, 127 = every day). Missing = every day;
- * anything else (0, out of range, not a whole number) is refused. */
+/** Weekdays a lesson airs (§16): a mask 1–127 (Monday = 1 … Sunday = 64, 127 = all seven). Lessons must pick at
+ * least one day (no "Every day" default since 20 Dec 2026): missing, 0, out of range or not a whole number is refused. */
 export function parseDays(value: unknown): number | undefined {
-  if (value === null || value === undefined || value === "") return ALL_DAYS;
+  if (value === null || value === undefined || value === "") return undefined;
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 && n <= ALL_DAYS ? n : undefined;
 }
@@ -124,8 +124,9 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   if (LEVELLED_KINDS.includes(kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
-  const days = parseDays(form.get("days"));
-  if (days === undefined) return { ok: false, error: "Pick at least one day, or Every day." };
+  // Only lessons have days; other kinds play every day and ignore the field.
+  const days = LEVELLED_KINDS.includes(kind) ? parseDays(form.get("days")) : ALL_DAYS;
+  if (days === undefined) return { ok: false, error: "Pick at least one day for this lesson." };
   return {
     ok: true,
     value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null,
@@ -141,7 +142,7 @@ export function parseDayFilter(params: Record<string, string | string[] | undefi
   return d === "all" || (WEEKDAYS as readonly string[]).includes(d) ? (d as Weekday | "all") : null;
 }
 
-/** What airs on `day`: lessons booked for it (Every day ones included), grouped Beginner → Advanced then by title,
+/** What airs on `day`: lessons booked for it, grouped Beginner → Advanced then by title,
  * followed by everything level-free (station IDs, phrases, music beds, the station bed play every day).
  * "all" keeps every item in its original order. */
 export function itemsForDay<T extends { kind: SegmentKind; level: Level | null; days: number; title: string }>(

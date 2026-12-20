@@ -688,9 +688,9 @@ describe("WEEKDAYS PER LEVEL (permanent invariant, CLAUDE.md §16)", () => {
     expect(weekdayOf(MON + 6, EPOCH)).toBe("sun");
     expect(weekdayOf(MON + 7, EPOCH)).toBe("mon");
     expect(daysList(daysFromList(["mon", "fri"]))).toEqual(["mon", "fri"]);
-    expect(daysLabel(ALL_DAYS)).toBe("Every day");
+    expect(daysLabel(ALL_DAYS)).toBe("All 7 days");
     expect(daysLabel(mon | dayBit("wed"))).toBe("Mon, Wed");
-    expect(daysLabel(0)).toBe("Every day"); // an empty mask is never stored; read as every day
+    expect(daysLabel(0)).toBe("All 7 days"); // an empty mask is never stored; read as all seven
   });
 
   it("a Monday-only lesson never airs Tuesday to Sunday (3 weeks), and airs every Monday", () => {
