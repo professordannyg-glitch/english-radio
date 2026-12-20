@@ -5,6 +5,7 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   text,
@@ -89,6 +90,25 @@ export const dayOverrides = pgTable("day_overrides", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** One auto-programmed day (shuffle-bag rotation, CLAUDE.md §14): its slots live in a hidden template, and
+ * `rotation` is the rotation state at the END of the day, which starts the next day. */
+export const stationDays = pgTable("station_days", {
+  dayIndex: integer("day_index").primaryKey(),
+  templateId: uuid("template_id")
+    .notNull()
+    .references(() => templates.id, { onDelete: "cascade" }),
+  rotation: jsonb("rotation").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Single-row station settings (id = 1). */
+export const stationSettings = pgTable("station_settings", {
+  id: integer("id").primaryKey().default(1),
+  /** true: every day is auto-programmed with continuing rotation; false: the default template repeats daily. */
+  autoDaily: boolean("auto_daily").notNull().default(true),
+});
+
 export const listenHeartbeats = pgTable(
   "listen_heartbeats",
   {
@@ -106,3 +126,4 @@ export type Asset = typeof assets.$inferSelect;
 export type Template = typeof templates.$inferSelect;
 export type TemplateSegment = typeof templateSegments.$inferSelect;
 export type DayOverride = typeof dayOverrides.$inferSelect;
+export type StationDay = typeof stationDays.$inferSelect;

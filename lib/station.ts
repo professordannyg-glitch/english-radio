@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { buildDay, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
@@ -37,7 +38,9 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
     .from(dayOverrides)
     .where(eq(dayOverrides.dayIndex, dayIndex))
     .limit(1);
+  // Priority: a today-only override → the auto-programmed day (shuffle-bag rotation) → the default template.
   let templateId = override?.templateId;
+  if (!templateId && (await autoDailyEnabled())) templateId = (await ensureAutoDay(dayIndex)) ?? undefined;
   if (!templateId) {
     const [def] = await db
       .select({ id: templates.id })

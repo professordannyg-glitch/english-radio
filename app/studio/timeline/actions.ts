@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { dayClock, type PlannedSlot } from "@/lib/scheduler";
+import { setAutoDailySetting } from "@/lib/auto-days";
 import { knownAssets } from "@/lib/level-guard";
 import { sanitizeSlots } from "@/lib/timeline";
 
@@ -130,4 +131,19 @@ export async function removeTodayOverride(): Promise<SaveResult> {
   revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
   return { ok: true, templateId: existing?.templateId ?? "", message: "Today follows the default template again." };
+}
+
+/** Auto-program every day with shuffle-bag rotation (on), or repeat the default template daily (off). */
+export async function setAutoDaily(input: { on: boolean }): Promise<SaveResult> {
+  await requireAdmin();
+  await setAutoDailySetting(input.on);
+  revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
+  return {
+    ok: true,
+    templateId: "",
+    message: input.on
+      ? "Every day is now auto-programmed with rotation. The switch happens at the top of the next hour."
+      : "The default template now repeats every day.",
+  };
 }

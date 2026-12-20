@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
 import { getDb, schema } from "@/lib/db";
+import { replanAutoDays } from "@/lib/auto-days";
 import { purgeLevelMismatches } from "@/lib/level-guard";
 import {
   LEVELLED_KINDS,
@@ -72,6 +73,7 @@ export async function registerUpload(input: { url: string; kind: string; level?:
       sizeBytes: blob.size,
     })
     .onConflictDoNothing({ target: schema.assets.blobPathname });
+  await replanAutoDays(); // the new item joins the current rotation cycle and airs soon
   revalidatePath(LIBRARY);
   revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
@@ -97,6 +99,7 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
   await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
   // Strict level matching: saved slots this edit made wrong are removed at once (they air the bed).
   const removed = await purgeLevelMismatches();
+  await replanAutoDays();
   revalidatePath(LIBRARY);
   revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
@@ -125,6 +128,7 @@ export async function deleteAsset(_prev: ActionResult | null, form: FormData): P
   // Timeline slots pointing here become NULL (ON DELETE SET NULL) and air the station bed.
   await db.delete(schema.assets).where(eq(schema.assets.id, id));
   await purgeLevelMismatches();
+  await replanAutoDays(); // leaves the rotation cleanly; later hours re-plan without it
   try {
     await deleteBlob(asset.blobUrl);
   } catch {

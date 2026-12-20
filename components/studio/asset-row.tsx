@@ -158,7 +158,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
             </label>
           ) : null}
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-            Rotation weight (0 = never auto-programmed, 2 = favourite)
+            Rotation weight (0 = never auto-programmed; any other value = in the rotation)
             <input
               name="weight"
               type="number"

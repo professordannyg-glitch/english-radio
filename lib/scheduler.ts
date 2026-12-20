@@ -326,12 +326,20 @@ export function resolvePlayback(
 }
 
 // ---------------------------------------------------------------------------
-// 4. Auto-programming and repeat rules (library over 24 h)
+// 4. Auto-programming: SHUFFLE-BAG ROTATION (permanent invariant, CLAUDE.md §14)
+// Every pool (each level's lessons, station IDs, phrases, music beds) plays every item once
+// before any repeats. A cycle's order is a seeded shuffle of (pool, cycle number), so every
+// listener hears the same thing and each cycle sounds different. Cycles carry across midnight
+// (the rotation state at the end of a day starts the next); new items join the current cycle's
+// unplayed set; deleted items simply drop out.
 // ---------------------------------------------------------------------------
 
-export const LOW_WEIGHT = 0.5;
-/** Longest lesson that can still fit an hour window (after the station ID and the Phrase of the Hour). */
-export const MAX_WINDOW_SEC = 3600;
+/** FNV-1a: a stable 32-bit hash for seeds. */
+function hash32(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
 
 /** Deterministic PRNG (mulberry32). */
 export function seededRandom(seed: number): () => number {
@@ -345,51 +353,79 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
-function shuffled<T>(items: readonly T[], rand: () => number): T[] {
-  const a = [...items];
-  for (let i = a.length - 1; i > 0; i--) {
+/** Where one pool stands: which cycle it is in and what already played in that cycle. */
+export interface BagState {
+  cycle: number;
+  played: string[];
+}
+/** Keys: "lesson:beginner" … "lesson:advanced", "station_id", "phrase", "music_bed". Stored as JSON. */
+export type RotationState = Record<string, BagState>;
+
+export const STATION_SEED = "professor-denny-english-radio";
+
+/** The play order of one cycle: a seeded shuffle of the pool, the same for everyone. */
+export function cycleOrder(key: string, cycle: number, ids: readonly string[]): string[] {
+  const order = [...ids].sort();
+  const rand = seededRandom(hash32(`${STATION_SEED}|${key}|${cycle}`));
+  for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
+    [order[i], order[j]] = [order[j]!, order[i]!];
   }
-  return a;
+  return order;
 }
 
-/** Rotates a pool in shuffled order; nothing repeats until the pool is used up, and never back to back. */
-export class RotationPool {
-  private order: AssetInfo[] = [];
-  private index = 0;
-  private last: AssetInfo | null = null;
-  constructor(
-    private readonly items: readonly AssetInfo[],
-    private readonly rand: () => number,
-  ) {}
+/** A shuffle bag over one pool. Nothing repeats until the whole pool has played; then a new shuffled cycle. */
+export class ShuffleBag {
+  private cycle: number;
+  private played: Set<string>;
+  private readonly byId: Map<string, AssetInfo>;
+  private readonly key: string;
+
+  constructor(key: string, items: readonly AssetInfo[], state?: BagState) {
+    this.key = key;
+    this.byId = new Map(items.map((a) => [a.id, a]));
+    this.cycle = state?.cycle ?? 0;
+    // Deleted items drop out; new items are simply not in `played`, so they join this cycle's unplayed set.
+    this.played = new Set((state?.played ?? []).filter((id) => this.byId.has(id)));
+  }
 
   get size(): number {
-    return this.items.length;
+    return this.byId.size;
   }
 
-  private refill(): void {
-    this.order = shuffled(this.items, this.rand);
-    if (this.order.length > 1 && this.order[0] === this.last) {
-      [this.order[0], this.order[1]] = [this.order[1]!, this.order[0]!];
+  private rollIfDone(): void {
+    if (this.byId.size > 0 && this.played.size >= this.byId.size) {
+      this.cycle += 1;
+      this.played = new Set();
     }
-    this.index = 0;
   }
 
-  /** Next item in rotation that is at most maxSec long, or null. */
-  next(maxSec = Infinity): AssetInfo | null {
-    if (this.items.length === 0) return null;
-    if (this.index >= this.order.length) this.refill();
-    for (let i = this.index; i < this.order.length; i++) {
-      const item = this.order[i]!;
-      if (item.durationSec <= maxSec + EPS) {
-        [this.order[this.index], this.order[i]] = [item, this.order[this.index]!];
-        this.index++;
-        this.last = item;
-        return item;
-      }
-    }
-    return null;
+  /** Unplayed items of the current cycle in their seeded order. */
+  unplayed(): AssetInfo[] {
+    this.rollIfDone();
+    return cycleOrder(this.key, this.cycle, [...this.byId.keys()])
+      .filter((id) => !this.played.has(id))
+      .map((id) => this.byId.get(id)!);
+  }
+
+  /** Next unplayed item that is at most maxSec long and is not `avoid` (the item airing just before), or null.
+   * Never starts a new cycle early: if unplayed items exist but none fits, it returns null. */
+  next(maxSec = Infinity, avoid: string | null = null): AssetInfo | null {
+    const pick = this.unplayed().find((a) => a.durationSec <= maxSec + EPS && a.id !== avoid);
+    if (!pick) return null;
+    this.mark(pick.id);
+    return pick;
+  }
+
+  /** Records an item that aired (used to replay kept slots when re-planning a day). */
+  mark(id: string): void {
+    if (!this.byId.has(id)) return;
+    this.rollIfDone();
+    this.played.add(id);
+  }
+
+  state(): BagState {
+    return { cycle: this.cycle, played: [...this.played].sort() };
   }
 }
 
@@ -398,99 +434,139 @@ export interface AutoProgramInput {
   lessons: readonly AssetInfo[];
   stationIds: readonly AssetInfo[];
   phrases: readonly AssetInfo[];
-  /** Royalty-free beds (optional): fill the last seconds of a window instead of silence. */
+  /** Royalty-free beds (optional): fill the end of an hour instead of silence. */
   musicBeds?: readonly AssetInfo[];
   bed: AssetInfo;
+  /** Rotation at the start of this day (the end state of the day before). Empty = fresh cycles. */
+  rotation?: RotationState;
+  /** Re-planning: keep these slots (all before fromSec) and program from fromSec (an hour boundary). */
+  keep?: readonly PlannedSlot[];
+  fromSec?: number;
+}
+
+export interface AutoProgramResult {
+  slots: PlannedSlot[];
+  /** Rotation at the end of the day: pass it to the next day. */
+  rotation: RotationState;
+}
+
+const lessonKey = (level: Level) => `lesson:${level}`;
+
+/** The longest lesson auto-program can place: an hour minus the longest station ID and phrase. */
+export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: readonly AssetInfo[]): number {
+  const longest = (xs: readonly AssetInfo[]) => xs.reduce((m, a) => Math.max(m, a.durationSec), 0);
+  return 3600 - longest(stationIds) - longest(phrases);
 }
 
 /**
- * Programs a whole day of learning blocks. Each hour has one level (4-hour cycle) and runs:
- * station ID at :00 → Phrase of the Hour → lessons of the hour's level until the next hour. A lesson does not repeat in the day while
- * unplayed lessons of that level fit; after that the least recently played goes first.
- * Windows close with a station ID (once) or a bed, so the day never has gaps. Same dayIndex → same day.
+ * Programs a day (or the rest of one) of learning blocks with shuffle-bag rotation. Each hour:
+ * station ID at :00 → Phrase of the Hour → unplayed lessons of the hour's level (seeded cycle order,
+ * first one that fits) → the end of the hour is filled with a station ID, then a music bed if one
+ * exists, else alternating station IDs / phrases while any fits; only a remainder shorter than every
+ * filler is silent. An hour whose level has no lessons: station ID, phrase, then a music bed or the
+ * silent bed. Never another level's lesson. Same input → same output.
  */
-export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
-  const rand = seededRandom(0x5741_5645 ^ Math.imul(input.dayIndex + 1, 2654435761));
+export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramResult {
   const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
-  const stationIds = new RotationPool(input.stationIds.filter(usable), rand);
-  // Phrases of the Hour have no level: one pool rotates through every hour.
-  const phrases = new RotationPool(input.phrases.filter((p) => usable(p) && p.kind === "phrase"), rand);
-  // Strict level matching: each hour draws lessons ONLY from that level. No fallback.
-  const lessons = input.lessons.filter((l) => usable(l) && l.kind === "lesson");
-  const lessonsFor = (level: Level) => lessons.filter((l) => l.level === level);
-  const musicBeds = new RotationPool((input.musicBeds ?? []).filter((b) => b.durationSec > 0), rand);
+  const stationIdItems = input.stationIds.filter((a) => usable(a) && a.kind === "station_id");
+  const phraseItems = input.phrases.filter((a) => usable(a) && a.kind === "phrase");
+  const capacity = lessonCapacitySec(stationIdItems, phraseItems);
+  const rotation = input.rotation ?? {};
+  const bags = new Map<string, ShuffleBag>();
+  const bag = (key: string, items: readonly AssetInfo[]) => {
+    let b = bags.get(key);
+    if (!b) bags.set(key, (b = new ShuffleBag(key, items, rotation[key])));
+    return b;
+  };
+  const ids = bag("station_id", stationIdItems);
+  const phrases = bag("phrase", phraseItems);
+  const music = bag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed"));
+  const lessonsOf = (level: Level) =>
+    bag(
+      lessonKey(level),
+      // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
+      input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS),
+    );
+  for (const level of LEVELS) lessonsOf(level);
 
+  const fromSec = Math.max(0, Math.min(DAY_SEC, input.fromSec ?? 0));
   const slots: PlannedSlot[] = [];
-  const lastPlayed = new Map<string, number>();
-  let cursor = 0;
+  // Replay kept slots so the rotation knows what already aired today.
+  for (const k of input.keep ?? []) {
+    if (k.startSec >= fromSec - EPS) continue;
+    slots.push(k);
+    if (!k.assetId) continue;
+    if (k.kind === "lesson") for (const level of LEVELS) lessonsOf(level).mark(k.assetId);
+    else if (k.kind === "station_id") ids.mark(k.assetId);
+    else if (k.kind === "phrase") phrases.mark(k.assetId);
+    else if (k.kind === "music_bed") music.mark(k.assetId);
+  }
 
+  let cursor = fromSec;
+  const prev = () => slots[slots.length - 1]?.assetId ?? null;
   const place = (asset: AssetInfo, durationSec = asset.durationSec) => {
-    slots.push({ id: `auto-${input.dayIndex}-${slots.length}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
-    cursor += durationSec;
+    slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
+    cursor = Math.round((cursor + durationSec) * 1000) / 1000;
+  };
+  const fillRest = (hourEnd: number) => {
+    const sting = ids.next(hourEnd - cursor, prev());
+    if (sting) place(sting);
+    if (music.size > 0) {
+      const mb = music.next() ?? music.unplayed()[0] ?? null;
+      if (mb && hourEnd - cursor > EPS) place(mb, hourEnd - cursor);
+    }
+    // No music bed: alternate station IDs and phrases while any fits ("never long silence if fillers exist").
+    let turn = 0;
+    while (hourEnd - cursor > EPS) {
+      const first = turn++ % 2 === 0 ? phrases : ids;
+      const second = first === phrases ? ids : phrases;
+      const filler = first.next(hourEnd - cursor, prev()) ?? second.next(hourEnd - cursor, prev());
+      if (!filler) break;
+      place(filler);
+    }
+    if (hourEnd - cursor > EPS) place(input.bed, hourEnd - cursor);
   };
 
-  const pickLesson = (pool: readonly AssetInfo[], maxSec: number): AssetInfo | null => {
-    const fits = pool.filter((l) => l.durationSec <= maxSec + EPS);
-    if (fits.length === 0) return null;
-    const fresh = fits.filter((l) => !lastPlayed.has(l.id));
-    if (fresh.length === 0) {
-      // Repeat only once every lesson of this level has aired today; then the least recently played goes first.
-      if (pool.some((l) => !lastPlayed.has(l.id) && l.durationSec <= MAX_WINDOW_SEC)) return null;
-      const previous = slots[slots.length - 1]?.assetId;
-      const replay = fits.filter((l) => l.id !== previous); // never the same lesson twice in a row
-      if (replay.length === 0) return null;
-      return replay.reduce((best, l) => (lastPlayed.get(l.id)! < lastPlayed.get(best.id)! ? l : best));
-    }
-    const high = fresh.filter((l) => l.weight >= LOW_WEIGHT);
-    const tier = high.length > 0 ? high : fresh;
-    let r = rand() * tier.reduce((sum, l) => sum + l.weight, 0);
-    for (const l of tier) {
-      r -= l.weight;
-      if (r <= 0) return l;
-    }
-    return tier[tier.length - 1]!;
-  };
-
-  const fillUntil = (endSec: number, level: Level) => {
-    const pool = lessonsFor(level);
-    let closed = false;
-    while (endSec - cursor > EPS) {
-      const remaining = endSec - cursor;
-      const lesson = pickLesson(pool, remaining);
-      if (lesson) {
-        lastPlayed.set(lesson.id, cursor);
-        place(lesson);
-        continue;
-      }
-      if (!closed) {
-        closed = true;
-        const sting = stationIds.next(remaining);
-        if (sting) {
-          place(sting);
-          continue;
-        }
-      }
-      place(musicBeds.next() ?? input.bed, remaining);
-    }
-  };
-
-  for (let h = 0; h < 24; h++) {
+  for (let h = Math.floor(fromSec / 3600); h < 24; h++) {
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
+    if (cursor < hourStart) cursor = hourStart;
     const level = levelAt(hourStart);
-    // Every hour keeps its clock: station ID at :00, then the Phrase of the Hour (any level).
-    const id = stationIds.next(hourEnd - cursor);
+    const id = ids.next(hourEnd - cursor, prev());
     if (id) place(id);
-    const phrase = phrases.next(hourEnd - cursor);
+    const phrase = phrases.next(hourEnd - cursor, prev());
     if (phrase) place(phrase);
-    if (lessonsFor(level).length === 0) {
-      // A level with no lessons: the rest of the hour is the silent station bed, never another level's lessons.
-      place(input.bed, hourEnd - cursor);
+    const pool = lessonsOf(level);
+    if (pool.size === 0) {
+      // No lessons of this level: never another level's lessons. A music bed, else the silent bed.
+      const mb = music.size > 0 ? (music.next() ?? music.unplayed()[0] ?? null) : null;
+      if (hourEnd - cursor > EPS) place(mb ?? input.bed, hourEnd - cursor);
       continue;
     }
-    fillUntil(hourEnd, level);
+    for (let lesson = pool.next(hourEnd - cursor, prev()); lesson; lesson = pool.next(hourEnd - cursor, prev())) place(lesson);
+    fillRest(hourEnd);
   }
-  return slots;
+
+  const end: RotationState = {};
+  for (const [key, b] of bags) end[key] = b.state();
+  return { slots, rotation: end };
+}
+
+/** Programs a whole day from fresh cycles (or from `rotation`). See autoProgramDayWithState. */
+export function autoProgramDay(input: AutoProgramInput): PlannedSlot[] {
+  return autoProgramDayWithState(input).slots;
+}
+
+/** Runs the rotation through days without keeping their slots (days nobody requested still advance the cycles). */
+export function advanceRotation(
+  fromDayIndex: number,
+  toDayIndexExclusive: number,
+  rotation: RotationState,
+  library: Omit<AutoProgramInput, "dayIndex" | "rotation" | "keep" | "fromSec">,
+): RotationState {
+  let state = rotation;
+  for (let d = fromDayIndex; d < toDayIndexExclusive; d++) state = autoProgramDayWithState({ ...library, dayIndex: d, rotation: state }).rotation;
+  return state;
 }
 
 export interface DayViolation {

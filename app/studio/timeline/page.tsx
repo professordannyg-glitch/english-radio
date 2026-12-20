@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { asc, eq } from "drizzle-orm";
 import { TimelineEditor, type EditorTarget, type LibraryItem } from "@/components/studio/timeline-editor";
+import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { dayClock, formatDuration, formatStationDate, formatStationTime, type PlannedSlot } from "@/lib/scheduler";
@@ -26,7 +27,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   const { dayIndex } = dayClock(Date.now(), station.epochUTCms);
   const db = getDb();
 
-  const [templates, [override], assets] = await Promise.all([
+  const [templates, [override], assets, autoDaily] = await Promise.all([
     db
       .select({ id: schema.templates.id, name: schema.templates.name, isDefault: schema.templates.isDefault })
       .from(schema.templates)
@@ -38,6 +39,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       .where(eq(schema.dayOverrides.dayIndex, dayIndex))
       .limit(1),
     db.select().from(schema.assets).orderBy(asc(schema.assets.title)),
+    autoDailyEnabled(),
   ]);
   const defaultTemplate = templates.find((x) => x.isDefault) ?? null;
 
@@ -45,7 +47,9 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   let initialSlots: PlannedSlot[] = [];
   if (t === "today") {
     target = { type: "today", hasOverride: Boolean(override) };
-    const source = override?.templateId ?? defaultTemplate?.id;
+    // What airs today: an override, else today's auto day (rotation), else the default template.
+    const autoDay = !override && autoDaily ? await ensureAutoDay(dayIndex) : null;
+    const source = override?.templateId ?? autoDay ?? defaultTemplate?.id;
     if (source) initialSlots = await loadSlots(source);
   } else {
     const chosen =
@@ -71,6 +75,7 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
       key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
       target={target}
       todayHasOverride={Boolean(override)}
+      autoDaily={autoDaily}
       templates={templates}
       initialSlots={initialSlots}
       library={library}

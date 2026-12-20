@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarClock, ChevronLeft, ChevronRight, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
-import { removeTodayOverride, saveTemplate, saveTodayOverride, type SaveResult } from "@/app/studio/timeline/actions";
+import { removeTodayOverride, saveTemplate, saveTodayOverride, setAutoDaily, type SaveResult } from "@/app/studio/timeline/actions";
 import { EmptyState } from "@/components/empty-state";
 import { ASSET_DRAG_TYPE, TimelineTrack } from "@/components/studio/timeline-track";
 import { Button } from "@/components/ui/button";
@@ -48,13 +48,15 @@ interface EditorProps {
   hourLabels: string[];
   /** A today-only override airs instead of the default template until midnight. */
   todayHasOverride: boolean;
+  /** Every day is auto-programmed with shuffle-bag rotation (templates then air only if this is turned off). */
+  autoDaily: boolean;
 }
 
 const ZOOMS = [60, 240, 960, 3840];
 const field =
   "h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none";
 
-export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride }: EditorProps) {
+export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride, autoDaily }: EditorProps) {
   const router = useRouter();
   const [slots, setSlots] = useState(initialSlots);
   const [dirty, setDirty] = useState(false);
@@ -198,7 +200,34 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         </div>
       </div>
 
-      {target.type === "template" && target.isDefault && todayHasOverride ? (
+      <section aria-label="Daily programming" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-cyan/40 bg-cyan/5 p-4 text-sm">
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-foreground">
+            {autoDaily ? "Auto-program every day: ON" : "Auto-program every day: OFF"}
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            {autoDaily
+              ? "The station programs each day by itself. Every lesson of a level plays once before any repeats, and the rotation continues across days. New uploads join the rotation and air soon. Templates below air only if you turn this off."
+              : "The default template repeats every day, so lessons don't rotate across days."}
+          </p>
+        </div>
+        <Button
+          size="sm"
+          variant={autoDaily ? "outline" : "default"}
+          disabled={pending}
+          onClick={() =>
+            (autoDaily ? window.confirm("Turn off daily auto-programming and repeat the default template every day?") : true) &&
+            startTransition(async () => {
+              setResult(await setAutoDaily({ on: !autoDaily }));
+              router.refresh();
+            })
+          }
+        >
+          {autoDaily ? "Repeat the default template instead" : "Turn on daily auto-programming"}
+        </Button>
+      </section>
+
+      {!autoDaily && target.type === "template" && target.isDefault && todayHasOverride ? (
         <section role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/60 bg-amber/10 p-4 text-sm text-amber">
           <p>Today is airing a today-only override, so saving this default template changes the station from tomorrow.</p>
           <Button
@@ -330,7 +359,9 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
             <p className="flex-1 text-sm text-muted-foreground">
               {target.hasOverride
                 ? "Today is airing this override instead of the default template."
-                : "Changes here air today only. Tomorrow follows the default template."}
+                : autoDaily
+                  ? "This is today's auto-programmed day. Changes here air today only; tomorrow is auto-programmed again."
+                  : "Changes here air today only. Tomorrow follows the default template."}
             </p>
             <div className="flex gap-2">
               <Button onClick={() => save(false)} disabled={pending || blocked}>
