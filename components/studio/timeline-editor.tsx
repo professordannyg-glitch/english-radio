@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { KIND_LABELS } from "@/lib/library";
 import {
   autoProgramDay,
+  isEveryDay,
   formatClock,
   formatDuration,
   formatHours,
@@ -30,6 +31,8 @@ export interface LibraryItem {
   durationSec: number;
   weight: number;
   level: Level | null;
+  /** Weekday mask (§16); 127 = every day. */
+  days: number;
   isStationBed: boolean;
   durationLabel: string;
 }
@@ -50,13 +53,15 @@ interface EditorProps {
   todayHasOverride: boolean;
   /** Every day is auto-programmed with shuffle-bag rotation (templates then air only if this is turned off). */
   autoDaily: boolean;
+  /** Station epoch: today's weekday picks the weekday lessons when auto-programming "Today only". */
+  epochUTCms: number;
 }
 
 const ZOOMS = [60, 240, 960, 3840];
 const field =
   "h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none";
 
-export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride, autoDaily }: EditorProps) {
+export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride, autoDaily, epochUTCms }: EditorProps) {
   const router = useRouter();
   const [slots, setSlots] = useState(initialSlots);
   const [dirty, setDirty] = useState(false);
@@ -101,13 +106,15 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
   const autoProgram = () => {
     if (!bed) return;
     if (slots.length > 0 && !window.confirm("Replace everything on this timeline with an auto-programmed day?")) return;
+    // A template repeats on any weekday, so it uses Every day lessons only; "Today only" also uses today's weekday lessons.
     const info = (k: SegmentKind): AssetInfo[] =>
       library
-        .filter((a) => a.kind === k && !a.isStationBed)
-        .map(({ id, kind, title, artist, durationSec, weight, level }) => ({ id, kind, title, artist, durationSec, weight, level }));
+        .filter((a) => a.kind === k && !a.isStationBed && (target.type === "today" || k !== "lesson" || isEveryDay(a.days)))
+        .map(({ id, kind, title, artist, durationSec, weight, level, days }) => ({ id, kind, title, artist, durationSec, weight, level, days }));
     update(
       autoProgramDay({
         dayIndex,
+        epochUTCms,
         lessons: info("lesson"),
         stationIds: info("station_id"),
         phrases: info("phrase"),

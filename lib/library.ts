@@ -1,5 +1,5 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
-import { LEVELS, type Level } from "./scheduler";
+import { ALL_DAYS, LEVELS, type Level } from "./scheduler";
 
 export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -19,6 +19,14 @@ export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson"];
 export function parseLevel(value: unknown): Level | null | undefined {
   if (value === null || value === undefined || value === "") return null;
   return typeof value === "string" && (LEVELS as readonly string[]).includes(value) ? (value as Level) : undefined;
+}
+
+/** Weekdays a lesson airs (§16): a mask 1–127 (Monday = 1 … Sunday = 64, 127 = every day). Missing = every day;
+ * anything else (0, out of range, not a whole number) is refused. */
+export function parseDays(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === "") return ALL_DAYS;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 && n <= ALL_DAYS ? n : undefined;
 }
 
 /** Bandwidth rule (CLAUDE.md §8): speech mono ≤ 48 kbps, beds ≤ 64 kbps. Returns a friendly warning or null. */
@@ -100,7 +108,7 @@ export function assetFieldsFromProbe(probe: ProbeResult, fileName: string): Asse
   return { title, artist, durationSec: Math.round(durationSec * 1000) / 1000 };
 }
 
-export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; level: Level | null; weight: number };
+export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; level: Level | null; days: number; weight: number };
 
 export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch } | { ok: false; error: string } {
   const title = String(form.get("title") ?? "").trim();
@@ -116,9 +124,13 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   if (LEVELLED_KINDS.includes(kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
+  const days = parseDays(form.get("days"));
+  if (days === undefined) return { ok: false, error: "Pick at least one day, or Every day." };
   return {
     ok: true,
-    value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null, weight: Math.round(weight * 10) / 10 },
+    value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null,
+      days: LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS,
+      weight: Math.round(weight * 10) / 10 },
   };
 }
 

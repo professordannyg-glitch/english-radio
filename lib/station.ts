@@ -5,7 +5,7 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
-import { buildDay, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
+import { buildDay, weekdayOf, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
 
 export const SCHEDULE_TAG = "schedule";
 
@@ -68,6 +68,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
     durationSec: a.durationSec,
     weight: a.weight,
     level: a.level,
+    days: a.days,
   });
   const slots: PlannedSlot[] = rows.map((r) => ({
     id: r.id,
@@ -76,7 +77,9 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
     startSec: r.startSec,
     durationSec: r.durationSec,
   }));
-  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow));
+  // The weekday guard (§16): a lesson booked for other weekdays airs the bed, even in a hand-made template.
+  const weekday = weekdayOf(dayIndex, serverEnv.station().epochUTCms);
+  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow), weekday);
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
@@ -88,7 +91,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v3-strict-levels", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v4-weekdays", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

@@ -6,7 +6,8 @@ import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
 import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
+import { ALL_DAYS, LEVELS, LEVEL_LABELS, type Level } from "@/lib/scheduler";
+import { DayPicker } from "@/components/studio/day-picker";
 import { cn } from "@/lib/utils";
 
 type ItemStatus = "queued" | "uploading" | "reading" | "done" | "error";
@@ -26,6 +27,7 @@ export function UploadPanel({ className }: { className?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<UploadKind>("lesson");
   const [level, setLevel] = useState<Level | "">("beginner");
+  const [days, setDays] = useState<number>(ALL_DAYS);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,6 +41,7 @@ export function UploadPanel({ className }: { className?: string }) {
     if (files.length === 0 || busy) return;
     const batchKind = kind;
     const batchLevel = LEVELLED_KINDS.includes(kind) ? level : "";
+    const batchDays = LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS;
     const items = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, status: "queued" as const, percent: 0 }));
     setQueue((q) => [...items, ...q].slice(0, 50));
     setBusy(true);
@@ -60,7 +63,7 @@ export function UploadPanel({ className }: { className?: string }) {
           onUploadProgress: ({ percentage }) => patch(key, { percent: Math.round(percentage) }),
         });
         patch(key, { status: "reading", percent: 100 });
-        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, fileName: file.name });
+        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, days: batchDays, fileName: file.name });
         if (result.ok) {
           patch(key, { status: "done", message: result.message });
           startTransition(() => router.refresh());
@@ -111,6 +114,12 @@ export function UploadPanel({ className }: { className?: string }) {
           </label>
         ) : null}
       </div>
+      {LEVELLED_KINDS.includes(kind) ? (
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <span className="text-xs text-muted-foreground">Airs on</span>
+          <DayPicker value={days} onChange={setDays} disabled={busy} />
+        </div>
+      ) : null}
 
       <label
         htmlFor={inputId}

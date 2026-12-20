@@ -56,6 +56,7 @@ export default async function LibraryPage({
     id: a.id,
     kind: a.kind,
     level: a.level,
+    days: a.days,
     title: a.title,
     artist: a.artist,
     weight: a.weight,

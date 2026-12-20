@@ -39,6 +39,8 @@ export const assets = pgTable(
     kind: assetKind("kind").notNull(),
     /** Learning level; null = any level (station IDs, beds, untagged lessons). */
     level: assetLevel("level"),
+    /** Weekdays a lesson airs: bitmask Monday = 1 … Sunday = 64; 127 = every day (the default). CLAUDE.md §16. */
+    days: integer("days").notNull().default(127),
     title: text("title").notNull(),
     artist: text("artist"),
     durationSec: doublePrecision("duration_sec").notNull(),

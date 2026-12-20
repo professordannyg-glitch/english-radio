@@ -31,9 +31,18 @@ import {
   resolvePlayback,
   stationState,
   validateDay,
+  ALL_DAYS,
+  dayBit,
+  daysFromList,
+  daysLabel,
+  daysList,
+  lessonsForDay,
+  weekdayOf,
   type AssetInfo,
   type PlannedSlot,
+  type RotationState,
   type Segment,
+  type Weekday,
 } from "@/lib/scheduler";
 
 // 2026-01-01 00:00 in America/Sao_Paulo = 03:00 UTC.
@@ -642,5 +651,146 @@ describe("CEFR labels", () => {
   });
   it("covers A1 to C2 exactly once, in order", () => {
     expect(Object.values(LEVEL_CEFR).flat()).toEqual(["A1", "A2", "B1", "B2", "C1", "C2"]);
+  });
+});
+
+describe("WEEKDAYS PER LEVEL (permanent invariant, CLAUDE.md §16)", () => {
+  // EPOCH is Thursday 1 Jan 2026, so day 4 is the first Monday.
+  const MON = 4;
+  const lesson = (id: string, level: AssetInfo["level"], days = ALL_DAYS, durationSec = 600) =>
+    asset(id, durationSec, { kind: "lesson", level, days, artist: null });
+  const stationIds = Array.from({ length: 4 }, (_, i) => asset(`id${i}`, 10 + i, { kind: "station_id", artist: null }));
+  const phrases = Array.from({ length: 4 }, (_, i) => asset(`ph${i}`, 20 + i, { kind: "phrase", artist: null }));
+  const mon = dayBit("mon");
+  const tue = dayBit("tue");
+
+  /** Chains days like the station does; checks every day (contiguity, strict level, weekday) and returns what aired. */
+  const airDays = (lessons: AssetInfo[], days: number, first = MON) => {
+    const lookup = mapOf(bed, ...lessons, ...stationIds, ...phrases);
+    let rotation: RotationState = {};
+    const aired: { day: number; weekday: Weekday; seg: Segment }[] = [];
+    for (let d = first; d < first + days; d++) {
+      const r = autoProgramDayWithState({ lessons, stationIds, phrases, bed, dayIndex: d, rotation, epochUTCms: EPOCH });
+      rotation = r.rotation;
+      const weekday = weekdayOf(d, EPOCH);
+      const day = buildDay(r.slots, lookup, bed, weekday);
+      expect(validateDay(day, lookup, weekday)).toEqual([]);
+      expect(day.some((seg) => seg.healed === "level" || seg.healed === "day")).toBe(false);
+      for (const seg of day) aired.push({ day: d, weekday, seg });
+    }
+    return aired;
+  };
+  const lessonSeq = (aired: { seg: Segment }[], ids: Set<string>) => aired.filter((a) => ids.has(a.seg.assetId)).map((a) => a.seg.assetId);
+
+  it("knows each station day's weekday and reads day masks", () => {
+    expect(weekdayOf(0, EPOCH)).toBe("thu");
+    expect(weekdayOf(MON, EPOCH)).toBe("mon");
+    expect(weekdayOf(MON + 6, EPOCH)).toBe("sun");
+    expect(weekdayOf(MON + 7, EPOCH)).toBe("mon");
+    expect(daysList(daysFromList(["mon", "fri"]))).toEqual(["mon", "fri"]);
+    expect(daysLabel(ALL_DAYS)).toBe("Every day");
+    expect(daysLabel(mon | dayBit("wed"))).toBe("Mon, Wed");
+    expect(daysLabel(0)).toBe("Every day"); // an empty mask is never stored; read as every day
+  });
+
+  it("a Monday-only lesson never airs Tuesday to Sunday (3 weeks), and airs every Monday", () => {
+    const monOnly = [lesson("mon-a", "beginner", mon), lesson("mon-b", "beginner", mon)];
+    const lessons = [...monOnly, ...LEVELS.flatMap((l) => Array.from({ length: 8 }, (_, i) => lesson(`${l}-${i}`, l)))];
+    const aired = airDays(lessons, 21);
+    const monAirings = aired.filter((a) => a.seg.assetId.startsWith("mon-"));
+    expect(monAirings.length).toBeGreaterThan(0);
+    expect(monAirings.every((a) => a.weekday === "mon")).toBe(true);
+    for (const d of [MON, MON + 7, MON + 14]) expect(monAirings.some((a) => a.day === d)).toBe(true);
+  });
+
+  it("each level+day pool plays every lesson once before any repeat, continuing across weeks", () => {
+    // 50 Monday Beginner lessons: more than one Monday holds, so the cycle continues the next Monday.
+    const monPool = Array.from({ length: 50 }, (_, i) => lesson(`monB-${i}`, "beginner", mon, 500 + ((i * 37) % 200)));
+    const tuePool = Array.from({ length: 9 }, (_, i) => lesson(`tueB-${i}`, "beginner", tue, 500 + i * 10));
+    const everyDay = Array.from({ length: 12 }, (_, i) => lesson(`allB-${i}`, "beginner"));
+    const aired = airDays([...monPool, ...tuePool, ...everyDay], 28);
+    for (const pool of [monPool, tuePool]) {
+      const ids = pool.map((l) => l.id);
+      const seq = lessonSeq(aired, new Set(ids));
+      expect(seq.length).toBeGreaterThanOrEqual(ids.length * 2);
+      for (let i = 0; i + ids.length <= seq.length; i += ids.length) expect([...seq.slice(i, i + ids.length)].sort()).toEqual([...ids].sort());
+    }
+    // Monday lessons only on Mondays, Tuesday lessons only on Tuesdays.
+    expect(aired.filter((a) => a.seg.assetId.startsWith("monB-")).every((a) => a.weekday === "mon")).toBe(true);
+    expect(aired.filter((a) => a.seg.assetId.startsWith("tueB-")).every((a) => a.weekday === "tue")).toBe(true);
+    // The Every day pool keeps its own no-early-repeat rotation too.
+    const allIds = everyDay.map((l) => l.id);
+    const allSeq = lessonSeq(aired, new Set(allIds));
+    for (let i = 0; i + allIds.length <= allSeq.length; i += allIds.length) expect([...allSeq.slice(i, i + allIds.length)].sort()).toEqual([...allIds].sort());
+  });
+
+  it("each day starts with its own weekday's lessons, so Monday and Tuesday sound different", () => {
+    const monPool = Array.from({ length: 6 }, (_, i) => lesson(`monB-${i}`, "beginner", mon));
+    const tuePool = Array.from({ length: 6 }, (_, i) => lesson(`tueB-${i}`, "beginner", tue));
+    const everyDay = Array.from({ length: 6 }, (_, i) => lesson(`allB-${i}`, "beginner"));
+    const aired = airDays([...monPool, ...tuePool, ...everyDay], 2);
+    const firstLessonOn = (d: number) => aired.find((a) => a.day === d && a.seg.kind === "lesson")!.seg.assetId;
+    expect(firstLessonOn(MON)).toMatch(/^monB-/);
+    expect(firstLessonOn(MON + 1)).toMatch(/^tueB-/);
+  });
+
+  it('"Every day" lessons still play daily, alongside and after the weekday lessons', () => {
+    const lessons = [
+      lesson("mon-only", "elementary", mon),
+      ...Array.from({ length: 10 }, (_, i) => lesson(`allE-${i}`, "elementary")),
+      ...Array.from({ length: 10 }, (_, i) => lesson(`allA-${i}`, "advanced")),
+    ];
+    const aired = airDays(lessons, 7);
+    for (let d = MON; d < MON + 7; d++) {
+      expect(aired.some((a) => a.day === d && a.seg.assetId.startsWith("allE-"))).toBe(true);
+      expect(aired.some((a) => a.day === d && a.seg.assetId.startsWith("allA-"))).toBe(true);
+    }
+  });
+
+  it("no lesson for a level on a weekday: Every day lessons of that level, else only fillers; never another level", () => {
+    // Intermediate has only a Monday lesson and no Every day lessons; Beginner has plenty every day.
+    const lessons = [lesson("int-mon", "intermediate", mon), ...Array.from({ length: 10 }, (_, i) => lesson(`allB-${i}`, "beginner"))];
+    const aired = airDays(lessons, 2);
+    const tueIntermediate = aired.filter((a) => a.weekday === "tue" && levelAt(a.seg.startSec) === "intermediate");
+    expect(tueIntermediate.some((a) => a.seg.kind === "lesson")).toBe(false);
+    expect(tueIntermediate.filter((a) => a.seg.kind === "station_id" || a.seg.kind === "phrase").length).toBeGreaterThan(0);
+    // Long silence only when nothing else fits: fillers fill the hour, bed pieces stay short.
+    expect(tueIntermediate.filter((a) => a.seg.kind === "bed").every((a) => a.seg.durationSec < 3600)).toBe(true);
+    // On Monday the Intermediate hours play its Monday lesson (strict level still checked by validateDay above).
+    expect(aired.some((a) => a.weekday === "mon" && a.seg.assetId === "int-mon")).toBe(true);
+  });
+
+  it("a weekday-only lesson in a hand-made day airs the station bed on other weekdays (buildDay guard)", () => {
+    const monLesson = lesson("mon-l", "beginner", mon, 300);
+    const slots = [slot("s1", 0, 300, "mon-l")];
+    expect(buildDay(slots, mapOf(monLesson), bed, "mon")[0]).toMatchObject({ assetId: "mon-l", healed: null });
+    expect(buildDay(slots, mapOf(monLesson), bed, "tue")[0]).toMatchObject({ kind: "bed", healed: "day" });
+    const tueDay = buildDay(slots, mapOf(monLesson), bed);
+    expect(validateDay(tueDay, mapOf(monLesson), "tue")).toEqual([expect.objectContaining({ kind: "day" })]);
+  });
+
+  it("other weekdays' rotation state is kept through the days in between", () => {
+    // 40 lessons: more than one Monday holds, so Monday's cycle is mid-way at midnight.
+    const monPool = Array.from({ length: 40 }, (_, i) => lesson(`monB-${i}`, "beginner", mon));
+    const r1 = autoProgramDayWithState({ lessons: monPool, stationIds, phrases, bed, dayIndex: MON, epochUTCms: EPOCH });
+    const monState = r1.rotation["lesson:beginner:mon"];
+    expect(monState?.played.length).toBeGreaterThan(0);
+    const r2 = advanceRotation(MON + 1, MON + 7, r1.rotation, { lessons: monPool, stationIds, phrases, bed, epochUTCms: EPOCH });
+    expect(r2["lesson:beginner:mon"]).toEqual(monState);
+  });
+
+  it("the Studio week view splits booked and Every day lessons per level and day", () => {
+    const lessons = [lesson("a", "beginner", mon), lesson("b", "beginner"), lesson("c", "advanced", tue), lesson("z", "beginner", mon, 600)];
+    lessons[3]!.weight = 0; // weight 0 never airs
+    expect(lessonsForDay(lessons, "beginner", "mon")).toEqual({ booked: [lessons[0]], everyDay: [lessons[1]] });
+    expect(lessonsForDay(lessons, "advanced", "mon")).toEqual({ booked: [], everyDay: [] });
+    expect(lessonsForDay(lessons, "advanced", "tue").booked).toEqual([lessons[2]]);
+  });
+
+  it("lessons with no days set (every lesson before weekdays existed) behave exactly as before", () => {
+    const old = LEVELS.flatMap((l) => Array.from({ length: 6 }, (_, i) => asset(`${l}-${i}`, 600, { kind: "lesson", level: l, artist: null })));
+    const before = autoProgramDayWithState({ lessons: old, stationIds, phrases, bed, dayIndex: MON });
+    const after = autoProgramDayWithState({ lessons: old.map((l) => ({ ...l, days: ALL_DAYS })), stationIds, phrases, bed, dayIndex: MON, epochUTCms: EPOCH });
+    expect(after.slots).toEqual(before.slots);
   });
 });

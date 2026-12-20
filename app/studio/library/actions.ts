@@ -15,8 +15,10 @@ import {
   isAudioMimeType,
   isUploadKind,
   parseAssetPatch,
+  parseDays,
   parseLevel,
 } from "@/lib/library";
+import { ALL_DAYS } from "@/lib/scheduler";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -25,7 +27,7 @@ const LIBRARY = "/studio/library";
 const TIMELINE = "/studio/timeline";
 
 /** Called by the upload panel after the browser finished uploading to Blob. */
-export async function registerUpload(input: { url: string; kind: string; level?: string; fileName: string }): Promise<ActionResult> {
+export async function registerUpload(input: { url: string; kind: string; level?: string; days?: number; fileName: string }): Promise<ActionResult> {
   await requireAdmin();
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
   const level = parseLevel(input.level);
@@ -33,6 +35,8 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (LEVELLED_KINDS.includes(input.kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
+  const days = parseDays(input.days);
+  if (days === undefined) return { ok: false, error: "Pick at least one day, or Every day." };
 
   let blob;
   try {
@@ -64,6 +68,7 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     .values({
       kind: input.kind,
       level: LEVELLED_KINDS.includes(input.kind) ? level : null,
+      days: LEVELLED_KINDS.includes(input.kind) ? days : ALL_DAYS,
       title: fields.title,
       artist: fields.artist,
       durationSec: fields.durationSec,
@@ -73,7 +78,7 @@ export async function registerUpload(input: { url: string; kind: string; level?:
       sizeBytes: blob.size,
     })
     .onConflictDoNothing({ target: schema.assets.blobPathname });
-  await replanAutoDays(); // the new item joins the current rotation cycle and airs soon
+  await replanAutoDays(); // the new item joins its level's (and weekdays') rotation the current rotation cycle and airs soon
   revalidatePath(LIBRARY);
   revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);

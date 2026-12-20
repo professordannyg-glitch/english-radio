@@ -1,10 +1,22 @@
 import type { Metadata } from "next";
 import { asc, eq } from "drizzle-orm";
-import { TimelineEditor, type EditorTarget, type LibraryItem } from "@/components/studio/timeline-editor";
+import { WeekPlan, type WeekLesson } from "@/components/studio/week-plan";
+import {
+  TimelineEditor,
+  type EditorTarget,
+  type LibraryItem,
+} from "@/components/studio/timeline-editor";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
-import { dayClock, formatDuration, formatStationDate, formatStationTime, type PlannedSlot } from "@/lib/scheduler";
+import {
+  dayClock,
+  formatDuration,
+  formatStationDate,
+  formatStationTime,
+  weekdayOf,
+  type PlannedSlot,
+} from "@/lib/scheduler";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,10 +30,20 @@ async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
     .from(schema.templateSegments)
     .where(eq(schema.templateSegments.templateId, templateId))
     .orderBy(asc(schema.templateSegments.position));
-  return rows.map((r) => ({ id: r.id, kind: r.kind, assetId: r.assetId, startSec: r.startSec, durationSec: r.durationSec }));
+  return rows.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    assetId: r.assetId,
+    startSec: r.startSec,
+    durationSec: r.durationSec,
+  }));
 }
 
-export default async function TimelinePage({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+export default async function TimelinePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ t?: string }>;
+}) {
   const { t } = await searchParams;
   const station = serverEnv.station();
   const { dayIndex } = dayClock(Date.now(), station.epochUTCms);
@@ -29,7 +51,11 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
 
   const [templates, [override], assets, autoDaily] = await Promise.all([
     db
-      .select({ id: schema.templates.id, name: schema.templates.name, isDefault: schema.templates.isDefault })
+      .select({
+        id: schema.templates.id,
+        name: schema.templates.name,
+        isDefault: schema.templates.isDefault,
+      })
       .from(schema.templates)
       .where(eq(schema.templates.isOverride, false))
       .orderBy(asc(schema.templates.name)),
@@ -48,13 +74,26 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
   if (t === "today") {
     target = { type: "today", hasOverride: Boolean(override) };
     // What airs today: an override, else today's auto day (rotation), else the default template.
-    const autoDay = !override && autoDaily ? await ensureAutoDay(dayIndex) : null;
+    const autoDay =
+      !override && autoDaily ? await ensureAutoDay(dayIndex) : null;
     const source = override?.templateId ?? autoDay ?? defaultTemplate?.id;
     if (source) initialSlots = await loadSlots(source);
   } else {
     const chosen =
-      t === "new" ? null : ((t && UUID.test(t) ? templates.find((x) => x.id === t) : undefined) ?? defaultTemplate ?? templates[0] ?? null);
-    target = { type: "template", id: chosen?.id ?? null, name: chosen?.name ?? "", isDefault: chosen?.isDefault ?? false };
+      t === "new"
+        ? null
+        : ((t && UUID.test(t)
+            ? templates.find((x) => x.id === t)
+            : undefined) ??
+          defaultTemplate ??
+          templates[0] ??
+          null);
+    target = {
+      type: "template",
+      id: chosen?.id ?? null,
+      name: chosen?.name ?? "",
+      isDefault: chosen?.isDefault ?? false,
+    };
     if (chosen) initialSlots = await loadSlots(chosen.id);
   }
 
@@ -66,22 +105,53 @@ export default async function TimelinePage({ searchParams }: { searchParams: Pro
     durationSec: a.durationSec,
     weight: a.weight,
     level: a.level,
+    days: a.days,
     isStationBed: a.isStationBed,
     durationLabel: formatDuration(a.durationSec),
   }));
 
+  const weekLessons: WeekLesson[] = assets
+    .filter((a) => a.kind === "lesson")
+    .map((a) => ({
+      id: a.id,
+      kind: a.kind,
+      title: a.title,
+      level: a.level,
+      days: a.days,
+      weight: a.weight,
+      durationLabel: formatDuration(a.durationSec),
+    }));
+
   return (
-    <TimelineEditor
-      key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
-      target={target}
-      todayHasOverride={Boolean(override)}
-      autoDaily={autoDaily}
-      templates={templates}
-      initialSlots={initialSlots}
-      library={library}
-      dayIndex={dayIndex}
-      todayLabel={formatStationDate(dayIndex, station.epochUTCms, station.timeZone)}
-      hourLabels={Array.from({ length: 24 }, (_, h) => formatStationTime(dayIndex, h * 3600, station.epochUTCms, station.timeZone))}
-    />
+    <>
+      <WeekPlan
+        lessons={weekLessons}
+        today={weekdayOf(dayIndex, station.epochUTCms)}
+      />
+      <TimelineEditor
+        key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
+        target={target}
+        todayHasOverride={Boolean(override)}
+        autoDaily={autoDaily}
+        templates={templates}
+        initialSlots={initialSlots}
+        library={library}
+        dayIndex={dayIndex}
+        todayLabel={formatStationDate(
+          dayIndex,
+          station.epochUTCms,
+          station.timeZone,
+        )}
+        hourLabels={Array.from({ length: 24 }, (_, h) =>
+          formatStationTime(
+            dayIndex,
+            h * 3600,
+            station.epochUTCms,
+            station.timeZone,
+          ),
+        )}
+        epochUTCms={station.epochUTCms}
+      />
+    </>
   );
 }

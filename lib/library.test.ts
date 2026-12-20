@@ -6,6 +6,7 @@ import {
   isUploadKind,
   audioSizeWarning,
   parseAssetPatch,
+  parseDays,
   parseLibraryQuery,
   titleFromFileName,
 } from "@/lib/library";
@@ -55,10 +56,22 @@ describe("library helpers", () => {
     expect(assetFieldsFromProbe({ durationSec: Number.NaN }, "broken.mp3")).toHaveProperty("error");
   });
 
+  it("reads lesson weekdays (§16): every day by default, a mask 1–127, never empty", () => {
+    expect(parseDays(undefined)).toBe(127);
+    expect(parseDays("")).toBe(127);
+    expect(parseDays("1")).toBe(1); // Monday only
+    expect(parseDays(65)).toBe(65); // Monday + Sunday
+    for (const bad of ["0", "128", "-1", "1.5", "mon"]) expect(parseDays(bad)).toBeUndefined();
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 1 } });
+    expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", days: "0", weight: "1" })).ok).toBe(false);
+    // Only lessons have days: station IDs, phrases and beds always play every day.
+    expect(parseAssetPatch(form({ title: "A", kind: "phrase", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 127 } });
+  });
+
   it("validates asset edits", () => {
     expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "station_id", level: "advanced", weight: "1.26" }))).toEqual({
       ok: true,
-      value: { title: "A", artist: null, kind: "station_id", level: null, weight: 1.3 },
+      value: { title: "A", artist: null, kind: "station_id", level: null, days: 127, weight: 1.3 },
     });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);

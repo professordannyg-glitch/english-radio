@@ -43,6 +43,13 @@
       "when": 1797731138810,
       "tag": "0005_script_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797766928765,
+      "tag": "0006_lesson_days",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,8 @@ import { Lock, Pencil, Trash2, X } from "lucide-react";
 import { deleteAsset, updateAsset, type ActionResult } from "@/app/studio/library/actions";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, cefrLabel, type Level } from "@/lib/scheduler";
+import { LEVELS, LEVEL_LABELS, cefrLabel, daysLabel, isEveryDay, type Level } from "@/lib/scheduler";
+import { DayPicker } from "@/components/studio/day-picker";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,8 @@ export interface AssetRowData {
   id: string;
   kind: UploadKind | "promo" | "bed";
   level: Level | null;
+  /** Weekday mask (§16); 127 = every day. */
+  days: number;
   title: string;
   artist: string | null;
   weight: number;
@@ -38,6 +41,7 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<AssetRowData["kind"]>(asset.kind);
   const [confirming, setConfirming] = useState(false);
+  const [days, setDays] = useState<number>(asset.days);
   const [saveState, save, saving] = useActionState<ActionResult | null, FormData>(updateAsset, null);
   const [deleteState, remove, deleting] = useActionState<ActionResult | null, FormData>(deleteAsset, null);
 
@@ -82,6 +86,16 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
             ) : (
               <span className="truncate">{asset.artist ?? "Plays every hour"}</span>
             )}
+            {levelled ? (
+              <span
+                className={cn(
+                  "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                  isEveryDay(asset.days) ? "border-border text-muted-foreground" : "border-signal/40 text-signal",
+                )}
+              >
+                {daysLabel(asset.days)}
+              </span>
+            ) : null}
             {asset.kind === "lesson" ? <span>weight {asset.weight.toFixed(1)}</span> : null}
             {asset.scheduledCount > 0 ? <span>scheduled ×{asset.scheduledCount}</span> : null}
           </p>
@@ -156,6 +170,12 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
                 ))}
               </select>
             </label>
+          ) : null}
+          {LEVELLED_KINDS.includes(kind as UploadKind) ? (
+            <div className="flex flex-col gap-1.5 text-xs text-muted-foreground sm:col-span-2">
+              Airs on (in its level&apos;s hours only)
+              <DayPicker name="days" value={days} onChange={setDays} />
+            </div>
           ) : null}
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
             Rotation weight (0 = never auto-programmed; any other value = in the rotation)

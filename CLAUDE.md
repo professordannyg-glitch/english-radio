@@ -102,7 +102,7 @@ Four learning levels, each a block of one full hour, **cycling every 4 hours**. 
 - **lesson segments** of the hour's level fill the rest of the hour.
 - Windows close exactly on the anchors with a short transition (station ID/sting if one fits, else the silent bed). **Auto-program never produces gaps.**
 
-**Repeat rules:** shuffle-bag rotation per pool, carried across days. See §14 (permanent invariant).
+**Repeat rules:** shuffle-bag rotation per pool, carried across days. See §14 (permanent invariant). Lessons can be booked for some weekdays only, with their own pools: §16.
 
 **Data model (built in L2, migration `0001_learning_levels`):** asset kinds are `lesson | station_id | phrase | promo | bed` (plus optional `music_bed` for royalty-free beds), and assets have a `level` column (`beginner | elementary | intermediate | advanced | null`; only lessons and phrases keep one). The migration maps old kinds: `music`/`talk`/`news` → `lesson`, `jingle` → `station_id`, `ad` → `promo`.
 
@@ -210,6 +210,20 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 16. PERMANENT INVARIANT: weekdays per level (owner rule, 20 Dec 2026)
+
+> Sits on top of §13 and §14; it never relaxes them. The tests named below must stay green.
+
+1. **Each lesson has days:** `assets.days` (migration `0006_lesson_days`), a bitmask Monday = 1 … Sunday = 64, **127 = Every day** (the default, so every lesson that existed before keeps playing daily). Only lessons have days; station IDs, Phrases of the Hour and beds play every day. Helpers in `lib/scheduler.ts`: `WEEKDAYS`, `weekdayOf(dayIndex, epoch)` (taken at midday), `dayFits`, `daysLabel`, `lessonsForDay`.
+2. **Separate pools per level + weekday:** `lesson:<level>:<mon…sun>` holds the lessons booked for that weekday (not Every day); `lesson:<level>` stays the Every day pool (same key as before, so its rotation continued). Every pool is a §14 shuffle bag, deterministic and carried across weeks (a weekday pool's state waits untouched until its next weekday).
+3. **Order inside an hour of level L on weekday W:** W's pool first until its current cycle has aired (a finished cycle starts fresh at the start of the next W, so each lesson airs once per cycle, never early) → then L's Every day lessons → only if L has no Every day lessons, W's pool starts a new cycle → else the hour-clock fillers (station ID / phrase / music bed, §14.6). **Never another level, never a lesson on a weekday it isn't booked for.**
+4. **Airing guard:** `buildDay(…, weekday)` (from `lib/station.ts`) airs the bed (`healed: "day"`) for a lesson booked for other weekdays, even in a hand-made template. `validateDay(day, assets, weekday)` reports it. Timeline "Auto-program" for a reusable template uses Every day lessons only (templates repeat on any weekday); "Today only" also uses today's weekday lessons.
+5. **No clicks needed:** uploads and edits save the days and call `replanAutoDays` like before (§14.5): the lesson joins its level+weekday rotation by itself. "Auto-program every day" stays ON.
+6. **Studio:** Library upload panel and edit form have an "Airs on" picker (`components/studio/day-picker.tsx`: Every day, or any of Mon–Sun; unticking the last day returns to Every day); each lesson row shows its days. Timeline shows "Lessons by weekday" (`components/studio/week-plan.tsx`): Mon–Sun tabs, each level's booked lessons and Every day backup, **red** when a level has no lesson at all that day (red dot on the tab).
+7. **Tests** (`lib/scheduler.test.ts`, "WEEKDAYS PER LEVEL"): a Monday-only lesson never airs Tue–Sun over 3 weeks and airs every Monday; each level+day pool and the Every day pool have no early repeats across 4 weeks; Monday and Tuesday open with their own lessons; Every day lessons play daily; a level with no lessons that day gets only fillers, never another level; the buildDay guard; other weekdays' state survives; lessons with no days behave exactly as before. Every chained day is also checked with `validateDay` (strict level + weekday). `lib/library.test.ts` covers `parseDays`.
+
+---
+
 ## 15. Request a Script (US$5), added 19 Dec 2026
 
 - **Listener side:** "Request a Script — US$5" card next to the donation card, plus a button in the Now Playing card ("Get this lesson's script" pre-selects the lesson on air). One `<dialog>` per page (`components/listener/script-request.tsx`, opened with the `script-request:open` window event): lesson picker grouped by level (cached catalog `lib/lesson-catalog.ts`, tag `schedule`), name, email, PayPal or PIX, hidden honeypot field. Step 2 shows the payment: amount, a payment note `Script: <lesson> (SR-XXXXX)`, then a PayPal button or the PIX key (+ "send the equivalent in BRL", since PIX is reais only).
@@ -243,7 +257,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Strict levels (19 Dec 2026):** see §13. Live check before the fix showed Elementary lessons at 00:00 (Beginner) and a silent Elementary hour.
 - **Shuffle-bag rotation (19 Dec 2026):** see §14; migration `0003_auto_days` (tables `station_days`, `station_settings`).
 - **Script requests (19 Dec 2026):** see §15.
-- **Tests:** 97 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Weekdays per level (20 Dec 2026):** see §16; migration `0006_lesson_days`.
+- **Tests:** 108 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

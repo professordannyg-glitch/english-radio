@@ -1,0 +1,1 @@
+ALTER TABLE "assets" ADD COLUMN "days" integer DEFAULT 127 NOT NULL;

@@ -21,7 +21,7 @@ const MAX_CATCH_UP_DAYS = 60;
 const CHUNK = 1000;
 
 export function toAssetInfo(a: AssetRow): AssetInfo {
-  return { id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level };
+  return { id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level, days: a.days };
 }
 
 export async function autoDailyEnabled(): Promise<boolean> {
@@ -34,7 +34,14 @@ async function loadLibrary(): Promise<Library | null> {
   const bedRow = rows.find((a) => a.isStationBed);
   if (!bedRow) return null;
   const of = (kind: AssetRow["kind"]) => rows.filter((a) => a.kind === kind && !a.isStationBed).map(toAssetInfo);
-  return { lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed: toAssetInfo(bedRow) };
+  return {
+    lessons: of("lesson"),
+    stationIds: of("station_id"),
+    phrases: of("phrase"),
+    musicBeds: of("music_bed"),
+    bed: toAssetInfo(bedRow),
+    epochUTCms: serverEnv.station().epochUTCms, // each day's weekday picks its lesson pools (§16)
+  };
 }
 
 async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
