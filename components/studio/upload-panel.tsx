@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
 import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
-import { ALL_DAYS, LEVELS, LEVEL_LABELS, daysList, type Level } from "@/lib/scheduler";
+import { ALL_DAYS, LEVELS, LEVEL_LABELS, dayBit, daysList, type Level, type Weekday } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { cn } from "@/lib/utils";
 
@@ -21,14 +21,19 @@ interface QueueItem {
 
 const MULTIPART_FROM_BYTES = 20 * 1024 * 1024;
 
-export function UploadPanel({ className }: { className?: string }) {
+/** `viewDay`: the Library's day tab. New lessons are preset to that day, so they are added to that day only (§16). */
+export function UploadPanel({ className, viewDay = null }: { className?: string; viewDay?: Weekday | null }) {
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<UploadKind>("lesson");
   const [level, setLevel] = useState<Level | "">("beginner");
   // No day is picked at first: a lesson needs its day(s) chosen before files can be dropped (§16).
-  const [days, setDays] = useState<number>(0);
+  const [days, setDays] = useState<number>(viewDay ? dayBit(viewDay) : 0);
+  // Switching the day tab presets the upload to that day.
+  useEffect(() => {
+    if (viewDay) setDays((cur) => (daysList(cur).length > 1 ? cur : dayBit(viewDay)));
+  }, [viewDay]);
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);

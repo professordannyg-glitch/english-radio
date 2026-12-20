@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { SCHEDULE_TAG } from "@/lib/station";
-import { eq } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
 import { getDb, schema } from "@/lib/db";
@@ -18,7 +18,7 @@ import {
   parseDays,
   parseLevel,
 } from "@/lib/library";
-import { ALL_DAYS } from "@/lib/scheduler";
+import { ALL_DAYS, WEEKDAYS, WEEKDAY_LABELS, dayBit, type Weekday } from "@/lib/scheduler";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -114,6 +114,45 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
       ? `Saved. Removed ${removed} scheduled slot${removed === 1 ? "" : "s"} that no longer match their hour's level; run Auto-program to refill.`
       : "Saved",
   };
+}
+
+const isWeekday = (v: unknown): v is Weekday => typeof v === "string" && (WEEKDAYS as readonly string[]).includes(v);
+
+/** Day view (§16): takes ONE lesson off ONE weekday. Its other days stay; the audio file is kept. A lesson taken off
+ * its last day has no day (never airs) until a day is picked again in its editor. */
+export async function removeFromDay(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  const day = form.get("day");
+  if (!UUID.test(id) || !isWeekday(day)) return { ok: false, error: "Unknown item or day." };
+  const keep = ALL_DAYS & ~dayBit(day);
+  await getDb()
+    .update(schema.assets)
+    .set({ days: sql`${schema.assets.days} & ${keep}` })
+    .where(and(eq(schema.assets.id, id), eq(schema.assets.kind, "lesson")));
+  await replanAutoDays(); // later hours re-plan without it on that day
+  revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
+  return { ok: true, message: `Removed from ${WEEKDAY_LABELS[day]}` };
+}
+
+/** Day view (§16): takes EVERY lesson off one weekday at once (the other days and the files stay). */
+export async function clearDay(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const day = form.get("day");
+  if (!isWeekday(day)) return { ok: false, error: "Unknown day." };
+  const bit = dayBit(day);
+  const changed = await getDb()
+    .update(schema.assets)
+    .set({ days: sql`${schema.assets.days} & ${ALL_DAYS & ~bit}` })
+    .where(and(eq(schema.assets.kind, "lesson"), ne(sql`${schema.assets.days} & ${bit}`, 0)))
+    .returning({ id: schema.assets.id });
+  await replanAutoDays();
+  revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
+  return { ok: true, message: `Removed ${changed.length} lesson${changed.length === 1 ? "" : "s"} from ${WEEKDAY_LABELS[day]}` };
 }
 
 export async function deleteAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {

@@ -1,11 +1,22 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { Lock, Pencil, Trash2, X } from "lucide-react";
-import { deleteAsset, updateAsset, type ActionResult } from "@/app/studio/library/actions";
+import { CalendarMinus, Lock, Pencil, Trash2, X } from "lucide-react";
+import { deleteAsset, removeFromDay, updateAsset, type ActionResult } from "@/app/studio/library/actions";
 import { Button } from "@/components/ui/button";
 import { KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, cefrLabel, daysLabel, isEveryDay, type Level } from "@/lib/scheduler";
+import {
+  LEVELS,
+  LEVEL_LABELS,
+  WEEKDAY_LABELS,
+  WEEKDAY_SHORT,
+  cefrLabel,
+  dayBit,
+  daysLabel,
+  isEveryDay,
+  type Level,
+  type Weekday,
+} from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import { cn } from "@/lib/utils";
@@ -37,13 +48,17 @@ const KIND_STYLES: Record<AssetRowData["kind"], string> = {
 const field =
   "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none disabled:opacity-60";
 
-export function AssetRow({ asset }: { asset: AssetRowData }) {
+/** `viewDay`: the Library's day tab. In a day view a lesson's remove button takes it off THAT day only (§16). */
+export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewDay?: Weekday | null }) {
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<AssetRowData["kind"]>(asset.kind);
   const [confirming, setConfirming] = useState(false);
   const [days, setDays] = useState<number>(asset.days);
   const [saveState, save, saving] = useActionState<ActionResult | null, FormData>(updateAsset, null);
   const [deleteState, remove, deleting] = useActionState<ActionResult | null, FormData>(deleteAsset, null);
+  const [dayState, removeDay, removingDay] = useActionState<ActionResult | null, FormData>(removeFromDay, null);
+  const dayMode = viewDay !== null && asset.kind === "lesson";
+  const lastDay = dayMode && (asset.days & 127) === dayBit(viewDay);
 
   useEffect(() => {
     if (saveState?.ok) setEditing(false);
@@ -66,10 +81,13 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
     if (!ok) e.preventDefault();
   };
 
-  const error = (saveState && !saveState.ok && saveState.error) || (deleteState && !deleteState.ok && deleteState.error);
+  const error =
+    (saveState && !saveState.ok && saveState.error) ||
+    (deleteState && !deleteState.ok && deleteState.error) ||
+    (dayState && !dayState.ok && dayState.error);
 
   return (
-    <li className={cn("p-4 transition-opacity duration-200", deleting && "opacity-50")}>
+    <li className={cn("p-4 transition-opacity duration-200", (deleting || removingDay) && "opacity-50")}>
       <div className="flex items-center gap-3">
         <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-medium", KIND_STYLES[asset.kind])}>
           {KIND_LABELS[asset.kind]}
@@ -86,7 +104,9 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
             ) : (
               <span className="truncate">{asset.artist ?? "Plays every hour"}</span>
             )}
-            {levelled ? (
+            {levelled && (asset.days & 127) === 0 ? (
+              <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No day · never airs</span>
+            ) : levelled ? (
               <span
                 className={cn(
                   "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -114,6 +134,27 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
           <span className="grid size-11 place-items-center text-muted-foreground" title="The station bed can't be deleted">
             <Lock aria-label="Protected" className="size-4" />
           </span>
+        ) : dayMode && confirming ? (
+          <form action={removeDay} className="flex items-center gap-1">
+            <input type="hidden" name="id" value={asset.id} />
+            <input type="hidden" name="day" value={viewDay} />
+            <Button
+              type="submit"
+              size="sm"
+              className="bg-destructive text-white shadow-none hover:bg-destructive/90"
+              disabled={removingDay}
+              title={lastDay ? "Its only day: it stops airing until you pick another day" : `It stays on its other days`}
+            >
+              Remove from {WEEKDAY_SHORT[viewDay]}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setConfirming(false)}>
+              Cancel
+            </Button>
+          </form>
+        ) : dayMode ? (
+          <Button variant="ghost" size="icon" aria-label={`Remove ${asset.title} from ${WEEKDAY_LABELS[viewDay]}`} title={`Remove from ${WEEKDAY_LABELS[viewDay]} only`} onClick={() => setConfirming(true)}>
+            <CalendarMinus />
+          </Button>
         ) : confirming ? (
           <form action={remove} className="flex items-center gap-1">
             <input type="hidden" name="id" value={asset.id} />
@@ -210,6 +251,11 @@ export function AssetRow({ asset }: { asset: AssetRowData }) {
       {saveState?.ok && saveState.message && saveState.message !== "Saved" ? (
         <p role="status" className="mt-3 text-xs text-amber">
           {saveState.message}
+        </p>
+      ) : null}
+      {dayMode && confirming && lastDay ? (
+        <p role="status" className="mt-3 text-xs text-amber">
+          {WEEKDAY_LABELS[viewDay]} is its only day: after this it doesn&apos;t air until you pick another day (the file stays, under All days).
         </p>
       ) : null}
       {error ? (

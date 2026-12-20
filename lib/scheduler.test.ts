@@ -690,7 +690,7 @@ describe("WEEKDAYS PER LEVEL (permanent invariant, CLAUDE.md §16)", () => {
     expect(daysList(daysFromList(["mon", "fri"]))).toEqual(["mon", "fri"]);
     expect(daysLabel(ALL_DAYS)).toBe("All 7 days");
     expect(daysLabel(mon | dayBit("wed"))).toBe("Mon, Wed");
-    expect(daysLabel(0)).toBe("All 7 days"); // an empty mask is never stored; read as all seven
+    expect(daysLabel(0)).toBe("No day"); // taken off its last day in the Studio: never airs
   });
 
   it("a Monday-only lesson never airs Tuesday to Sunday (3 weeks), and airs every Monday", () => {
@@ -777,6 +777,20 @@ describe("WEEKDAYS PER LEVEL (permanent invariant, CLAUDE.md §16)", () => {
     expect(monState?.played.length).toBeGreaterThan(0);
     const r2 = advanceRotation(MON + 1, MON + 7, r1.rotation, { lessons: monPool, stationIds, phrases, bed, epochUTCms: EPOCH });
     expect(r2["lesson:beginner:mon"]).toEqual(monState);
+  });
+
+  it("a lesson taken off its last day (no day) never airs, and removing one day leaves its other days", () => {
+    const noDay = lesson("gone", "beginner", 0);
+    const monWed = lesson("mon-wed", "beginner", mon | dayBit("wed"));
+    const afterRemovingMon = { ...monWed, days: monWed.days! & ~mon }; // what "Remove from Mon" stores
+    const lessons = [noDay, afterRemovingMon, ...Array.from({ length: 6 }, (_, i) => lesson(`allB-${i}`, "beginner"))];
+    const aired = airDays(lessons, 7);
+    expect(aired.some((a) => a.seg.assetId === "gone")).toBe(false);
+    const mw = aired.filter((a) => a.seg.assetId === "mon-wed");
+    expect(mw.length).toBeGreaterThan(0);
+    expect(mw.every((a) => a.weekday === "wed")).toBe(true);
+    expect(buildDay([slot("s", 0, 600, "gone")], mapOf(noDay), bed, "mon")[0]).toMatchObject({ kind: "bed", healed: "day" });
+    expect(lessonsForDay([noDay], "beginner", "mon")).toEqual({ booked: [], everyDay: [] });
   });
 
   it("the Studio week view splits booked and Every day lessons per level and day", () => {

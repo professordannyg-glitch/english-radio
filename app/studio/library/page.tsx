@@ -6,6 +6,7 @@ import { Music, Search } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
 import { UploadPanel } from "@/components/studio/upload-panel";
+import { ClearDayButton } from "@/components/studio/clear-day-button";
 import { getDb, schema } from "@/lib/db";
 import { KIND_LABELS, UPLOAD_KINDS, itemsForDay, parseDayFilter, parseLibraryQuery } from "@/lib/library";
 import { serverEnv } from "@/lib/env";
@@ -64,6 +65,9 @@ export default async function LibraryPage({
       .groupBy(assets.kind, assets.level),
     scheduledCounts(),
   ]);
+  const noDay = (
+    await db.select({ n: count() }).from(assets).where(and(eq(assets.kind, "lesson"), eq(assets.days, 0)))
+  )[0]?.n ?? 0;
   const untagged = totals.filter((t) => t.kind === "lesson" && t.level === null).reduce((n, t) => n + t.items, 0);
 
   const totalItems = totals.reduce((n, t) => n + t.items, 0);
@@ -108,6 +112,15 @@ export default async function LibraryPage({
               {untagged} lesson{untagged === 1 ? " has" : "s have"} no level and will never air. Edit them and choose a level.
             </p>
           ) : null}
+          {noDay > 0 ? (
+            <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {noDay} lesson{noDay === 1 ? " has" : "s have"} no day and won&apos;t air. Open{" "}
+              <Link href="/studio/library?day=all" className="underline">
+                All days
+              </Link>{" "}
+              and pick a day (✏️), or delete {noDay === 1 ? "it" : "them"}.
+            </p>
+          ) : null}
           <p className="mt-1 text-sm text-muted-foreground">
             {countOf("station_id")} station IDs · {countOf("phrase")} phrases ·{" "}
             {countOf("music_bed")} music beds
@@ -115,7 +128,7 @@ export default async function LibraryPage({
         </div>
       </div>
 
-      <UploadPanel className="mt-8" />
+      <UploadPanel className="mt-8" viewDay={day === "all" ? null : day} />
 
       {totalItems <= 1 && !q && !kind ? (
         <EmptyState
@@ -153,10 +166,16 @@ export default async function LibraryPage({
                 </span>
                 {": "}
                 {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${dayLessons.filter((a) => a.level === l).length}`).join(" · ")} lessons, plus station
-                IDs, phrases and music beds (they play every day).
+                IDs, phrases and music beds (they play every day). The{" "}
+                <span aria-hidden>📅−</span> button takes a lesson off {WEEKDAY_LABELS[day]} only.
               </>
             )}
           </p>
+          {day !== "all" && dayLessons.length > 0 ? (
+            <div className="mb-4">
+              <ClearDayButton day={day} count={dayLessons.length} />
+            </div>
+          ) : null}
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <nav aria-label="Filter by kind" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
               {FILTERS.map((k) => (
@@ -197,7 +216,7 @@ export default async function LibraryPage({
           ) : (
             <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
               {data.map((a) => (
-                <AssetRow key={a.id} asset={a} />
+                <AssetRow key={a.id} asset={a} viewDay={day === "all" ? null : day} />
               ))}
             </ul>
           )}

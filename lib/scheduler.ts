@@ -145,10 +145,10 @@ export function dayBit(day: Weekday): number {
   return 1 << WEEKDAYS.indexOf(day);
 }
 
-/** Normalises a stored mask: missing, out of range or empty = every day. */
+/** Normalises a stored mask: missing = all seven days (lessons from before weekdays existed). 0 = NO day: the lesson
+ * was removed from its last day in the Studio and never airs until a day is picked again. */
 export function normalizeDays(days: number | null | undefined): number {
-  const d = (days ?? ALL_DAYS) & ALL_DAYS;
-  return d === 0 ? ALL_DAYS : d;
+  return (days ?? ALL_DAYS) & ALL_DAYS;
 }
 
 export function isEveryDay(days: number | null | undefined): boolean {
@@ -165,8 +165,9 @@ export function daysFromList(list: readonly Weekday[]): number {
   return list.reduce((m, w) => m | dayBit(w), 0);
 }
 
-/** "All 7 days", "Mon", "Mon, Wed, Fri". */
+/** "All 7 days", "Mon", "Mon, Wed, Fri", "No day". */
 export function daysLabel(days: number | null | undefined): string {
+  if (normalizeDays(days) === 0) return "No day";
   return isEveryDay(days) ? "All 7 days" : daysList(days).map((w) => WEEKDAY_SHORT[w]).join(", ");
 }
 
@@ -178,7 +179,8 @@ export function weekdayOf(dayIndex: number, epochUTCms: number): Weekday {
 
 /** True when the asset may air on this weekday: level-free kinds and "Every day" lessons always. */
 export function dayFits(asset: { kind: SegmentKind; days?: number }, weekday: Weekday | undefined): boolean {
-  if (weekday === undefined || !isLevelMatchedKind(asset.kind)) return true;
+  if (!isLevelMatchedKind(asset.kind)) return true;
+  if (weekday === undefined) return normalizeDays(asset.days) !== 0; // a lesson with no day never airs
   return (normalizeDays(asset.days) & dayBit(weekday)) !== 0;
 }
 
