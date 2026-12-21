@@ -1,7 +1,7 @@
 // Live transcripts (CLAUDE.md §18). Pure: no DB, no Date.now(), no network. Shared by the player (client),
 // the Studio editor (client preview) and the server (saving). Translations come ONLY from the stored
 // Portuguese lines: no translation APIs, no AI, nothing paid.
-import { audioOffsetSec, dayClock, findSegmentIndex, type Segment } from "@/lib/scheduler";
+import { audioOffsetSec, dayClock, findSegmentIndex, type Segment } from "./scheduler.ts";
 
 /** One timed line of a lesson script. Times are seconds into the lesson's audio file. */
 export interface TranscriptLine {
@@ -19,9 +19,13 @@ export interface DraftLine {
   speaker: string | null;
   en: string;
   pt: string | null;
+  /** A listener pause after the line: "repeat" (say it back) or "answer" (quiz). Only affects timing estimates. */
+  pause?: TranscriptPause | null;
   /** 1-based line in the pasted text, for error messages. */
   sourceLine: number;
 }
+
+export type TranscriptPause = "repeat" | "answer";
 
 export const MAX_SCRIPT_CHARS = 200_000;
 export const MAX_TRANSCRIPT_LINES = 2_000;
@@ -122,6 +126,56 @@ export function transcriptWindow<T extends Pick<TranscriptLine, "startSec">>(
 }
 
 // ---------------------------------------------------------------------------
+// Live-window delivery: listeners get only the lines around the live moment, never the whole script
+// (complete scripts are sold, §15). The server serves a chunk only while its lesson is on air.
+// ---------------------------------------------------------------------------
+
+export const TRANSCRIPT_CHUNK_SEC = 60;
+
+/** Which chunk an offset (seconds into the lesson audio) falls in. */
+export function chunkOf(offsetSec: number): number {
+  return Math.max(0, Math.floor(offsetSec / TRANSCRIPT_CHUNK_SEC));
+}
+
+/** Lines overlapping chunk k and its neighbours: [(k-1)·60, (k+2)·60) seconds, enough for previous, current and next. */
+export function transcriptChunk<T extends Pick<TranscriptLine, "startSec" | "endSec">>(lines: readonly T[], chunk: number): T[] {
+  const from = (chunk - 1) * TRANSCRIPT_CHUNK_SEC;
+  const to = (chunk + 2) * TRANSCRIPT_CHUNK_SEC;
+  return lines.filter((l) => l.endSec > from && l.startSec < to);
+}
+
+/** A chunk may be served only near the live position (one chunk of slack for clock differences). */
+export function chunkAllowed(liveOffsetSec: number | null, chunk: number): boolean {
+  if (liveOffsetSec === null || !Number.isInteger(chunk) || chunk < 0) return false;
+  return Math.abs(chunk - chunkOf(liveOffsetSec)) <= 1;
+}
+
+/**
+ * Where an asset is in its audio right now, if it is on air (with slackSec around its slot for clock differences
+ * and hand-offs); null when it is not airing. Pure: the caller passes the station clock's secondsOfDay.
+ */
+export function liveOffsetForAsset(
+  segments: readonly Segment[],
+  assetId: string,
+  secondsOfDay: number,
+  slackSec = 30,
+): number | null {
+  for (const s of segments) {
+    if (s.assetId !== assetId) continue;
+    if (secondsOfDay < s.startSec - slackSec || secondsOfDay > s.endSec + slackSec) continue;
+    return Math.min(Math.max(0, secondsOfDay - s.startSec), s.durationSec);
+  }
+  return null;
+}
+
+/** Merges fetched chunks into one list ordered by start time, without duplicates. */
+export function mergeLines<T extends Pick<TranscriptLine, "startSec" | "en">>(a: readonly T[], b: readonly T[]): T[] {
+  const byKey = new Map<string, T>();
+  for (const l of [...a, ...b]) byKey.set(`${l.startSec}|${l.en}`, l);
+  return [...byKey.values()].sort((x, y) => x.startSec - y.startSec);
+}
+
+// ---------------------------------------------------------------------------
 // Parsing a pasted script
 // ---------------------------------------------------------------------------
 
@@ -129,6 +183,22 @@ const TIME = String.raw`(?:\d{1,2}:)?\d{1,3}:\d{2}(?:[.,]\d{1,3})?|\d+(?:[.,]\d{
 const TIMESTAMP = new RegExp(String.raw`^\[\s*(${TIME})\s*(?:(?:-->|[-–—])\s*(${TIME})\s*)?\]\s*`);
 const PT_PREFIX = /^(?:pt|pt-br|português|portugues|tradução|traducao)\s*[:>]\s*/i;
 const SPEAKER = /^([\p{L}][\p{L}\p{N} .'’-]{0,30}?)\s*:\s+(?=\S)/u;
+/** Listener pause markers from the lesson scripts: "[repeat]", "[pause to repeat]", "[pause to answer]", "[pause: answer out loud]". */
+const PAUSE_MARK = /\[\s*(repeat|pause to repeat|pause to answer|pause\s*:\s*answer out loud|pause)\s*\]/gi;
+
+function pauseKind(mark: string): TranscriptPause {
+  return /repeat/i.test(mark) ? "repeat" : "answer";
+}
+
+/** Removes pause markers from a text and says which pause (the last one) it had. */
+function takePause(text: string): { text: string; pause: TranscriptPause | null } {
+  let pause: TranscriptPause | null = null;
+  const stripped = text.replace(PAUSE_MARK, (_m, kind: string) => {
+    pause = pauseKind(kind);
+    return " ";
+  });
+  return { text: clean(stripped), pause };
+}
 
 /** "1:02:03.5", "02:03", "2:03,5" or plain seconds → seconds. */
 export function parseTime(text: string): number | null {
@@ -177,6 +247,7 @@ function parseJsonScript(text: string): ParseResult {
       speaker: clean(o.speaker) || null,
       en,
       pt: clean(o.pt ?? o.portuguese) || null,
+      ...(o.pause === "repeat" || o.pause === "answer" ? { pause: o.pause } : {}),
       sourceLine: i + 1,
     });
   }
@@ -207,6 +278,13 @@ function parsePlainScript(text: string): ParseResult {
     let rest = rawLine.trim();
     if (!rest || rest.startsWith("#")) continue;
 
+    const alone = takePause(rest);
+    if (alone.pause && !alone.text) {
+      const prev = lines.at(-1);
+      if (prev) prev.pause = alone.pause; // "[pause to repeat]" on its own line belongs to the line before
+      continue;
+    }
+
     const ptOnly = rest.match(PT_PREFIX);
     if (ptOnly) {
       const prev = lines.at(-1);
@@ -234,10 +312,13 @@ function parsePlainScript(text: string): ParseResult {
     }
 
     const bar = rest.indexOf("|");
-    const en = clean(bar >= 0 ? rest.slice(0, bar) : rest);
-    const pt = bar >= 0 ? clean(rest.slice(bar + 1)) || null : null;
+    const enPart = takePause(bar >= 0 ? rest.slice(0, bar) : rest);
+    const ptPart = bar >= 0 ? takePause(rest.slice(bar + 1)) : null;
+    const en = enPart.text;
+    const pt = ptPart?.text || null;
     if (!en) return { ok: false, error: `Line ${i + 1} has no English text.` };
-    lines.push({ startSec, endSec, speaker, en, pt, sourceLine: i + 1 });
+    const pause = enPart.pause ?? ptPart?.pause ?? null;
+    lines.push({ startSec, endSec, speaker, en, pt, ...(pause ? { pause } : {}), sourceLine: i + 1 });
   }
   if (lines.length === 0) return { ok: false, error: "No lines found in the script." };
   return { ok: true, lines };
@@ -249,9 +330,20 @@ function parsePlainScript(text: string): ParseResult {
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
-/** Speaking weight of a line: its English length (with a floor so short lines still get time). */
-function weightOf(line: DraftLine): number {
-  return Math.max(12, line.en.length);
+/** About how many characters a teacher speaks per second; turns pause lengths into the same unit as line lengths. */
+const CHARS_PER_SEC = 15;
+/** Quiz pauses in the scripts are "five seconds" / "six seconds each". */
+export const ANSWER_PAUSE_SEC = 6;
+
+/**
+ * Speaking weight of a line: its English length (with a floor so short lines still get time), plus the listener's
+ * pause after it: a repeat pause lasts about as long as the line itself plus a second, a quiz pause about 6 s.
+ */
+export function weightOf(line: Pick<DraftLine, "en" | "pause">): number {
+  const speech = Math.max(12, line.en.length);
+  if (line.pause === "repeat") return speech * 2 + CHARS_PER_SEC;
+  if (line.pause === "answer") return speech + ANSWER_PAUSE_SEC * CHARS_PER_SEC;
+  return speech;
 }
 
 /**

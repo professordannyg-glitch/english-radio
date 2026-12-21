@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { audioOffsetSec, dayClock, findSegmentIndex, type Segment } from "@/lib/scheduler";
 import {
+  ANSWER_PAUSE_SEC,
+  TRANSCRIPT_CHUNK_SEC,
   attachTranscripts,
+  chunkAllowed,
+  chunkOf,
   defaultTranscriptMode,
   effectiveMode,
   formatScript,
@@ -11,12 +15,16 @@ import {
   lineIndexAt,
   lineTexts,
   liveAudioPosition,
+  liveOffsetForAsset,
+  mergeLines,
   parseScript,
   parseTime,
   prepareTranscript,
   timeLines,
+  transcriptChunk,
   transcriptVersion,
   transcriptWindow,
+  weightOf,
   type TranscriptLine,
 } from "@/lib/transcript";
 
@@ -280,5 +288,98 @@ describe("timing: exact where given, estimated from audio length elsewhere", () 
   it("versions change with the content and are deterministic", () => {
     expect(transcriptVersion(LINES)).toBe(transcriptVersion(structuredClone(LINES)));
     expect(transcriptVersion(LINES)).not.toBe(transcriptVersion([{ ...LINES[0]!, en: "Hi" }, ...LINES.slice(1)]));
+  });
+});
+
+describe("listener pauses in scripts (repeat / answer)", () => {
+  it("reads [repeat], [pause: answer out loud], [pause to answer] and a [pause to repeat] line on its own", () => {
+    const r = parseScript(
+      [
+        "Denny: I would like to call this meeting to order. [repeat] | Eu gostaria de abrir a reunião.",
+        "Anna: The ordered list of topics is the what? [pause: answer out loud]",
+        "Anna: A proxy: a measurable substitute.",
+        "                [pause to repeat]",
+        "Denny: Why? [pause to answer] | Por quê?",
+        "Denny: Agenda.",
+      ].join("\n"),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.lines.map((l) => l.pause ?? null)).toEqual(["repeat", "answer", "repeat", "answer", null]);
+    expect(r.lines[0]!.en).toBe("I would like to call this meeting to order.");
+    expect(r.lines[0]!.pt).toBe("Eu gostaria de abrir a reunião.");
+    expect(r.lines[3]!.pt).toBe("Por quê?");
+    expect(r.lines.every((l) => !l.en.includes("["))).toBe(true);
+  });
+
+  it("gives a repeat line about twice its speaking time and a quiz question about 6 s more", () => {
+    const en = "x".repeat(60);
+    expect(weightOf({ en, pause: "repeat" })).toBeGreaterThan(2 * weightOf({ en, pause: null }));
+    expect(weightOf({ en, pause: "answer" }) - weightOf({ en, pause: null })).toBe(ANSWER_PAUSE_SEC * 15);
+    const timed = timeLines(
+      [
+        { startSec: null, endSec: null, speaker: "A", en, pt: null, pause: "repeat", sourceLine: 1 },
+        { startSec: null, endSec: null, speaker: "A", en, pt: null, pause: null, sourceLine: 2 },
+      ],
+      100,
+    );
+    expect(timed.ok).toBe(true);
+    if (!timed.ok) return;
+    const [a, b] = timed.lines;
+    expect(a!.endSec - a!.startSec).toBeGreaterThan(2 * (b!.endSec - b!.startSec));
+    expect(b!.endSec).toBe(100);
+  });
+});
+
+describe("no free full scripts: listeners get only the live window", () => {
+  // A 10-minute lesson with a line every 5 s.
+  const lesson: TranscriptLine[] = Array.from({ length: 120 }, (_, i) => ({ startSec: i * 5, endSec: i * 5 + 5, speaker: "D", en: `Line ${i}`, pt: `Linha ${i}` }));
+
+  it("a chunk holds about three minutes around the live moment, never the whole lesson", () => {
+    for (let k = 0; k <= 10; k++) {
+      const part = transcriptChunk(lesson, k);
+      expect(part.length).toBeLessThanOrEqual((3 * TRANSCRIPT_CHUNK_SEC) / 5);
+      expect(part.length).toBeLessThan(lesson.length);
+      // previous, current and next line for any moment inside the chunk are there
+      for (const t of [k * 60, k * 60 + 59.9]) {
+        const w = transcriptWindow(lesson, t)!;
+        for (const l of [w.prev, w.current, w.next]) if (l) expect(part).toContain(l);
+      }
+    }
+  });
+
+  it("serves a chunk only near the live position of a lesson on air", () => {
+    expect(chunkOf(0)).toBe(0);
+    expect(chunkOf(125)).toBe(2);
+    expect(chunkAllowed(125, 2)).toBe(true);
+    expect(chunkAllowed(125, 1)).toBe(true); // one chunk of slack for clock differences
+    expect(chunkAllowed(125, 3)).toBe(true);
+    expect(chunkAllowed(125, 4)).toBe(false); // the end of the script before it airs
+    expect(chunkAllowed(125, 0)).toBe(false);
+    expect(chunkAllowed(null, 0)).toBe(false); // not on air: nothing
+    expect(chunkAllowed(125, -1)).toBe(false);
+    expect(chunkAllowed(125, 1.5)).toBe(false);
+  });
+
+  it("knows where an airing lesson is, and nothing for one that is not on air", () => {
+    expect(liveOffsetForAsset(SEGMENTS, "lessonA", 250)).toBe(150);
+    expect(liveOffsetForAsset(SEGMENTS, "lessonA", 90)).toBe(0); // 10 s early: inside the slack
+    expect(liveOffsetForAsset(SEGMENTS, "lessonA", 420)).toBe(300); // just ended
+    expect(liveOffsetForAsset(SEGMENTS, "lessonA", 1_000)).toBeNull();
+    expect(liveOffsetForAsset(SEGMENTS, "other", 250)).toBeNull();
+  });
+
+  it("collecting every allowed chunk over time needs the whole broadcast (no shortcut to the full script)", () => {
+    // At one moment a listener can reach at most chunks live-1 … live+1.
+    const reachable = new Set<number>();
+    for (let k = 0; k <= 10; k++) if (chunkAllowed(250 - 100, k)) reachable.add(k);
+    expect([...reachable]).toEqual([1, 2, 3]);
+  });
+
+  it("merges chunks in order without duplicates", () => {
+    const merged = mergeLines(transcriptChunk(lesson, 3), transcriptChunk(lesson, 2));
+    expect(merged.map((l) => l.startSec)).toEqual([...new Set(merged.map((l) => l.startSec))].sort((a, b) => a - b));
+    expect(merged[0]!.startSec).toBe(60);
+    expect(merged.at(-1)!.startSec).toBe(295);
   });
 });

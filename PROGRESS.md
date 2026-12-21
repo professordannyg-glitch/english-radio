@@ -46,7 +46,10 @@
 - [x] 5.2 Player: scrolling transcript under "Now playing" (EN / EN + PT / PT, device-language default), share buttons (WhatsApp, Facebook, X, copy link)
 - [x] 5.3 Studio → Transcripts: paste/upload script per lesson, preview, estimated times, save/remove
 - [x] 5.4 Tests (sync, language toggle, missing transcript, sharing, no playback change); build / lint / test green
-- [ ] 5.5 Owner: paste the first lesson scripts in Studio → Transcripts and check the scroll on a phone
+- [x] 5.6 Bulk import from one PDF per level + weekday: `data/transcripts/*.json` (split by lesson, Portuguese written in), matched by title + level + weekday, imported on deploy (`scripts/import-transcripts.ts`); Monday Advanced: 15 of 15 lessons
+- [x] 5.7 Live window only: `/api/transcript` serves ~3 min of lines while the lesson is on air (complete scripts are sold, §15)
+- [ ] 5.5 Owner: check the scroll on a phone during a Monday Advanced hour (03, 07, 11, 15, 19, 23 h)
+- [ ] 5.8 Next PDFs (other levels and weekdays): same import; copies of the same lesson booked on other weekdays need their own day's file
 
 ## Cut or postponed (no harm to the listener experience at launch)
 - **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.

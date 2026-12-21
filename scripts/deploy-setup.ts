@@ -1,5 +1,5 @@
 // Runs on every Vercel build, before `next build`: applies database migrations, then seeds
-// (admin user from env, silent station bed, "Demo day"). Both are safe to repeat.
+// (admin user from env, silent station bed, "Demo day"), and imports lesson scripts. All safe to repeat.
 // Locally it does nothing unless DATABASE_URL is set.
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -14,6 +14,10 @@ async function main() {
   }
   await migrate(drizzle(neon(url)), { migrationsFolder: "drizzle" });
   console.log("[deploy-setup] ✓ database migrations applied");
+
+  // Lesson scripts from data/transcripts (§18.11). Never blocks a deploy: a failure only leaves those transcripts out.
+  const scripts = spawnSync(process.execPath, ["scripts/import-transcripts.ts"], { stdio: "inherit" });
+  if (scripts.status !== 0) console.log("[deploy-setup] transcript import failed (see above); the station deploys without them.");
 
   if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH) {
     console.log("[deploy-setup] ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing: skipping seed (run `pnpm setup-secrets`).");

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PublicTranscript } from "@/lib/transcripts";
+import type { TranscriptChunkResponse } from "@/app/api/transcript/route";
 import {
   TRANSCRIPT_MODES,
   TRANSCRIPT_MODE_LABELS,
   TRANSCRIPT_MODE_STORAGE_KEY,
-  effectiveMode,
-  hasPortuguese,
+  chunkOf,
   initialTranscriptMode,
   lineIndexAt,
   lineTexts,
+  mergeLines,
   type TranscriptLine,
   type TranscriptMode,
 } from "@/lib/transcript";
@@ -18,8 +18,21 @@ import { cn } from "@/lib/utils";
 
 const TICK_MS = 200;
 
-/** Loaded transcripts by "id:version", shared across segments so a lesson's lines are fetched once per page. */
-const loaded = new Map<string, TranscriptLine[] | null>();
+/**
+ * Lines loaded so far by "id:version" (merged chunks) and which chunks were asked for. The server sends only the lines
+ * around the live moment (complete scripts are sold, §15), so the player fetches one chunk per minute of audio.
+ */
+const loaded = new Map<string, { lines: TranscriptLine[]; hasPortuguese: boolean; chunks: Set<number>; failed: number }>();
+const MAX_FAILURES = 3;
+
+function entryFor(key: string) {
+  let entry = loaded.get(key);
+  if (!entry) {
+    entry = { lines: [], hasPortuguese: false, chunks: new Set(), failed: 0 };
+    loaded.set(key, entry);
+  }
+  return entry;
+}
 
 interface Props {
   /** The asset on air and its transcript version (from the day schedule); no version = no transcript. */
@@ -37,7 +50,8 @@ interface Props {
  */
 export function LiveTranscript({ assetId, version, getLive, className }: Props) {
   const key = assetId && version ? `${assetId}:${version}` : null;
-  const [lines, setLines] = useState<TranscriptLine[] | null>(() => (key ? (loaded.get(key) ?? null) : null));
+  const [lines, setLines] = useState<TranscriptLine[] | null>(() => (key && loaded.get(key)?.lines.length ? loaded.get(key)!.lines : null));
+  const [withPt, setWithPt] = useState(() => (key ? (loaded.get(key)?.hasPortuguese ?? false) : false));
   const [mode, setMode] = useState<TranscriptMode | null>(null);
   const [index, setIndex] = useState(-1);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -63,42 +77,58 @@ export function LiveTranscript({ assetId, version, getLive, className }: Props) 
     }
   };
 
-  // Fetch the lines for the lesson on air (CDN-cached by version).
+  // Follow the clock; fetch the chunk around the live moment when it is not loaded yet (CDN-shared between listeners).
   useEffect(() => {
     if (!key || !assetId || !version) {
       setLines(null);
       return;
     }
-    if (loaded.has(key)) {
-      setLines(loaded.get(key) ?? null);
-      return;
-    }
-    setLines(null);
+    const entry = entryFor(key);
+    setLines(entry.lines.length ? entry.lines : null);
+    setWithPt(entry.hasPortuguese);
     const ctrl = new AbortController();
-    fetch(`/api/transcript?id=${encodeURIComponent(assetId)}&v=${encodeURIComponent(version)}`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<PublicTranscript | null>) : null))
-      .then((t) => {
-        const valid = t && Array.isArray(t.lines) && t.lines.length > 0 ? t.lines : null;
-        loaded.set(key, valid);
-        setLines(valid);
-      })
-      .catch(() => {
-        if (!ctrl.signal.aborted) setLines(null); // a failed fetch just hides the transcript (retried on the next lesson)
-      });
-    return () => ctrl.abort();
-  }, [key, assetId, version]);
+    const inFlight = new Set<number>();
 
-  // Follow the clock.
-  useEffect(() => {
-    if (!lines || !assetId) return;
+    const request = (chunk: number) => {
+      if (entry.chunks.has(chunk) || inFlight.has(chunk) || entry.failed >= MAX_FAILURES) return;
+      inFlight.add(chunk);
+      const q = `id=${encodeURIComponent(assetId)}&v=${encodeURIComponent(version)}&chunk=${chunk}`;
+      fetch(`/api/transcript?${q}`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? (r.json() as Promise<TranscriptChunkResponse | null>) : null))
+        .then((t) => {
+          inFlight.delete(chunk);
+          if (!t || !Array.isArray(t.lines)) {
+            entry.failed++; // e.g. the clocks disagreed at a hand-off: tried again on a later tick
+            return;
+          }
+          entry.chunks.add(chunk);
+          entry.lines = mergeLines(entry.lines, t.lines);
+          entry.hasPortuguese = entry.hasPortuguese || t.hasPortuguese;
+          setLines(entry.lines.length ? entry.lines : null);
+          setWithPt(entry.hasPortuguese);
+        })
+        .catch(() => {
+          inFlight.delete(chunk);
+          if (!ctrl.signal.aborted) entry.failed++; // a failing fetch just leaves the transcript hidden; it never touches playback
+        });
+    };
+
     const update = () => {
       const live = getLive();
-      setIndex(live && live.assetId === assetId ? lineIndexAt(lines, live.offsetSec) : -1);
+      if (!live || live.assetId !== assetId) {
+        setIndex(-1);
+        return;
+      }
+      request(chunkOf(live.offsetSec));
+      setIndex(lineIndexAt(entry.lines, live.offsetSec));
     };
     update();
     const id = window.setInterval(update, TICK_MS);
-    return () => window.clearInterval(id);
-  }, [lines, assetId, getLive]);
+    return () => {
+      window.clearInterval(id);
+      ctrl.abort();
+    };
+  }, [key, assetId, version, getLive]);
 
   // Keep the current line centred inside the box (scrolls the box only, never the page).
   useEffect(() => {
@@ -111,13 +141,13 @@ export function LiveTranscript({ assetId, version, getLive, className }: Props) 
   }, [index, lines, mode]);
 
   if (!lines || !mode) return null;
-  const shown = effectiveMode(mode, lines);
+  const shown: TranscriptMode = withPt ? mode : "en";
 
   return (
     <section aria-label="Live transcript" className={cn("rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Transcript</p>
-        {hasPortuguese(lines) ? (
+        {withPt ? (
           <div role="group" aria-label="Transcript language" className="flex rounded-full border border-white/10 p-0.5 text-xs">
             {TRANSCRIPT_MODES.map((m) => (
               <button

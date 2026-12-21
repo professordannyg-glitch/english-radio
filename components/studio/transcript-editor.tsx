@@ -71,7 +71,8 @@ export function TranscriptEditor({ lesson, className }: Props) {
         <p className="mt-2">
           One spoken line per line. Optional: <code>[start - end]</code> or <code>[start]</code> in square brackets (m:ss or seconds),{" "}
           <code>Speaker:</code>, and the Portuguese after <code>|</code> or on the next line starting with <code>PT:</code>. Lines without times
-          share the time between the nearest timestamps by length. Lines starting with <code>#</code> are ignored. A JSON list of{" "}
+          share the time between the nearest timestamps by length; <code>[repeat]</code> or <code>[pause to repeat]</code> adds the
+          listener&apos;s turn to say it back, <code>[pause to answer]</code> about 6 seconds. Lines starting with <code>#</code> are ignored. A JSON list of{" "}
           <code>{`{ "start", "end", "speaker", "en", "pt" }`}</code> also works.
         </p>
         <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 text-xs text-foreground">{EXAMPLE}</pre>
