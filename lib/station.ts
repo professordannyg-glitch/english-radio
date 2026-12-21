@@ -6,6 +6,8 @@ import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { buildDay, weekdayOf, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
+import { attachTranscripts } from "@/lib/transcript";
+import { transcriptVersions } from "@/lib/transcripts";
 
 export const SCHEDULE_TAG = "schedule";
 
@@ -20,6 +22,8 @@ export interface DaySchedule {
   version: string;
   segments: Segment[];
   audio: Record<string, StationAudio>;
+  /** Asset id → transcript version, for assets of this day that have a live transcript (§18). Never affects playback. */
+  transcripts: Record<string, string>;
 }
 
 export interface PlayerSchedule extends DaySchedule {
@@ -83,15 +87,17 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
+  // Transcripts ride along as versions only (the lines come from /api/transcript); {} if anything fails.
+  const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
   // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
   // version and every listener refetches within one sync; an unchanged day keeps its CDN-cached copy.
-  const hash = createHash("sha256").update(JSON.stringify({ segments, audio })).digest("base64url").slice(0, 16);
-  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio };
+  const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts })).digest("base64url").slice(0, 16);
+  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, transcripts };
 }
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v4-weekdays", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v5-transcripts", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

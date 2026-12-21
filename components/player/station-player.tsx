@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Radio, WifiOff } from "lucide-react";
 import type { NowResponse } from "@/app/api/now/route";
 import { FrequencyLine } from "@/components/player/frequency-line";
+import { LiveTranscript } from "@/components/player/live-transcript";
+import { ShareButtons } from "@/components/listener/share-buttons";
+import { liveAudioPosition } from "@/lib/transcript";
 import { TodayList } from "@/components/player/today-list";
 import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
@@ -85,6 +88,13 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   useEffect(() => {
     offsetMs.current = serverNowUTCms - Date.now();
   }, [serverNowUTCms]);
+
+  /** Live position in the current audio file from the day clock only (pause, resume and reload give the same answer). */
+  const transcriptLive = useCallback(() => {
+    const sch = scheduleRef.current;
+    const live = liveAudioPosition(sch.segments, sch.audio, Date.now() + offsetMs.current, epochUTCms);
+    return live ? { assetId: live.segment.assetId, offsetSec: live.offsetSec } : null;
+  }, [epochUTCms]);
 
   const current: Segment | undefined = schedule.segments[view.index];
   const next: Segment | null = schedule.segments[view.index + 1] ?? schedule.nextDayFirst;
@@ -353,6 +363,13 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/80">Now playing</p>
         <h2 className="mt-2 min-h-[2lh] text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>
 
+        <LiveTranscript
+          className="mt-4"
+          assetId={current?.assetId ?? null}
+          version={(current && schedule.transcripts?.[current.assetId]) ?? null}
+          getLive={transcriptLive}
+        />
+
         <FrequencyLine
           className="mt-5"
           progressRef={progressRef}
@@ -384,6 +401,12 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           className="mt-5 w-full sm:w-auto"
           lessonId={current?.kind === "lesson" ? current.assetId : undefined}
           label={current?.kind === "lesson" ? `Get this lesson's script — ${SCRIPT_PRICE_LABEL}` : `Request a Script — ${SCRIPT_PRICE_LABEL}`}
+        />
+
+        <ShareButtons
+          className="mt-5"
+          lessonTitle={current?.kind === "lesson" ? current.title : null}
+          level={current?.kind === "lesson" ? (current.level ?? level) : null}
         />
 
         {status === "offline" || status === "reconnecting" ? (

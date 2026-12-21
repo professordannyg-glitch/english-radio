@@ -137,6 +137,32 @@ export const scriptRequests = pgTable(
   (t) => [index("script_requests_created_at_idx").on(t.createdAt), index("script_requests_email_idx").on(t.email)],
 );
 
+/** One timed transcript line (mirrors TranscriptLine in lib/transcript.ts; kept here so plain-Node scripts can import the schema). */
+export interface StoredTranscriptLine {
+  startSec: number;
+  endSec: number;
+  speaker: string | null;
+  en: string;
+  pt: string | null;
+}
+
+/** A lesson's script with timed lines for the live transcript (CLAUDE.md §18). Deleted with its asset. */
+export const lessonTranscripts = pgTable("lesson_transcripts", {
+  assetId: uuid("asset_id")
+    .primaryKey()
+    .references(() => assets.id, { onDelete: "cascade" }),
+  /** Timed lines as aired (exact times where the script had them, estimates elsewhere). */
+  lines: jsonb("lines").$type<StoredTranscriptLine[]>().notNull(),
+  /** The text the owner pasted, kept so the Studio editor shows it again. */
+  source: text("source").notNull(),
+  /** Hash of `lines`; the player's cache key. */
+  version: text("version").notNull(),
+  hasPortuguese: boolean("has_portuguese").notNull().default(false),
+  /** How many lines got estimated times (no timestamp in the script). */
+  estimatedLines: integer("estimated_lines").notNull().default(0),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const listenHeartbeats = pgTable(
   "listen_heartbeats",
   {
@@ -156,3 +182,4 @@ export type TemplateSegment = typeof templateSegments.$inferSelect;
 export type DayOverride = typeof dayOverrides.$inferSelect;
 export type StationDay = typeof stationDays.$inferSelect;
 export type ScriptRequest = typeof scriptRequests.$inferSelect;
+export type LessonTranscript = typeof lessonTranscripts.$inferSelect;

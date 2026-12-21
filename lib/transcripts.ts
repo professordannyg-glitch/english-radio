@@ -1,0 +1,54 @@
+// Server side of the live transcript (CLAUDE.md §18). Listener reads go through the data cache and the CDN, never
+// straight to Neon (§4). Any failure (e.g. the table not migrated yet) returns "no transcript": playback never depends on it.
+import { unstable_cache } from "next/cache";
+import { eq, inArray } from "drizzle-orm";
+import { getDb, schema } from "@/lib/db";
+import { serverEnv } from "@/lib/env";
+import type { TranscriptLine } from "@/lib/transcript";
+
+export const TRANSCRIPT_TAG = "transcripts";
+
+export interface PublicTranscript {
+  assetId: string;
+  version: string;
+  lines: TranscriptLine[];
+}
+
+/** Transcript versions for the given assets (called inside the cached day build). {} on any error. */
+export async function transcriptVersions(assetIds: readonly string[]): Promise<Record<string, string>> {
+  if (assetIds.length === 0) return {};
+  try {
+    const rows = await getDb()
+      .select({ assetId: schema.lessonTranscripts.assetId, version: schema.lessonTranscripts.version })
+      .from(schema.lessonTranscripts)
+      .where(inArray(schema.lessonTranscripts.assetId, [...assetIds]));
+    return Object.fromEntries(rows.map((r) => [r.assetId, r.version]));
+  } catch (error) {
+    console.error("[transcripts] versions unavailable:", error instanceof Error ? error.message : error);
+    return {};
+  }
+}
+
+async function loadTranscript(assetId: string): Promise<PublicTranscript | null> {
+  const [row] = await getDb()
+    .select({ assetId: schema.lessonTranscripts.assetId, version: schema.lessonTranscripts.version, lines: schema.lessonTranscripts.lines })
+    .from(schema.lessonTranscripts)
+    .where(eq(schema.lessonTranscripts.assetId, assetId))
+    .limit(1);
+  return row ?? null;
+}
+
+const cachedTranscript = unstable_cache(loadTranscript, ["lesson-transcript-v1", serverEnv.deploymentId()], {
+  tags: [TRANSCRIPT_TAG],
+  revalidate: 6 * 3600,
+});
+
+/** A lesson's transcript for listeners; null when it has none or anything fails. */
+export async function getTranscript(assetId: string): Promise<PublicTranscript | null> {
+  try {
+    return await cachedTranscript(assetId);
+  } catch (error) {
+    console.error("[transcripts] could not load:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}

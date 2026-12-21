@@ -44,11 +44,16 @@ app/
   api/now/route.ts       time sync + schedule version (reads the cache only; see §4)
   api/schedule/route.ts  the whole day for the player (CDN-cached when ?v= matches)
   api/upload/route.ts    Blob client-upload tokens (admin only)
+  api/transcript/route.ts a lesson's timed transcript (CDN-cached when ?v= matches; §18)
+  studio/transcripts/    paste/upload lesson scripts (§18)
 components/ ui/ player/ studio/
 lib/
   scheduler.ts (+ test)  THE ONLY place with scheduling / date math (pure)
   timeline.ts (+ test)   pure timeline-builder helpers
   library.ts (+ test)    pure library helpers
+  transcript.ts (+ test) pure transcript helpers: parse, timing estimate, clock sync, language modes (§18)
+  transcripts.ts         cached transcript reads (tag "transcripts")
+  share.ts (+ test)      plain social share links (§18)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
 drizzle/                 migrations
@@ -252,6 +257,21 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Owner notifications by email: NOT enabled** (no email service configured). To enable: create a free Resend account, verify a sending domain, add `RESEND_API_KEY` and `NOTIFY_EMAIL` on Vercel, then add a send call in `createScriptRequest` (owner OK needed: it's a new service).
 - **Tests:** `lib/script-requests.test.ts` (validation, honeypot, reference codes, payment note, PayPal link, status changes).
 
+## 18. Live transcript, language toggle and sharing (owner request, 21 Dec 2026)
+
+> **Free only and never breaks playback.** No translation APIs, no runtime AI, no paid service, no share SDKs. The transcript is display-only: it never touches the audio element, and every failure path just hides it.
+
+1. **Data:** table `lesson_transcripts` (migration `0010_lesson_transcripts`): `asset_id` (PK, FK cascade: deleting the lesson deletes its script), `lines` jsonb `[{ startSec, endSec, speaker, en, pt }]` (seconds into the lesson's audio file), `source` (the pasted text, shown again in the editor), `version` (FNV hash of `lines`), `has_portuguese`, `estimated_lines`, `updated_at`.
+2. **Script format** (`parseScript` in `lib/transcript.ts`): one spoken line per line: `[0:12.5 - 0:15] Denny: Good morning! | Bom dia!`. Timestamps (square brackets, m:ss / h:mm:ss / seconds, end optional), `Speaker:` and the Portuguese (after `|`, or on the next line starting with `PT:`) are optional; `#` lines and blank lines are ignored; a JSON list of `{ start, end, speaker, en, pt }` also works. Limits: 200 000 characters, 2 000 lines.
+3. **Timing** (`timeLines`): exact timestamps are kept; lines without a start share the time between the nearest timestamps (or 0 / the audio's end) **in proportion to their English length** (floor 12 characters). Times must go forward, start before the audio ends, and end after they start, else a clear error with the line number. The server re-times on save from the asset's real `durationSec` (never trusts the browser). "Write times into the script" (`formatScript`) puts the estimates into the text for hand correction.
+4. **Delivery (§4 rule kept):** the cached day (`lib/station.ts`, key `day-schedule-v5-transcripts`) carries only `transcripts: { assetId → version }` (`attachTranscripts`, which returns segments and audio untouched); `transcriptVersions()` returns `{}` on any error (e.g. table not migrated), so the day still builds. The lines come from `/api/transcript?id=&v=` (data cache tag `transcripts`; immutable CDN cache when `v` matches). Saving or removing a script revalidates `transcripts` and `schedule`, so players see it within one 15 s sync.
+5. **Sync:** `liveAudioPosition(segments, audio, nowUTCms, epoch)` = the same day-clock math the player uses to seek (`dayClock` → `findSegmentIndex` → `audioOffsetSec`, loops included), with the server-corrected clock. The current line is the last line that started (`lineIndexAt`; it stays lit through a pause in speech). It never reads `audio.currentTime`, so pause/resume, reload and every listener agree on the line at the same second. The transcript keeps following the clock while paused (like the progress line).
+6. **Player** (`components/player/live-transcript.tsx`, directly under the "Now playing" title, since the card has no cover art): previous line faded, current highlighted (`aria-current`), next visible, scrolled inside its own fixed-height box (never scrolls the page; reduced motion = instant). Renders nothing for an asset without a transcript, while loading, or if the fetch fails.
+7. **Language toggle:** EN / EN + PT / PT (`TRANSCRIPT_MODES`). Default from `navigator.language`: Portuguese (`pt*`) → EN + PT, others → EN; a choice is saved in `localStorage` (`pdr.transcriptMode`). Portuguese comes **only** from the stored `pt` lines; a PT-only view shows English for an untranslated line. A lesson with **no Portuguese lines** shows English only and hides the toggle (`effectiveMode`).
+8. **Sharing** (`components/listener/share-buttons.tsx`, `lib/share.ts`): WhatsApp (`wa.me/?text=`), Facebook (`facebook.com/sharer/sharer.php?u=`), X (`x.com/intent/tweet?text=&url=`), Copy link. Shares the station URL (`location.origin/`) with the lesson on air and its level, e.g. `"Greetings" · Beginner (A1)`; between lessons, the station only.
+9. **Studio → Transcripts** (`app/studio/transcripts`, `components/studio/transcript-editor.tsx`): lessons grouped by level with a status chip (lines, EN / EN + PT, how many estimated); per lesson: paste or upload `.txt` / `.json`, live preview with times, Save (server action `saveTranscript`, `requireAdmin`), Remove (with confirmation).
+10. **Tests:** `lib/transcript.test.ts` (sync: same line for everyone, pause/resume/reload, equals the player's seek math, looping beds; language defaults, saved choice, fallbacks; missing transcript leaves segments/audio untouched; parsing, timing estimates, errors, round trip, versions) and `lib/share.test.ts` (links, encoding, level labels).
+
 ---
 
 ## 12. Current state
@@ -278,7 +298,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Script requests (19 Dec 2026):** see §15.
 - **Weekdays per level (20 Dec 2026):** see §16; migration `0006_lesson_days`.
 - **12-hour cycle (20 Dec 2026):** see §17; migration `0009_twelve_hour_cycle`.
-- **Tests:** 119 passing (scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Live transcript + sharing (21 Dec 2026):** see §18; migration `0010_lesson_transcripts`. Not yet checked in a browser with real lesson audio (needs a lesson with a saved script on the live site); owner step PROGRESS 5.5.
+- **Tests:** 146 passing (transcript + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

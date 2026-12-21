@@ -17,6 +17,7 @@ async function logout() {
 const nav = [
   { href: "/studio/library", label: "Library" },
   { href: "/studio/timeline", label: "Timeline" },
+  { href: "/studio/transcripts", label: "Transcripts" },
   { href: "/studio/requests", label: "Script Requests" },
 ];
 

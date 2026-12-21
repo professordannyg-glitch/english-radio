@@ -41,6 +41,13 @@
 - [x] 3.4 PWA manifest + static branded icons; accessibility checks (contrast, labels, heading name, lang); no layout shift. Lighthouse CLI could not launch Edge on this PC: run Lighthouse on the deployed site
 - [x] 3.5 build / lint / test green → commit → CLAUDE.md current state
 
+## L5 — Live transcript + sharing (21 Dec 2026, CLAUDE.md §18)
+- [x] 5.1 `lesson_transcripts` table (migration `0010`), pure `lib/transcript.ts` (parse, estimate timing, clock sync, language modes)
+- [x] 5.2 Player: scrolling transcript under "Now playing" (EN / EN + PT / PT, device-language default), share buttons (WhatsApp, Facebook, X, copy link)
+- [x] 5.3 Studio → Transcripts: paste/upload script per lesson, preview, estimated times, save/remove
+- [x] 5.4 Tests (sync, language toggle, missing transcript, sharing, no playback change); build / lint / test green
+- [ ] 5.5 Owner: paste the first lesson scripts in Studio → Transcripts and check the scroll on a phone
+
 ## Cut or postponed (no harm to the listener experience at launch)
 - **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.
 - **Cut for now:** the per-listener analytics heartbeat. It writes to Neon for every listener and would burn the free compute; add a cheap aggregate counter later if wanted.
