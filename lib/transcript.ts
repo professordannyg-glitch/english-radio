@@ -126,6 +126,150 @@ export function transcriptWindow<T extends Pick<TranscriptLine, "startSec">>(
 }
 
 // ---------------------------------------------------------------------------
+// Highlight timing: the line lights up when its voice starts, never before (owner rule, 21 Dec 2026)
+// ---------------------------------------------------------------------------
+
+/**
+ * Default wait after a line's (estimated) start before it lights up: the short breath between speakers plus the
+ * decoder/speaker delay. A lesson can add its own offset with "# sync: +0.8" (see shiftLines).
+ */
+export const HIGHLIGHT_DELAY_SEC = 0.4;
+/** A voice onset this much before a line's estimate starts that line (estimates can run late as well as early). */
+export const VOICE_EARLY_SEC = 1.5;
+/** Longest wait for the voice after a line's estimate; then the line lights up anyway (missed onset, music under speech). */
+export const VOICE_WAIT_SEC = 2.5;
+/** Silence this long, then sound, counts as a new spoken line starting. */
+export const VOICE_MIN_SILENCE_SEC = 0.3;
+/** Level (RMS, 0–1) below which the audio counts as silence. */
+export const VOICE_SILENCE_LEVEL = 0.02;
+/** Sound with no silence for this long (music under the voice) means onsets can't be found: fall back to estimates. */
+export const VOICE_CONTINUOUS_SEC = 20;
+
+/**
+ * The position the listener actually hears: the audio element's time while it is playing this lesson (minus the
+ * output latency), else the station day clock (paused, loading, not started). The player keeps the audio within 1.5 s
+ * of the clock, so listeners still agree, and each one sees the line they are hearing.
+ */
+export function heardPosition(input: {
+  clockOffsetSec: number;
+  audioOffsetSec: number | null;
+  playing: boolean;
+  latencySec?: number;
+}): { offsetSec: number; heard: boolean } {
+  if (input.playing && input.audioOffsetSec !== null && Number.isFinite(input.audioOffsetSec)) {
+    return { offsetSec: Math.max(0, input.audioOffsetSec - Math.max(0, input.latencySec ?? 0)), heard: true };
+  }
+  return { offsetSec: input.clockOffsetSec, heard: false };
+}
+
+/**
+ * Finds where spoken lines start in the audio being heard: sound after at least VOICE_MIN_SILENCE_SEC of silence.
+ * Positions are seconds into the lesson file, so they stay valid after a pause, a seek or a re-sync; only the
+ * silence tracking restarts when the position jumps. Pure: the player feeds it analyser levels.
+ */
+export class VoiceOnsets {
+  readonly onsets: number[] = [];
+  private quietSince: number | null = null;
+  private loud = false;
+  private lastPos: number | null = null;
+  private loudSince: number | null = null;
+
+  constructor(
+    private readonly silenceLevel = VOICE_SILENCE_LEVEL,
+    private readonly minSilenceSec = VOICE_MIN_SILENCE_SEC,
+  ) {}
+
+  /** One level sample (RMS 0–1) at a position in the file. */
+  feed(positionSec: number, level: number): void {
+    if (this.lastPos !== null && (positionSec < this.lastPos || positionSec - this.lastPos > 1)) {
+      // Seek or stall: whatever silence we were measuring is unknown now.
+      this.quietSince = null;
+      this.loud = level >= this.silenceLevel;
+      this.loudSince = this.loud ? positionSec : null;
+    }
+    this.lastPos = positionSec;
+    if (level < this.silenceLevel) {
+      if (this.loud || this.quietSince === null) this.quietSince = positionSec;
+      this.loud = false;
+      this.loudSince = null;
+      return;
+    }
+    if (this.loudSince === null) this.loudSince = positionSec;
+    if (!this.loud && this.quietSince !== null && positionSec - this.quietSince >= this.minSilenceSec) {
+      const last = this.onsets.at(-1);
+      if (last === undefined || positionSec > last) this.onsets.push(positionSec);
+      else if (!this.onsets.includes(positionSec)) {
+        this.onsets.push(positionSec);
+        this.onsets.sort((a, b) => a - b);
+      }
+      if (this.onsets.length > 400) this.onsets.splice(0, this.onsets.length - 400);
+    }
+    this.loud = true;
+  }
+
+  /** False while the audio has had no silence for VOICE_CONTINUOUS_SEC (e.g. music under the voice): onsets can't be trusted. */
+  usable(positionSec: number): boolean {
+    return this.loudSince === null || positionSec - this.loudSince <= VOICE_CONTINUOUS_SEC;
+  }
+
+  reset(): void {
+    this.onsets.length = 0;
+    this.quietSince = null;
+    this.loud = false;
+    this.lastPos = null;
+    this.loudSince = null;
+  }
+}
+
+/**
+ * When each line lights up. Without voice information: its start + delay. With onsets heard near the position: the
+ * first voice onset from VOICE_EARLY_SEC before its start (after the previous line lit up), or VOICE_WAIT_SEC after its
+ * start if no voice was heard. So a line never lights up before its own voice starts, and never waits for ever.
+ */
+export function highlightTimes(
+  lines: readonly Pick<TranscriptLine, "startSec">[],
+  onsets: readonly number[],
+  useVoice: boolean,
+  delaySec = HIGHLIGHT_DELAY_SEC,
+): number[] {
+  const times: number[] = [];
+  let prev = -Infinity;
+  let k = 0;
+  for (const line of lines) {
+    let t = line.startSec + delaySec;
+    if (useVoice) {
+      const earliest = line.startSec - VOICE_EARLY_SEC;
+      while (k < onsets.length && (onsets[k]! < earliest || onsets[k]! <= prev)) k++;
+      const o = onsets[k];
+      if (o !== undefined && o <= line.startSec + VOICE_WAIT_SEC) {
+        t = o;
+        k++;
+      } else t = line.startSec + VOICE_WAIT_SEC;
+    }
+    t = Math.max(t, prev); // lines light up in order
+    times.push(t);
+    prev = t;
+  }
+  return times;
+}
+
+/**
+ * The highlighted line at a position: the last line whose highlight time has come (-1 before the first).
+ * `voice` = the onsets heard while the audio plays (with a working analyser): lines wait for their voice. Without it
+ * (paused, no analyser) this is lineIndexAt shifted by the delay, so pause, resume and reload agree for everyone.
+ */
+export function highlightIndexAt(
+  lines: readonly Pick<TranscriptLine, "startSec">[],
+  offsetSec: number,
+  voice: { readonly onsets: readonly number[] } | null = null,
+  delaySec = HIGHLIGHT_DELAY_SEC,
+): number {
+  if (!voice) return lineIndexAt(lines, offsetSec - delaySec);
+  const times = highlightTimes(lines, voice.onsets, true, delaySec);
+  return lineIndexAt(times.map((t) => ({ startSec: t })), offsetSec);
+}
+
+// ---------------------------------------------------------------------------
 // Live-window delivery: listeners get only the lines around the live moment, never the whole script
 // (complete scripts are sold, §15). The server serves a chunk only while its lesson is on air.
 // ---------------------------------------------------------------------------
@@ -220,7 +364,19 @@ export function formatTime(sec: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
 }
 
-type ParseResult = { ok: true; lines: DraftLine[] } | { ok: false; error: string };
+type ParseResult = { ok: true; lines: DraftLine[]; syncOffsetSec?: number } | { ok: false; error: string };
+
+/** Per-lesson sync offset limits (seconds), from a "# sync: +0.8" line in the script. */
+export const MAX_SYNC_OFFSET_SEC = 10;
+const SYNC_LINE = /^#\s*sync\s*[:=]?\s*([+-]?\d+(?:[.,]\d+)?)\s*(?:s|sec|seconds?)?\s*$/i;
+
+/** Reads a "# sync: +0.8" line: shifts every line of this lesson by that many seconds (later when positive). */
+export function parseSyncLine(line: string): number | null {
+  const m = line.trim().match(SYNC_LINE);
+  if (!m) return null;
+  const n = Number(m[1]!.replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
 
 function clean(text: unknown): string {
   return typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
@@ -251,15 +407,20 @@ function parseJsonScript(text: string): ParseResult {
       sourceLine: i + 1,
     });
   }
-  return { ok: true, lines };
+  const sync = (data as { syncOffsetSec?: unknown })?.syncOffsetSec;
+  if (sync !== undefined && (typeof sync !== "number" || !Number.isFinite(sync) || Math.abs(sync) > MAX_SYNC_OFFSET_SEC)) {
+    return { ok: false, error: `"syncOffsetSec" must be a number of seconds between -${MAX_SYNC_OFFSET_SEC} and ${MAX_SYNC_OFFSET_SEC}.` };
+  }
+  return { ok: true, lines, ...(typeof sync === "number" && sync !== 0 ? { syncOffsetSec: sync } : {}) };
 }
 
 /**
  * Reads a script. One line per spoken line:
  *   [0:12.5 - 0:15] Denny: Good morning! | Bom dia!
  * Timestamps (in square brackets), the speaker and the Portuguese part are optional. The Portuguese may also go on
- * the next line, starting with "PT:". Blank lines and lines starting with "#" are ignored. A JSON list of
- * { start, end, speaker, en, pt } is accepted too.
+ * the next line, starting with "PT:". Blank lines and lines starting with "#" are ignored, except "# sync: +0.8",
+ * which moves every line of the lesson that many seconds later (negative = earlier) to match the voice. A JSON list
+ * of { start, end, speaker, en, pt } (or { syncOffsetSec, lines: [...] }) is accepted too.
  */
 export function parseScript(text: string): ParseResult {
   if (text.length > MAX_SCRIPT_CHARS) return { ok: false, error: `The script is too long (over ${MAX_SCRIPT_CHARS.toLocaleString("en")} characters).` };
@@ -274,9 +435,18 @@ export function parseScript(text: string): ParseResult {
 
 function parsePlainScript(text: string): ParseResult {
   const lines: DraftLine[] = [];
+  let syncOffsetSec = 0;
   for (const [i, rawLine] of text.split(/\r?\n/).entries()) {
     let rest = rawLine.trim();
-    if (!rest || rest.startsWith("#")) continue;
+    if (rest.startsWith("#")) {
+      const sync = parseSyncLine(rest);
+      if (sync !== null) {
+        if (Math.abs(sync) > MAX_SYNC_OFFSET_SEC) return { ok: false, error: `Line ${i + 1}: the sync offset must be between -${MAX_SYNC_OFFSET_SEC} and ${MAX_SYNC_OFFSET_SEC} seconds.` };
+        syncOffsetSec = sync;
+      }
+      continue;
+    }
+    if (!rest) continue;
 
     const alone = takePause(rest);
     if (alone.pause && !alone.text) {
@@ -321,7 +491,7 @@ function parsePlainScript(text: string): ParseResult {
     lines.push({ startSec, endSec, speaker, en, pt, ...(pause ? { pause } : {}), sourceLine: i + 1 });
   }
   if (lines.length === 0) return { ok: false, error: "No lines found in the script." };
-  return { ok: true, lines };
+  return { ok: true, lines, ...(syncOffsetSec ? { syncOffsetSec } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -412,10 +582,28 @@ export function timeLines(
   return { ok: true, lines, estimated };
 }
 
+/**
+ * Moves every line by the lesson's sync offset (seconds; positive = later), kept inside the audio and in order.
+ * Used for audio whose voice starts later than the script times say (an intro, a slow start).
+ */
+export function shiftLines(lines: readonly TranscriptLine[], offsetSec: number, audioDurationSec: number): TranscriptLine[] {
+  if (!offsetSec) return [...lines];
+  const last = Math.max(0, audioDurationSec - 0.01);
+  return lines.map((l) => {
+    const startSec = round(Math.min(last, Math.max(0, l.startSec + offsetSec)));
+    const endSec = round(Math.min(audioDurationSec, Math.max(startSec, l.endSec + offsetSec)));
+    return { ...l, startSec, endSec };
+  });
+}
+
 /** Parse + time in one step (used by the Studio preview and by the save action on the server). */
 export function prepareTranscript(text: string, audioDurationSec: number) {
   const parsed = parseScript(text);
-  return parsed.ok ? timeLines(parsed.lines, audioDurationSec) : parsed;
+  if (!parsed.ok) return parsed;
+  const timed = timeLines(parsed.lines, audioDurationSec);
+  if (!timed.ok) return timed;
+  const syncOffsetSec = parsed.syncOffsetSec ?? 0;
+  return { ...timed, lines: shiftLines(timed.lines, syncOffsetSec, audioDurationSec), syncOffsetSec };
 }
 
 /** Writes timed lines back as script text, so estimated times can be checked and corrected by hand. */

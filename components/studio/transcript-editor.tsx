@@ -72,7 +72,9 @@ export function TranscriptEditor({ lesson, className }: Props) {
           One spoken line per line. Optional: <code>[start - end]</code> or <code>[start]</code> in square brackets (m:ss or seconds),{" "}
           <code>Speaker:</code>, and the Portuguese after <code>|</code> or on the next line starting with <code>PT:</code>. Lines without times
           share the time between the nearest timestamps by length; <code>[repeat]</code> or <code>[pause to repeat]</code> adds the
-          listener&apos;s turn to say it back, <code>[pause to answer]</code> about 6 seconds. Lines starting with <code>#</code> are ignored. A JSON list of{" "}
+          listener&apos;s turn to say it back, <code>[pause to answer]</code> about 6 seconds. Lines starting with <code>#</code> are ignored,
+          except <code># sync: +0.8</code>: if the highlight on the radio comes before the voice, this moves every line of the lesson
+          that many seconds later (a minus number moves them earlier). A JSON list of{" "}
           <code>{`{ "start", "end", "speaker", "en", "pt" }`}</code> also works.
         </p>
         <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 text-xs text-foreground">{EXAMPLE}</pre>
@@ -128,6 +130,7 @@ export function TranscriptEditor({ lesson, className }: Props) {
           <p className="text-sm text-muted-foreground">
             Preview: {preview.lines.length} lines
             {preview.estimated ? `, ${preview.estimated} with estimated times` : ", all timed"}
+            {preview.syncOffsetSec ? `, moved ${preview.syncOffsetSec > 0 ? "+" : ""}${preview.syncOffsetSec} s by "# sync"` : ""}
             {hasPortuguese(preview.lines) ? ", with Portuguese" : ", English only (listeners won't see the language switch)"}.
           </p>
           <ol className="mt-2 max-h-80 divide-y divide-border overflow-y-auto rounded-xl border border-border text-sm">

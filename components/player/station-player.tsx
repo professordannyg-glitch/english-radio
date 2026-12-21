@@ -6,7 +6,7 @@ import type { NowResponse } from "@/app/api/now/route";
 import { FrequencyLine } from "@/components/player/frequency-line";
 import { LiveTranscript } from "@/components/player/live-transcript";
 import { ShareButtons } from "@/components/listener/share-buttons";
-import { liveAudioPosition } from "@/lib/transcript";
+import { heardPosition, liveAudioPosition } from "@/lib/transcript";
 import { TodayList } from "@/components/player/today-list";
 import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
@@ -89,12 +89,35 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     offsetMs.current = serverNowUTCms - Date.now();
   }, [serverNowUTCms]);
 
-  /** Live position in the current audio file from the day clock only (pause, resume and reload give the same answer). */
+  /**
+   * Position for the transcript: what this listener hears while the audio plays this segment (minus the output
+   * latency), else the day clock (paused, loading, reload), so the highlight follows the voice, never runs ahead of it.
+   */
   const transcriptLive = useCallback(() => {
     const sch = scheduleRef.current;
     const live = liveAudioPosition(sch.segments, sch.audio, Date.now() + offsetMs.current, epochUTCms);
-    return live ? { assetId: live.segment.assetId, offsetSec: live.offsetSec } : null;
+    if (!live) return null;
+    const audio = audioRef.current;
+    const playing = !!audio && !audio.paused && !audio.seeking && audio.readyState >= 3 && playingIdRef.current === live.segment.id && !live.segment.loop;
+    const ctx = audioCtxRef.current;
+    const latencySec = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0;
+    const pos = heardPosition({ clockOffsetSec: live.offsetSec, audioOffsetSec: playing ? audio.currentTime : null, playing, latencySec });
+    return { assetId: live.segment.assetId, ...pos };
   }, [epochUTCms]);
+
+  /** RMS level of what plays now (0–1), from the analyser; null without one (no CORS) or while paused. */
+  const levelBuf = useRef<Float32Array<ArrayBuffer> | null>(null);
+  const transcriptLevel = useCallback(() => {
+    const analyser = analyserRef.current;
+    const audio = audioRef.current;
+    if (!analyser || !audio || audio.paused) return null;
+    if (!levelBuf.current || levelBuf.current.length !== analyser.fftSize) levelBuf.current = new Float32Array(analyser.fftSize);
+    const buf = levelBuf.current;
+    analyser.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const v of buf) sum += v * v;
+    return Math.sqrt(sum / buf.length);
+  }, []);
 
   const current: Segment | undefined = schedule.segments[view.index];
   const next: Segment | null = schedule.segments[view.index + 1] ?? schedule.nextDayFirst;
@@ -368,6 +391,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           assetId={current?.assetId ?? null}
           version={(current && schedule.transcripts?.[current.assetId]) ?? null}
           getLive={transcriptLive}
+          getLevel={transcriptLevel}
         />
 
         <FrequencyLine

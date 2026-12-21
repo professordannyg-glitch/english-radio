@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { audioOffsetSec, dayClock, findSegmentIndex, type Segment } from "@/lib/scheduler";
 import {
   ANSWER_PAUSE_SEC,
+  HIGHLIGHT_DELAY_SEC,
+  VOICE_WAIT_SEC,
+  VoiceOnsets,
+  heardPosition,
+  highlightIndexAt,
+  highlightTimes,
+  parseSyncLine,
+  shiftLines,
   TRANSCRIPT_CHUNK_SEC,
   attachTranscripts,
   chunkAllowed,
@@ -381,5 +389,165 @@ describe("no free full scripts: listeners get only the live window", () => {
     expect(merged.map((l) => l.startSec)).toEqual([...new Set(merged.map((l) => l.startSec))].sort((a, b) => a - b));
     expect(merged[0]!.startSec).toBe(60);
     expect(merged.at(-1)!.startSec).toBe(295);
+  });
+});
+
+
+// ---------------------------------------------------------------------------
+// HIGHLIGHT FOLLOWS THE VOICE (owner rule, 21 Dec 2026): a line lights up when its sentence starts being spoken,
+// together with its Portuguese, never before. Simulates the audio a listener hears against the highlighted line.
+// ---------------------------------------------------------------------------
+
+/** Real speech in a lesson file: [start, end] of each spoken line, with silence between (a 3 s intro before the first). */
+const SPOKEN: [number, number][] = [
+  [3, 5.2],
+  [5.8, 9.5],
+  [10.4, 11.6],
+  [12.3, 17.9],
+  [18.6, 20.1],
+  [26.5, 29], // after a 6 s "pause to answer"
+  [29.7, 33],
+];
+const lineAt = (startSec: number, i: number): TranscriptLine => ({ startSec, endSec: startSec + 1, speaker: null, en: `Line ${i}`, pt: `Linha ${i}` });
+/** Estimates as the importer makes them, here off by `errorSec` (negative = early, the bug seen live). */
+const estimated = (errorSec: number) => SPOKEN.map(([s], i) => lineAt(Math.max(0, s + errorSec), i));
+const levelAt = (pos: number) => (SPOKEN.some(([a, b]) => pos >= a && pos < b) ? 0.2 : 0.002);
+const spokenIndexAt = (pos: number) => SPOKEN.reduce((n, [a], i) => (pos >= a ? i : n), -1);
+
+/** Plays the audio from `from` to `to` (40 ms level samples, 100 ms highlight ticks); returns [position, index] per tick. */
+function play(lines: TranscriptLine[], voice: VoiceOnsets | null, from: number, to: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let ms = Math.round(from * 1000); ms <= to * 1000; ms += 20) {
+    const pos = ms / 1000;
+    if (voice && ms % 40 === 0) voice.feed(pos, levelAt(pos));
+    if (ms % 100 === 0) out.push([pos, highlightIndexAt(lines, pos, voice && voice.usable(pos) ? voice : null)]);
+  }
+  return out;
+}
+
+describe("HIGHLIGHT FOLLOWS THE VOICE", () => {
+  it("never lights a line before its voice starts, even when the estimates run early (the live bug)", () => {
+    for (const error of [-0.5, -1, -1.5, -2]) {
+      const voice = new VoiceOnsets();
+      for (const [pos, index] of play(estimated(error), voice, 0, 34)) {
+        if (index >= 0) expect(pos, `error ${error}s, line ${index} at ${pos}`).toBeGreaterThanOrEqual(SPOKEN[index]![0]);
+      }
+    }
+  });
+
+  it("lights each line within a tick of its voice starting, when estimates are early or late", () => {
+    for (const error of [-1.5, -0.8, 0, 0.7, 1.4]) {
+      const ticks = play(estimated(error), new VoiceOnsets(), 0, 34);
+      SPOKEN.forEach(([start], i) => {
+        const first = ticks.find(([, idx]) => idx >= i)!;
+        expect(first[0] - start, `error ${error}s, line ${i}`).toBeLessThanOrEqual(0.15);
+        expect(first[0]).toBeGreaterThanOrEqual(start);
+      });
+    }
+  });
+
+  it("the highlighted line is the one being spoken, with its Portuguese", () => {
+    const lines = estimated(-1);
+    const ticks = play(lines, new VoiceOnsets(), 0, 34);
+    const wrong = ticks.filter(([pos, idx]) => idx !== spokenIndexAt(pos) && Math.abs(pos - SPOKEN[Math.max(0, spokenIndexAt(pos))]![0]) > 0.15);
+    expect(wrong).toEqual([]);
+    const [, idx] = ticks.find(([pos]) => pos >= 13)!;
+    expect(lineTexts(lines[idx]!, "en-pt")).toEqual({ primary: "Line 3", secondary: "Linha 3" });
+  });
+
+  it("music under the voice (no silences for 20 s) falls back to the delayed estimates", () => {
+    const voice = new VoiceOnsets();
+    for (let ms = 0; ms <= 25000; ms += 40) voice.feed(ms / 1000, 0.1);
+    expect(voice.usable(10)).toBe(true);
+    expect(voice.usable(25)).toBe(false);
+    voice.feed(25.04, 0.001);
+    expect(voice.usable(25.04)).toBe(true);
+  });
+
+  it("never waits for ever: a line without a heard onset lights VOICE_WAIT_SEC after its estimate", () => {
+    const lines = [lineAt(0, 0), lineAt(10, 1)];
+    const times = highlightTimes(lines, [0.2], true);
+    expect(times).toEqual([0.2, 10 + VOICE_WAIT_SEC]);
+  });
+
+  it("does not take a short breath inside a sentence (< 0.3 s) as a new line", () => {
+    const voice = new VoiceOnsets();
+    const level = (p: number) => (p < 1 || (p >= 2 && p < 2.2) ? 0.002 : 0.2); // silence, speech, 0.2 s breath, speech
+    for (let ms = 0; ms <= 4000; ms += 40) voice.feed(ms / 1000, level(ms / 1000));
+    expect(voice.onsets).toEqual([1]);
+  });
+
+  it("without an analyser, waits HIGHLIGHT_DELAY_SEC after each start (deterministic for everyone)", () => {
+    const lines = estimated(0);
+    expect(highlightIndexAt(lines, 3 + HIGHLIGHT_DELAY_SEC - 0.01)).toBe(-1);
+    expect(highlightIndexAt(lines, 3 + HIGHLIGHT_DELAY_SEC)).toBe(0);
+    expect(highlightIndexAt(lines, 12.3 + HIGHLIGHT_DELAY_SEC)).toBe(3);
+  });
+
+  it("a per-lesson '# sync' offset moves an early lesson onto the voice", () => {
+    const script = ["# sync: +1.2", "Line zero", "Line one"].join("\n");
+    const plain = prepareTranscript("Line zero\nLine one", 100);
+    const synced = prepareTranscript(script, 100);
+    expect(plain.ok && synced.ok).toBe(true);
+    if (!plain.ok || !synced.ok) return;
+    expect(synced.syncOffsetSec).toBe(1.2);
+    expect(synced.lines.map((l) => l.startSec)).toEqual(plain.lines.map((l) => Math.round((l.startSec + 1.2) * 100) / 100));
+    expect(synced.lines.map((l) => l.en)).toEqual(["Line zero", "Line one"]);
+  });
+
+  it("reads sync lines, refuses silly offsets and keeps shifted lines inside the audio", () => {
+    expect(parseSyncLine("# sync: +0.8")).toBe(0.8);
+    expect(parseSyncLine("#sync -1,5 s")).toBe(-1.5);
+    expect(parseSyncLine("# a comment about sync")).toBeNull();
+    expect(prepareTranscript("# sync: 30\nHello", 100).ok).toBe(false);
+    const json = prepareTranscript(JSON.stringify({ syncOffsetSec: 0.5, lines: [{ en: "Hi" }] }), 10);
+    expect(json.ok && json.lines[0]!.startSec).toBe(0.5);
+    const shifted = shiftLines([lineAt(0, 0), lineAt(99.5, 1)], 2, 100);
+    expect(shifted.map((l) => [l.startSec, l.endSec])).toEqual([[2, 3], [99.99, 100]]);
+    expect(shiftLines([lineAt(0.5, 0), lineAt(3, 1)], -1, 100).map((l) => l.startSec)).toEqual([0, 2]);
+  });
+
+  it("follows the audio being heard, not the clock, while playing (audio 1.2 s behind the clock)", () => {
+    const lines = estimated(0);
+    const clockOffset = 12.3 + HIGHLIGHT_DELAY_SEC + 0.5; // the clock says line 3 has started
+    const heard = heardPosition({ clockOffsetSec: clockOffset, audioOffsetSec: clockOffset - 1.2, playing: true, latencySec: 0.05 });
+    expect(heard).toEqual({ offsetSec: clockOffset - 1.25, heard: true });
+    expect(highlightIndexAt(lines, clockOffset)).toBe(3); // the old behaviour: ahead of the voice
+    expect(highlightIndexAt(lines, heard.offsetSec)).toBe(2); // what the listener hears: line 2 is still being spoken
+  });
+
+  it("paused: follows the day clock, the same line for every listener; resume keeps the heard onsets", () => {
+    const lines = estimated(-1);
+    const voice = new VoiceOnsets();
+    play(lines, voice, 0, 12); // listening
+    const paused = heardPosition({ clockOffsetSec: 20, audioOffsetSec: 11.9, playing: false });
+    expect(paused).toEqual({ offsetSec: 20, heard: false });
+    const pausedIndex = highlightIndexAt(lines, paused.offsetSec, null); // the component passes no voice while not heard
+    expect(pausedIndex).toBe(highlightIndexAt(lines, 20)); // deterministic
+    expect(pausedIndex).toBe(lineIndexAt(lines, 20 - HIGHLIGHT_DELAY_SEC));
+    // Resume: the player re-seeks to live (a jump to 26 s, inside silence); no fake onset from the jump.
+    const before = voice.onsets.length;
+    for (const [pos, index] of play(lines, voice, 26, 34)) {
+      if (index >= 0) expect(pos).toBeGreaterThanOrEqual(SPOKEN[index]![0]);
+    }
+    expect(voice.onsets.slice(before)).toEqual([26.52, 29.72]);
+  });
+
+  it("resuming mid-sentence (a jump into speech) does not invent an onset", () => {
+    const voice = new VoiceOnsets();
+    for (let ms = 0; ms <= 1000; ms += 40) voice.feed(ms / 1000, 0.002);
+    for (let ms = 13000; ms <= 14000; ms += 40) voice.feed(ms / 1000, 0.2); // jump into line 3
+    expect(voice.onsets).toEqual([]);
+  });
+
+  it("reload: two listeners who reload at the same second see the same line, and it is not ahead of the voice", () => {
+    const lines = estimated(-1);
+    const a = new VoiceOnsets();
+    const b = new VoiceOnsets();
+    const ta = play(lines, a, 12, 34);
+    const tb = play(lines, b, 12, 34);
+    expect(ta).toEqual(tb);
+    // Lines already spoken before the reload light at their wait cap; every line after it waits for its own voice.
+    for (const [pos, index] of ta) if (index >= 4) expect(pos).toBeGreaterThanOrEqual(SPOKEN[index]![0]);
   });
 });

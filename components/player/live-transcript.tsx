@@ -6,9 +6,10 @@ import {
   TRANSCRIPT_MODES,
   TRANSCRIPT_MODE_LABELS,
   TRANSCRIPT_MODE_STORAGE_KEY,
+  VoiceOnsets,
   chunkOf,
+  highlightIndexAt,
   initialTranscriptMode,
-  lineIndexAt,
   lineTexts,
   mergeLines,
   type TranscriptLine,
@@ -16,7 +17,9 @@ import {
 } from "@/lib/transcript";
 import { cn } from "@/lib/utils";
 
-const TICK_MS = 200;
+const TICK_MS = 100;
+/** Voice-onset sampling: fine enough to catch the 0.3 s silences between spoken lines. */
+const LEVEL_MS = 40;
 
 /**
  * Lines loaded so far by "id:version" (merged chunks) and which chunks were asked for. The server sends only the lines
@@ -38,17 +41,22 @@ interface Props {
   /** The asset on air and its transcript version (from the day schedule); no version = no transcript. */
   assetId: string | null;
   version: string | null;
-  /** Live position in the current audio file, from the station day clock (never from the audio element). */
-  getLive: () => { assetId: string; offsetSec: number } | null;
+  /**
+   * Position in the current audio file: what the listener hears while the audio plays (heard = true), else the
+   * station day clock (paused, loading), so everyone still sees the same line at the same second.
+   */
+  getLive: () => { assetId: string; offsetSec: number; heard: boolean } | null;
+  /** Audio level (RMS 0–1) from the analyser, or null when there is none; used to light a line when its voice starts. */
+  getLevel?: () => number | null;
   className?: string;
 }
 
 /**
- * Scrolling transcript preview: previous line faded, current line highlighted, next line visible. Follows the day
- * clock, so every listener sees the same line at the same second. Renders nothing when the lesson has no transcript,
+ * Scrolling transcript preview: previous line faded, current line highlighted, next line visible. A line lights up
+ * when its voice starts (audio position + voice onsets), never before; paused, it follows the day clock. Renders nothing when the lesson has no transcript,
  * and nothing it does (fetch errors included) can touch playback.
  */
-export function LiveTranscript({ assetId, version, getLive, className }: Props) {
+export function LiveTranscript({ assetId, version, getLive, getLevel, className }: Props) {
   const key = assetId && version ? `${assetId}:${version}` : null;
   const [lines, setLines] = useState<TranscriptLine[] | null>(() => (key && loaded.get(key)?.lines.length ? loaded.get(key)!.lines : null));
   const [withPt, setWithPt] = useState(() => (key ? (loaded.get(key)?.hasPortuguese ?? false) : false));
@@ -113,22 +121,44 @@ export function LiveTranscript({ assetId, version, getLive, className }: Props) 
         });
     };
 
+    // Voice onsets of this lesson as heard here (positions in the file, so they survive pause, seek and re-sync).
+    const voice = new VoiceOnsets();
+    let lastOffset = -Infinity;
+    let lastIndex = -1;
+    let levelSeen = false; // the analyser gives real levels (not all zeros)
+
     const update = () => {
       const live = getLive();
       if (!live || live.assetId !== assetId) {
+        lastIndex = -1;
         setIndex(-1);
         return;
       }
       request(chunkOf(live.offsetSec));
-      setIndex(lineIndexAt(entry.lines, live.offsetSec));
+      const listening = live.heard && levelSeen && voice.usable(live.offsetSec);
+      let next = highlightIndexAt(entry.lines, live.offsetSec, listening ? voice : null);
+      // Never step back while time moves forward (e.g. voice tracking switching on); a real jump back re-syncs.
+      if (next < lastIndex && live.offsetSec >= lastOffset - 0.5) next = lastIndex;
+      lastOffset = live.offsetSec;
+      lastIndex = next;
+      setIndex(next);
+    };
+    const sample = () => {
+      const live = getLive();
+      const level = getLevel?.() ?? null;
+      if (!live || live.assetId !== assetId || !live.heard || level === null) return;
+      if (level > 0) levelSeen = true;
+      voice.feed(live.offsetSec, level);
     };
     update();
     const id = window.setInterval(update, TICK_MS);
+    const levelId = getLevel ? window.setInterval(sample, LEVEL_MS) : 0;
     return () => {
       window.clearInterval(id);
+      if (levelId) window.clearInterval(levelId);
       ctrl.abort();
     };
-  }, [key, assetId, version, getLive]);
+  }, [key, assetId, version, getLive, getLevel]);
 
   // Keep the current line centred inside the box (scrolls the box only, never the page).
   useEffect(() => {
