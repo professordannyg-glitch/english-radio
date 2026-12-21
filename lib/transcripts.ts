@@ -12,6 +12,8 @@ export interface PublicTranscript {
   assetId: string;
   version: string;
   lines: TranscriptLine[];
+  /** How many lines have estimated times; 0 = every line starts at a time measured from the audio or typed in. */
+  estimatedLines: number;
 }
 
 /** Transcript versions for the given assets (called inside the cached day build). {} on any error. */
@@ -31,14 +33,19 @@ export async function transcriptVersions(assetIds: readonly string[]): Promise<R
 
 async function loadTranscript(assetId: string): Promise<PublicTranscript | null> {
   const [row] = await getDb()
-    .select({ assetId: schema.lessonTranscripts.assetId, version: schema.lessonTranscripts.version, lines: schema.lessonTranscripts.lines })
+    .select({
+      assetId: schema.lessonTranscripts.assetId,
+      version: schema.lessonTranscripts.version,
+      lines: schema.lessonTranscripts.lines,
+      estimatedLines: schema.lessonTranscripts.estimatedLines,
+    })
     .from(schema.lessonTranscripts)
     .where(eq(schema.lessonTranscripts.assetId, assetId))
     .limit(1);
   return row ?? null;
 }
 
-const cachedTranscript = unstable_cache(loadTranscript, ["lesson-transcript-v1", serverEnv.deploymentId()], {
+const cachedTranscript = unstable_cache(loadTranscript, ["lesson-transcript-v2", serverEnv.deploymentId()], {
   tags: [TRANSCRIPT_TAG],
   revalidate: 6 * 3600,
 });

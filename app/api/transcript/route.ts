@@ -18,6 +18,8 @@ export interface TranscriptChunkResponse {
   chunk: number;
   /** Whether the whole transcript has Portuguese (so the language toggle doesn't flicker between chunks). */
   hasPortuguese: boolean;
+  /** Every line's start is exact (measured from the audio or typed in): light each line at its start, no voice guessing. */
+  exact: boolean;
   lines: { startSec: number; endSec: number; speaker: string | null; en: string; pt: string | null }[];
 }
 
@@ -46,6 +48,7 @@ export async function GET(request: Request) {
     version: transcript.version,
     chunk,
     hasPortuguese: hasPortuguese(transcript.lines),
+    exact: transcript.estimatedLines === 0,
     lines: transcriptChunk(transcript.lines, chunk),
   };
   return NextResponse.json(body, { headers: { "Cache-Control": "public, max-age=0, s-maxage=30" } });

@@ -8,7 +8,7 @@ import {
   TRANSCRIPT_MODE_STORAGE_KEY,
   VoiceOnsets,
   chunkOf,
-  highlightIndexAt,
+  liveHighlightIndex,
   initialTranscriptMode,
   lineTexts,
   mergeLines,
@@ -25,13 +25,16 @@ const LEVEL_MS = 40;
  * Lines loaded so far by "id:version" (merged chunks) and which chunks were asked for. The server sends only the lines
  * around the live moment (complete scripts are sold, §15), so the player fetches one chunk per minute of audio.
  */
-const loaded = new Map<string, { lines: TranscriptLine[]; hasPortuguese: boolean; chunks: Set<number>; failed: number }>();
+const loaded = new Map<
+  string,
+  { lines: TranscriptLine[]; hasPortuguese: boolean; exact: boolean | null; chunks: Set<number>; failed: number }
+>();
 const MAX_FAILURES = 3;
 
 function entryFor(key: string) {
   let entry = loaded.get(key);
   if (!entry) {
-    entry = { lines: [], hasPortuguese: false, chunks: new Set(), failed: 0 };
+    entry = { lines: [], hasPortuguese: false, exact: null, chunks: new Set(), failed: 0 };
     loaded.set(key, entry);
   }
   return entry;
@@ -53,7 +56,9 @@ interface Props {
 
 /**
  * Scrolling transcript preview: previous line faded, current line highlighted, next line visible. A line lights up
- * when its voice starts (audio position + voice onsets), never before; paused, it follows the day clock. Renders nothing when the lesson has no transcript,
+ * when its voice starts: at its measured start for exact transcripts, else from voice onsets around the estimated
+ * start; never before. Positions are what the listener hears (audio position minus output latency); paused, it
+ * follows the day clock. Renders nothing when the lesson has no transcript,
  * and nothing it does (fetch errors included) can touch playback.
  */
 export function LiveTranscript({ assetId, version, getLive, getLevel, className }: Props) {
@@ -112,6 +117,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className 
           entry.chunks.add(chunk);
           entry.lines = mergeLines(entry.lines, t.lines);
           entry.hasPortuguese = entry.hasPortuguese || t.hasPortuguese;
+          entry.exact = (entry.exact ?? true) && t.exact === true;
           setLines(entry.lines.length ? entry.lines : null);
           setWithPt(entry.hasPortuguese);
         })
@@ -136,7 +142,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className 
       }
       request(chunkOf(live.offsetSec));
       const listening = live.heard && levelSeen && voice.usable(live.offsetSec);
-      let next = highlightIndexAt(entry.lines, live.offsetSec, listening ? voice : null);
+      let next = liveHighlightIndex(entry.lines, live.offsetSec, { exact: entry.exact === true, voice: listening ? voice : null });
       // Never step back while time moves forward (e.g. voice tracking switching on); a real jump back re-syncs.
       if (next < lastIndex && live.offsetSec >= lastOffset - 0.5) next = lastIndex;
       lastOffset = live.offsetSec;

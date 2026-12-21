@@ -7,6 +7,7 @@ import {
   VoiceOnsets,
   heardPosition,
   highlightIndexAt,
+  liveHighlightIndex,
   highlightTimes,
   parseSyncLine,
   shiftLines,
@@ -549,5 +550,34 @@ describe("HIGHLIGHT FOLLOWS THE VOICE", () => {
     expect(ta).toEqual(tb);
     // Lines already spoken before the reload light at their wait cap; every line after it waits for its own voice.
     for (const [pos, index] of ta) if (index >= 4) expect(pos).toBeGreaterThanOrEqual(SPOKEN[index]![0]);
+  });
+});
+
+describe("EXACT TIMES: a measured line lights at its start, never before, at most one tick after", () => {
+  const lines = [
+    { startSec: 0.1, endSec: 3.2 },
+    { startSec: 3.2, endSec: 9.6 },
+    { startSec: 9.6, endSec: 15 },
+  ];
+
+  it("switches exactly at each start, ignoring the estimate delay and any voice onsets", () => {
+    const misleading = { onsets: [1.0, 2.0, 8.0] }; // breaths that would pull an estimated highlight off
+    expect(liveHighlightIndex(lines, 0.05, { exact: true, voice: misleading })).toBe(-1);
+    expect(liveHighlightIndex(lines, 3.19, { exact: true, voice: misleading })).toBe(0);
+    expect(liveHighlightIndex(lines, 3.2, { exact: true, voice: misleading })).toBe(1);
+    expect(liveHighlightIndex(lines, 9.59, { exact: true })).toBe(1);
+    expect(liveHighlightIndex(lines, 9.6, { exact: true })).toBe(2);
+  });
+
+  it("with the player's 100 ms tick, each line lights within one tick after its start", () => {
+    for (const [i, line] of lines.entries()) {
+      const firstTick = Math.ceil(line.startSec * 10) / 10;
+      expect(liveHighlightIndex(lines, firstTick, { exact: true })).toBe(i);
+      expect(firstTick - line.startSec).toBeLessThan(0.1 + 1e-9);
+    }
+  });
+
+  it("estimated transcripts keep the voice-onset logic", () => {
+    expect(liveHighlightIndex(lines, 3.5, { exact: false })).toBe(highlightIndexAt(lines, 3.5));
   });
 });

@@ -174,10 +174,15 @@ export class VoiceOnsets {
   private lastPos: number | null = null;
   private loudSince: number | null = null;
 
-  constructor(
-    private readonly silenceLevel = VOICE_SILENCE_LEVEL,
-    private readonly minSilenceSec = VOICE_MIN_SILENCE_SEC,
-  ) {}
+  private readonly silenceLevel: number;
+  private readonly minSilenceSec: number;
+
+  // Plain fields, not constructor parameter properties: the deploy runs scripts/import-transcripts.ts with
+  // Node's type stripping, which refuses parameter properties (b998c65 broke the import that way).
+  constructor(silenceLevel = VOICE_SILENCE_LEVEL, minSilenceSec = VOICE_MIN_SILENCE_SEC) {
+    this.silenceLevel = silenceLevel;
+    this.minSilenceSec = minSilenceSec;
+  }
 
   /** One level sample (RMS 0–1) at a position in the file. */
   feed(positionSec: number, level: number): void {
@@ -258,6 +263,20 @@ export function highlightTimes(
  * `voice` = the onsets heard while the audio plays (with a working analyser): lines wait for their voice. Without it
  * (paused, no analyser) this is lineIndexAt shifted by the delay, so pause, resume and reload agree for everyone.
  */
+/**
+ * The line to highlight now. Exact transcripts (every start measured from the audio, or typed in) light each line at its
+ * start, with no delay and no voice guessing: never before the voice, at most one player tick after. Estimated
+ * transcripts fall back to voice onsets around the estimates (highlightIndexAt).
+ */
+export function liveHighlightIndex(
+  lines: readonly Pick<TranscriptLine, "startSec">[],
+  offsetSec: number,
+  options: { exact: boolean; voice?: { readonly onsets: readonly number[] } | null },
+): number {
+  if (options.exact) return lineIndexAt(lines, offsetSec);
+  return highlightIndexAt(lines, offsetSec, options.voice ?? null);
+}
+
 export function highlightIndexAt(
   lines: readonly Pick<TranscriptLine, "startSec">[],
   offsetSec: number,

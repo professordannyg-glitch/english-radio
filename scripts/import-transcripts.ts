@@ -2,7 +2,9 @@
 // Runs on every Vercel build from deploy-setup (after migrations) and is safe to repeat:
 // - matches each script to a Library lesson of the file's level that airs on its weekday (exact, then fuzzy);
 // - ambiguous and unmatched titles are only reported, never saved;
-// - an existing transcript is never overwritten (Studio edits win; remove it in Studio to import again);
+// - an existing transcript is never overwritten (Studio edits win; remove it in Studio to import again), with one
+//   exception: a transcript still exactly as an earlier import wrote it (same source text, estimated times) is
+//   re-timed when the data file now has starts measured from the audio (§18.5);
 // - audio is never touched: it only reads assets and writes lesson_transcripts.
 // Run by hand: node --env-file-if-exists=.env.local scripts/import-transcripts.ts [--dry]
 // (plain Node with type stripping, so imports are relative with .ts extensions)
@@ -13,7 +15,15 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import * as schema from "../lib/db/schema.ts";
 import { hasPortuguese, transcriptVersion } from "../lib/transcript.ts";
-import { importFileErrors, importedTranscript, matchLessons, type ImportFile, type LibraryLesson } from "../lib/transcript-import.ts";
+import {
+  measuredTimesFit,
+  importFileErrors,
+  importScriptText,
+  importedTranscript,
+  matchLessons,
+  type ImportFile,
+  type LibraryLesson,
+} from "../lib/transcript-import.ts";
 
 const DATA_DIR = "data/transcripts";
 
@@ -48,9 +58,12 @@ async function main() {
     .select({ id: assets.id, title: assets.title, kind: assets.kind, level: assets.level, days: assets.days, durationSec: assets.durationSec })
     .from(assets)
     .where(and(eq(assets.kind, "lesson")));
-  const existing = new Set((await db.select({ assetId: lessonTranscripts.assetId }).from(lessonTranscripts)).map((r) => r.assetId));
+  const existing = new Map(
+    (await db.select({ assetId: lessonTranscripts.assetId, source: lessonTranscripts.source }).from(lessonTranscripts)).map((r) => [r.assetId, r.source]),
+  );
 
   let saved = 0;
+  let retimed = 0;
   for (const { name, file } of files) {
     for (const r of matchLessons(file, library)) {
       const title = r.lesson.pdfTitle;
@@ -62,13 +75,30 @@ async function main() {
         console.log(`[transcripts]   ✗ unmatched "${title}": ${r.reason}`);
         continue;
       }
-      if (existing.has(r.asset.id)) {
+      const stored = existing.get(r.asset.id);
+      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored === importScriptText(file, r.lesson, { times: false });
+      if (stored !== undefined && !upgrade) {
         console.log(`[transcripts]   = "${title}" → ${r.asset.title}: already has a transcript (kept)`);
         continue;
       }
       const t = importedTranscript(file, r.lesson, r.asset.durationSec);
       if (!t.ok) {
         console.log(`[transcripts]   ✗ "${title}" → ${r.asset.title}: ${t.error}`);
+        continue;
+      }
+      if (upgrade) {
+        // Untouched earlier import (estimated times): replace it with the measured times. Studio-edited ones never match.
+        await db.update(lessonTranscripts).set({
+          lines: t.lines,
+          source: t.source,
+          version: transcriptVersion(t.lines),
+          hasPortuguese: hasPortuguese(t.lines),
+          estimatedLines: t.estimated,
+          updatedAt: new Date(),
+        }).where(eq(lessonTranscripts.assetId, r.asset.id));
+        existing.set(r.asset.id, t.source);
+        retimed++;
+        console.log(`[transcripts]   ↻ "${title}" → ${r.asset.title}: re-timed from the audio (${t.lines.length} lines, ${t.estimated} estimated)`);
         continue;
       }
       await db.insert(lessonTranscripts).values({
@@ -80,12 +110,12 @@ async function main() {
         estimatedLines: t.estimated,
         updatedAt: new Date(),
       }).onConflictDoNothing();
-      existing.add(r.asset.id);
+      existing.set(r.asset.id, t.source);
       saved++;
       console.log(`[transcripts]   ✓ "${title}" → ${r.asset.title} (${r.method}, ${t.lines.length} lines)`);
     }
   }
-  console.log(`[transcripts] ✓ ${saved} new transcript(s) saved`);
+  console.log(`[transcripts] ✓ ${saved} new transcript(s) saved, ${retimed} re-timed from the audio`);
 }
 
 main().catch((error: unknown) => {

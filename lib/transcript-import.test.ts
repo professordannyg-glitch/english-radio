@@ -1,12 +1,15 @@
+import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
-import { attachTranscripts, hasPortuguese, prepareTranscript, transcriptVersion } from "@/lib/transcript";
+import { attachTranscripts, hasPortuguese, liveHighlightIndex, prepareTranscript, transcriptVersion } from "@/lib/transcript";
 import {
   importFileErrors,
   importScriptText,
   importedTranscript,
   matchLessons,
+  measuredTimesFit,
   titleScore,
   type ImportFile,
   type LibraryLesson,
@@ -106,24 +109,73 @@ const TUESDAY_TITLES: Record<Level, string[]> = {
   ],
 };
 
+/** Every Wednesday lesson of every level, titled as in the live Library (checked 21 Dec 2026). */
+const WEDNESDAY_TITLES: Record<Level, string[]> = {
+  beginner: [
+    "Beginner-A-Car-Trip", "Beginner-At-the-Bank", "Beginner-At-the-Doctor-Simple", "Beginner-At-the-Library",
+    "Beginner-At-the-Park", "Beginner-At-the-Post-Office", "Beginner-At-the-Supermarket", "Beginner-At-the-Zoo",
+    "Beginner-Colors-Numbers-Practice", "Beginner-Cooking-Dinner-at-Home", "Beginner-Happy-Birthday-Party",
+    "Beginner-Movies-at-Home", "Beginner-My-House-Rooms", "Beginner-My-Phone-and-Messages",
+    "Beginner-Sports-and-Exercise",
+  ],
+  elementary: [
+    "Elementary-At-the-Bakery", "Elementary-At-the-Hair-Salon", "Elementary-At-the-Post-Office",
+    "Elementary-Caring-for-a-Dog", "Elementary-Cooking-at-Home", "Elementary-Drawing-and-Painting",
+    "Elementary-Fixing-a-Bicycle", "Elementary-Homework-Help", "Elementary-Riding-the-Bus",
+    "Elementary-School-Subjects", "Elementary-Shopping-for-Shoes", "Elementary-Sports-and-Exercise",
+    "Elementary-Volunteering-Together", "Elementary-Weather-and-Seasons", "Elementary-Wednesday-Reset",
+  ],
+  intermediate: [
+    "Intermediate-City-Parks-and-Green-Spaces", "Intermediate-Creative-Problem-Solving", "Intermediate-Friendship",
+    "Intermediate-Job-Skills", "Intermediate-Midweek-Reset", "Intermediate-Movies-and-Series",
+    "Intermediate-Neighbors-and-Community", "Intermediate-Online-Shopping-Wisely",
+    "Intermediate-Public-Speaking-Confidence", "Intermediate-Reading-Habits", "Intermediate-Saving-Money-Goals",
+    "Intermediate-Sleep-and-Energy", "Intermediate-Travel-by-Train", "Intermediate-Volunteering-in-Your-Community",
+    "Intermediate-Weather-Changes",
+  ],
+  advanced: [
+    "Advanced-Attention-Economy", "Advanced-Bioethics-and-Medicine", "Advanced-Conflict-Resolution",
+    "Advanced-Critical-Thinking", "Advanced-Democracy-and-Institutions", "Advanced-Digital-Privacy-and-Surveillance",
+    "Advanced-Environment-Solutions", "Advanced-Food-Systems-and-Sustainability", "Advanced-Global-Business",
+    "Advanced-History-of-Science", "Advanced-Literature-and-Stories", "Advanced-Migration-and-Identity",
+    "Advanced-Negotiation", "Advanced-Philosophy-of-Mind", "Advanced-Public-Speaking",
+  ],
+};
+
 /** One Library with every level's Monday lessons, other weekdays' copies of the same titles, and Advanced. */
 const FULL_LIBRARY: LibraryLesson[] = [
   ...LIBRARY,
   ...Object.entries(MONDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-mon-${i}`, t, MON, level as Level, 460 + i * 20)),
-    ...titles.map((t, i) => lesson(`${level}-wed-${i}`, t, dayBit("wed"), level as Level)),
+    ...titles.map((t, i) => lesson(`${level}-mon-sun-${i}`, t, SUN, level as Level)),
   ]),
   ...Object.entries(TUESDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-tue-${i}`, t, TUE, level as Level, 680 + i * 6)),
-    ...titles.map((t, i) => lesson(`${level}-thu-${i}`, t, dayBit("thu"), level as Level)),
+    ...titles.map((t, i) => lesson(`${level}-tue-sun-${i}`, t, SUN, level as Level)),
+  ]),
+  ...Object.entries(WEDNESDAY_TITLES).flatMap(([level, titles]) => [
+    ...titles.map((t, i) => lesson(`${level}-wed-${i}`, t, dayBit("wed"), level as Level, 640 + i * 10)),
+    ...titles.map((t, i) => lesson(`${level}-wed-sun-${i}`, t, SUN, level as Level)),
   ]),
 ];
 
-const WEEKDAY_NAMES: Record<string, string> = { mon: "monday", tue: "tuesday" };
+const WEEKDAY_NAMES: Record<string, string> = { mon: "monday", tue: "tuesday", wed: "wednesday" };
 
 const ALL_FILES = readdirSync("data/transcripts")
   .filter((f) => f.endsWith(".json"))
   .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
+
+describe("the deploy import script", () => {
+  it("loads under plain Node (type stripping only), as vercel-build runs it", () => {
+    // Node refuses TS-only syntax such as constructor parameter properties or enums; that once broke the import.
+    const url = pathToFileURL("lib/transcript-import.ts").href;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(url)})`], {
+      encoding: "utf8",
+    });
+    expect(r.stderr).not.toMatch(/ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX|SyntaxError/);
+    expect(r.status).toBe(0);
+  });
+});
 
 describe("every import file in data/transcripts", () => {
   it("has the four levels of Monday and Tuesday", () => {
@@ -153,6 +205,17 @@ describe("every import file in data/transcripts", () => {
         }
       });
 
+      it("has a start measured from the audio for every line, in order, inside the audio it was measured on", () => {
+        for (const l of file.lessons) {
+          expect(typeof l.audioDurationSec).toBe("number");
+          expect(l.lines.every((x) => typeof x.startSec === "number")).toBe(true);
+          const starts = l.lines.map((x) => x.startSec!);
+          expect(starts[0]).toBeLessThan(2); // the intro starts the file
+          for (let i = 1; i < starts.length; i++) expect(starts[i]).toBeGreaterThan(starts[i - 1]!);
+          expect(starts.at(-1)).toBeLessThan(l.audioDurationSec!);
+        }
+      });
+
       it("keeps the repeat and quiz pauses from the PDF", () => {
         for (const l of file.lessons) {
           expect(l.lines.filter((x) => x.pause === "repeat").length).toBeGreaterThanOrEqual(10);
@@ -170,11 +233,15 @@ describe("every import file in data/transcripts", () => {
           expect(r.asset.level).toBe(file.level);
           expect(dayFits(r.asset, file.weekday)).toBe(true);
           ids.add(r.asset.id);
-          const t = importedTranscript(file, r.lesson, r.asset.durationSec);
+          // The Library's real audio length (recorded with the measured starts): every line gets its measured start.
+          const duration = r.lesson.audioDurationSec!;
+          const t = importedTranscript(file, r.lesson, duration);
           if (!t.ok) throw new Error(`${r.lesson.pdfTitle}: ${t.error}`);
           expect(t.lines).toHaveLength(r.lesson.lines.length);
-          expect(t.lines.every((x) => x.pt && x.endSec > x.startSec && x.endSec <= r.asset.durationSec)).toBe(true);
-          expect(t.lines.at(-1)!.endSec).toBeCloseTo(r.asset.durationSec, 1);
+          expect(t.estimated).toBe(0);
+          expect(t.lines.map((x) => x.startSec)).toEqual(r.lesson.lines.map((x) => x.startSec));
+          expect(t.lines.every((x) => x.pt && x.endSec > x.startSec && x.endSec <= duration + 0.01)).toBe(true); // ends are rounded to 0.01 s
+          expect(t.lines.at(-1)!.endSec).toBeCloseTo(duration, 1);
         }
         expect(ids.size).toBe(15);
       });
@@ -206,6 +273,16 @@ describe("matching scripts to Library lessons", () => {
       expect(r.asset.id).toBe("a");
     }
     expect(titleScore("Formal Business Meetings", "Advanced-Business-Meetings-Formal")).toBe(1);
+  });
+
+  it("tells \"A Day at the Beach\" from \"Day at the Beach\" by their small words, and stays ambiguous when both are identical", () => {
+    const script = { ...MONDAY_ADVANCED.lessons[0]!, pdfTitle: "A Day at the Beach", audio: null };
+    const file: ImportFile = { ...MONDAY_ADVANCED, level: "elementary", lessons: [script] };
+    const both = [lesson("a", "Elementary-Day-at-the-Beach", MON, "elementary"), lesson("b", "Elementary-A-Day-at-the-Beach", MON, "elementary")];
+    const [r] = matchLessons(file, both);
+    expect(r?.status === "matched" && r.method === "exact" && r.asset.id).toBe("b");
+    const twins = [...both, lesson("c", "Elementary-A-Day-at-the-Beach", MON, "elementary")];
+    expect(matchLessons(file, twins)[0]?.status).toBe("ambiguous");
   });
 
   it("reports two equally good Monday lessons as ambiguous and never picks one by itself", () => {
@@ -274,12 +351,15 @@ describe("every matched lesson gets timed segments with translations", () => {
 
   it("stores script text that the Studio editor re-saves to exactly the same lines and version", () => {
     for (const l of MONDAY_ADVANCED.lessons) {
-      const t = importedTranscript(MONDAY_ADVANCED, l, 650);
-      const again = prepareTranscript(importScriptText(MONDAY_ADVANCED, l), 650);
-      if (!t.ok || !again.ok) throw new Error("not ok");
-      expect(again.lines).toEqual(t.lines);
-      expect(transcriptVersion(again.lines)).toBe(transcriptVersion(t.lines));
-      expect(t.source.startsWith("# Imported from MONDAY - ADVANCED.pdf")).toBe(true);
+      for (const duration of [l.audioDurationSec!, 650]) {
+        const t = importedTranscript(MONDAY_ADVANCED, l, duration);
+        if (!t.ok) throw new Error(t.error);
+        const again = prepareTranscript(t.source, duration);
+        if (!again.ok) throw new Error(again.error);
+        expect(again.lines).toEqual(t.lines);
+        expect(transcriptVersion(again.lines)).toBe(transcriptVersion(t.lines));
+        expect(t.source.startsWith("# Imported from MONDAY - ADVANCED.pdf")).toBe(true);
+      }
     }
   });
 });
@@ -313,5 +393,100 @@ describe("no playback regression", () => {
     expect(JSON.stringify(day)).toBe(before);
     expect(withTranscripts.segments).toBe(day);
     expect(Object.keys(withTranscripts.transcripts).sort()).toEqual(["mon-0", "mon-1", "mon-2"]);
+  });
+});
+
+/** Speech runs measured from four live lessons' audio (lib/fixtures/voice-runs.json). */
+const VOICE_RUNS = JSON.parse(readFileSync("lib/fixtures/voice-runs.json", "utf8")) as {
+  lessons: Record<string, { file: string; runs: [number, number][] }>;
+};
+
+function lessonFor(title: string): { file: ImportFile; lesson: ImportFile["lessons"][number]; runs: [number, number][] } {
+  const v = VOICE_RUNS.lessons[title]!;
+  const file = JSON.parse(readFileSync(`data/transcripts/${v.file}`, "utf8")) as ImportFile;
+  const lib = [lesson(title, title, dayBit(file.weekday), file.level)];
+  const r = matchLessons(file, lib).find((x) => x.status === "matched");
+  if (!r || r.status !== "matched") throw new Error(`${title} not found in ${v.file}`);
+  return { file, lesson: r.lesson, runs: v.runs };
+}
+
+describe("EXACT TIMES FROM THE AUDIO (owner live check, 21 Dec 2026)", () => {
+  const TITLES = ["Beginner-Weekend-Family", "Elementary-Monday-Routine", "Beginner-At-the-Airport", "Elementary-Day-at-the-Beach"];
+
+  for (const title of TITLES) {
+    it(`${title}: every line starts on a real voice start of its audio (within one 0.1 s step after it)`, () => {
+      const { lesson: l, runs } = lessonFor(title);
+      const onsets = runs.map((r) => r[0]);
+      for (const line of l.lines) {
+        const s = line.startSec!;
+        const o = onsets.filter((x) => x <= s).at(-1)!;
+        expect(s - o).toBeGreaterThanOrEqual(0.039); // never before the voice (one 40 ms frame after it)
+        expect(s - o).toBeLessThanOrEqual(0.15); // and right after it starts
+      }
+    });
+
+    it(`${title}: played through (start, middle, end), the highlighted line is the one being spoken, never early`, () => {
+      const { file, lesson: l } = lessonFor(title);
+      const t = importedTranscript(file, l, l.audioDurationSec!);
+      if (!t.ok) throw new Error(t.error);
+      const starts = t.lines.map((x) => x.startSec);
+      const end = l.audioDurationSec!;
+      const windows = [[0, 60], [end / 2 - 30, end / 2 + 30], [end - 60, end]] as const;
+      for (const [from, to] of windows) {
+        for (let pos = from; pos < to; pos += 0.1) {
+          const shown = liveHighlightIndex(t.lines, pos, { exact: true });
+          const speaking = starts.filter((s) => s <= pos).length - 1;
+          expect(shown).toBe(speaking);
+          if (shown >= 0) expect(starts[shown]!).toBeLessThanOrEqual(pos); // a line never lights before its voice
+        }
+      }
+    });
+  }
+
+  it("reproduces the owner's live finding with the old estimates: Elementary-Monday-Routine 0:57–2:04 was a line behind", () => {
+    const { file, lesson: l, runs } = lessonFor("Elementary-Monday-Routine");
+    const est = importedTranscript(file, l, 650); // another length: measured starts unused, estimates as before
+    if (!est.ok) throw new Error(est.error);
+    expect(est.estimated).toBe(est.lines.length);
+    const exact = importedTranscript(file, l, l.audioDurationSec!);
+    if (!exact.ok) throw new Error(exact.error);
+    const voice = { onsets: runs.map((r) => r[0]) };
+    let wrong = 0, total = 0;
+    for (let pos = 57; pos <= 124; pos += 0.2) {
+      const truth = liveHighlightIndex(exact.lines, pos, { exact: true });
+      if (liveHighlightIndex(est.lines, pos, { exact: false, voice }) !== truth) wrong++;
+      total++;
+    }
+    expect(wrong / total).toBeGreaterThan(0.5); // the bug the owner heard
+  });
+
+  it("uses measured starts only on the audio they were measured on; a replaced file (other length) gets estimates", () => {
+    const { file, lesson: l } = lessonFor("Beginner-Weekend-Family");
+    expect(measuredTimesFit(l, l.audioDurationSec!)).toBe(true);
+    expect(measuredTimesFit(l, l.audioDurationSec! + 0.8)).toBe(true);
+    expect(measuredTimesFit(l, l.audioDurationSec! + 5)).toBe(false);
+    const other = importedTranscript(file, l, l.audioDurationSec! + 5);
+    if (!other.ok) throw new Error(other.error);
+    expect(other.estimated).toBe(other.lines.length);
+    expect(other.source).toContain("# Times are estimated");
+  });
+
+  it("recognises an untouched earlier import (re-timed on deploy) and never a Studio-edited one", () => {
+    const { lesson: l } = lessonFor("Beginner-Weekend-Family");
+    const old = importScriptText({ source: "MONDAY - BEGINNER.pdf" }, { ...l, lines: l.lines.map((x) => ({ speaker: x.speaker, en: x.en, pt: x.pt, pause: x.pause })) });
+    expect(importScriptText({ source: "MONDAY - BEGINNER.pdf" }, l, { times: false })).toBe(old);
+    expect(importScriptText({ source: "MONDAY - BEGINNER.pdf" }, l)).not.toBe(old);
+    expect(importScriptText({ source: "MONDAY - BEGINNER.pdf" }, l)).toMatch(/^\[0:00\.\d\] Professor Denny: /m);
+    const edited = old.replace("Hello, everyone.", "Hello, everybody.");
+    expect(importScriptText({ source: "MONDAY - BEGINNER.pdf" }, l, { times: false })).not.toBe(edited);
+  });
+
+  it("refuses data files whose measured starts are partial or out of order", () => {
+    const { file } = lessonFor("Beginner-Weekend-Family");
+    const l = file.lessons[0]!;
+    const partial = { ...file, lessons: [{ ...l, lines: l.lines.map((x, i) => (i === 3 ? { ...x, startSec: undefined } : x)) }] };
+    expect(importFileErrors(partial as ImportFile).join()).toMatch(/some lines only/);
+    const swapped = { ...file, lessons: [{ ...l, lines: l.lines.map((x, i) => (i === 3 ? { ...x, startSec: 0 } : x)) }] };
+    expect(importFileErrors(swapped).join()).toMatch(/not after the line before/);
   });
 });
