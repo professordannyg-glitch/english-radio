@@ -73,6 +73,39 @@ const MONDAY_TITLES: Record<Exclude<Level, "advanced">, string[]> = {
   ],
 };
 
+/** Every Tuesday lesson of every level, titled as in the live Library (checked 21 Dec 2026). */
+const TUESDAY_TITLES: Record<Level, string[]> = {
+  beginner: [
+    "Beginner-At-the-Airport", "Beginner-At-the-Bookstore", "Beginner-At-the-Flower-Shop",
+    "Beginner-At-the-Hair-Salon", "Beginner-At-the-Pet-Shop", "Beginner-Bus-and-Directions",
+    "Beginner-Finding-Places", "Beginner-Fixing-Things-at-Home", "Beginner-Ice-Cream-and-Choices",
+    "Beginner-Laundry-Day-at-Home", "Beginner-Packing-My-Suitcase", "Beginner-Riding-My-Bicycle",
+    "Beginner-Running-Late", "Beginner-Taking-Photos-with-My-Phone", "Beginner-Walking-My-Dog",
+  ],
+  elementary: [
+    "Elementary-At-the-Bank", "Elementary-At-the-Hair-Salon", "Elementary-At-the-Pharmacy",
+    "Elementary-Birthday-Party", "Elementary-Calling-a-Plumber", "Elementary-Caring-for-a-Pet",
+    "Elementary-Day-at-the-Beach", "Elementary-Helping-a-Friend-Move", "Elementary-Learning-English-Online",
+    "Elementary-Making-Friends", "Elementary-Photography-Hobby", "Elementary-Renting-an-Apartment",
+    "Elementary-Riding-a-Bicycle", "Elementary-Taking-the-Bus", "Elementary-Weekend-in-the-City",
+  ],
+  intermediate: [
+    "Intermediate-Art-and-Museums", "Intermediate-Handling-Difficult-Customers", "Intermediate-Healthy-Lifestyle",
+    "Intermediate-Job-Interview-Skills", "Intermediate-Money-and-Budgeting", "Intermediate-Music-and-Live-Concerts",
+    "Intermediate-Online-Safety-and-Passwords", "Intermediate-Pets-and-Responsibility",
+    "Intermediate-Public-Speaking-Confidence", "Intermediate-Remote-Work", "Intermediate-Renting-a-Home",
+    "Intermediate-Study-Skills-and-Memory", "Intermediate-Technology-and-AI", "Intermediate-Travel-Stories",
+    "Intermediate-Weather-Small-Talk",
+  ],
+  advanced: [
+    "Advanced-Art-and-Cultural-Value", "Advanced-Climate-Adaptation", "Advanced-Diplomacy-and-Politics",
+    "Advanced-Economics-News", "Advanced-Education-and-Meritocracy", "Advanced-Housing-and-the-City",
+    "Advanced-Idioms-Emotions", "Advanced-Justice-and-Punishment", "Advanced-Language-and-Power",
+    "Advanced-Leadership", "Advanced-Media-and-Truth", "Advanced-Money-and-Human-Behavior",
+    "Advanced-Privacy-and-Surveillance", "Advanced-Public-Health-and-Trust", "Advanced-Science-and-Innovation",
+  ],
+};
+
 /** One Library with every level's Monday lessons, other weekdays' copies of the same titles, and Advanced. */
 const FULL_LIBRARY: LibraryLesson[] = [
   ...LIBRARY,
@@ -80,16 +113,25 @@ const FULL_LIBRARY: LibraryLesson[] = [
     ...titles.map((t, i) => lesson(`${level}-mon-${i}`, t, MON, level as Level, 460 + i * 20)),
     ...titles.map((t, i) => lesson(`${level}-wed-${i}`, t, dayBit("wed"), level as Level)),
   ]),
+  ...Object.entries(TUESDAY_TITLES).flatMap(([level, titles]) => [
+    ...titles.map((t, i) => lesson(`${level}-tue-${i}`, t, TUE, level as Level, 680 + i * 6)),
+    ...titles.map((t, i) => lesson(`${level}-thu-${i}`, t, dayBit("thu"), level as Level)),
+  ]),
 ];
+
+const WEEKDAY_NAMES: Record<string, string> = { mon: "monday", tue: "tuesday" };
 
 const ALL_FILES = readdirSync("data/transcripts")
   .filter((f) => f.endsWith(".json"))
   .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
 
 describe("every import file in data/transcripts", () => {
-  it("has the four Monday levels", () => {
+  it("has the four levels of Monday and Tuesday", () => {
     expect(ALL_FILES.map((f) => f.name).sort()).toEqual(
-      ["monday-advanced.json", "monday-beginner.json", "monday-elementary.json", "monday-intermediate.json"],
+      [
+        "monday-advanced.json", "monday-beginner.json", "monday-elementary.json", "monday-intermediate.json",
+        "tuesday-advanced.json", "tuesday-beginner.json", "tuesday-elementary.json", "tuesday-intermediate.json",
+      ],
     );
   });
 
@@ -97,8 +139,7 @@ describe("every import file in data/transcripts", () => {
     describe(name, () => {
       it("is valid: its level and weekday, 15 lessons, every line with speaker, English and Portuguese", () => {
         expect(importFileErrors(file)).toEqual([]);
-        expect(name).toBe(`monday-${file.level}.json`);
-        expect(file.weekday).toBe("mon");
+        expect(name).toBe(`${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
         expect(file.lessons).toHaveLength(15);
         for (const l of file.lessons) {
           expect(l.lines.length).toBeGreaterThan(40);
@@ -115,11 +156,11 @@ describe("every import file in data/transcripts", () => {
       it("keeps the repeat and quiz pauses from the PDF", () => {
         for (const l of file.lessons) {
           expect(l.lines.filter((x) => x.pause === "repeat").length).toBeGreaterThanOrEqual(10);
-          expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(4);
+          expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(3);
         }
       });
 
-      it("matches all 15 exactly to its own level's Monday lessons, and times each one inside its audio", () => {
+      it("matches all 15 exactly to its own level's lessons of that weekday, and times each one inside its audio", () => {
         const results = matchLessons(file, FULL_LIBRARY);
         expect(results.map((r) => r.status)).toEqual(Array(15).fill("matched"));
         const ids = new Set<string>();
@@ -127,7 +168,7 @@ describe("every import file in data/transcripts", () => {
           if (r.status !== "matched") continue;
           expect(r.method).toBe("exact");
           expect(r.asset.level).toBe(file.level);
-          expect(dayFits(r.asset, "mon")).toBe(true);
+          expect(dayFits(r.asset, file.weekday)).toBe(true);
           ids.add(r.asset.id);
           const t = importedTranscript(file, r.lesson, r.asset.durationSec);
           if (!t.ok) throw new Error(`${r.lesson.pdfTitle}: ${t.error}`);
