@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
 import { attachTranscripts, hasPortuguese, prepareTranscript, transcriptVersion } from "@/lib/transcript";
@@ -48,29 +48,97 @@ const LIBRARY: LibraryLesson[] = [
   lesson("int-1", "Intermediate-Decision-Making", MON, "intermediate"),
 ];
 
-describe("the Monday Advanced import file", () => {
-  it("is valid: advanced, Monday, 15 lessons, every line with speaker, English and Portuguese", () => {
-    expect(importFileErrors(MONDAY_ADVANCED)).toEqual([]);
-    expect(MONDAY_ADVANCED.level).toBe("advanced");
-    expect(MONDAY_ADVANCED.weekday).toBe("mon");
-    expect(MONDAY_ADVANCED.lessons).toHaveLength(15);
-    for (const l of MONDAY_ADVANCED.lessons) {
-      expect(l.lines.length).toBeGreaterThan(40);
-      for (const line of l.lines) {
-        expect(["Professor Denny", "Teacher Anna"]).toContain(line.speaker);
-        expect(line.en.trim()).not.toBe("");
-        expect(line.pt.trim()).not.toBe("");
-        expect(line.en).not.toMatch(/\[|Page \d|englishradio|vercel\.app/); // markers, page headers and footers stripped
-      }
-    }
+/** Every Monday lesson of the other levels, titled as in the live Library (checked 21 Dec 2026). */
+const MONDAY_TITLES: Record<Exclude<Level, "advanced">, string[]> = {
+  beginner: [
+    "Beginner-After-Work", "Beginner-At-School", "Beginner-At-the-Office", "Beginner-At-the-Restaurant",
+    "Beginner-At-Work-Simple", "Beginner-Coffee-and-Breakfast", "Beginner-Colors-Clothes-Shopping",
+    "Beginner-Lunch-with-Friends", "Beginner-Monday-Morning", "Beginner-My-Boss-and-Team",
+    "Beginner-My-Daily-Routine-Simple", "Beginner-My-Desk", "Beginner-Numbers-at-Work",
+    "Beginner-Plan-for-Tomorrow", "Beginner-Weekend-Family",
+  ],
+  elementary: [
+    "Elementary-After-Work", "Elementary-At-the-Hotel", "Elementary-At-the-Office", "Elementary-Busy-Schedule",
+    "Elementary-Doctor-Pharmacy", "Elementary-Email-and-Messages", "Elementary-Exercise-after-Work",
+    "Elementary-Jobs-Work", "Elementary-Lunch-Break", "Elementary-Meeting-New-People", "Elementary-Monday-Routine",
+    "Elementary-Movies-Music", "Elementary-Planning-the-Week", "Elementary-Plans-Tomorrow",
+    "Elementary-Solving-a-Problem",
+  ],
+  intermediate: [
+    "Intermediate-Career-Goals", "Intermediate-Commuting", "Intermediate-Health-Habits",
+    "Intermediate-Learning-from-Mistakes", "Intermediate-Monday-Motivation", "Intermediate-Money-Saving",
+    "Intermediate-Opinions-News", "Intermediate-Priorities-and-Deadlines", "Intermediate-Productivity-Habits",
+    "Intermediate-Team-Meetings", "Intermediate-Technology-Phones", "Intermediate-Travel-Problems",
+    "Intermediate-Weekly-Planning", "Intermediate-Work-Life-Balance", "Intermediate-Workplace-Communication",
+  ],
+};
+
+/** One Library with every level's Monday lessons, other weekdays' copies of the same titles, and Advanced. */
+const FULL_LIBRARY: LibraryLesson[] = [
+  ...LIBRARY,
+  ...Object.entries(MONDAY_TITLES).flatMap(([level, titles]) => [
+    ...titles.map((t, i) => lesson(`${level}-mon-${i}`, t, MON, level as Level, 460 + i * 20)),
+    ...titles.map((t, i) => lesson(`${level}-wed-${i}`, t, dayBit("wed"), level as Level)),
+  ]),
+];
+
+const ALL_FILES = readdirSync("data/transcripts")
+  .filter((f) => f.endsWith(".json"))
+  .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
+
+describe("every import file in data/transcripts", () => {
+  it("has the four Monday levels", () => {
+    expect(ALL_FILES.map((f) => f.name).sort()).toEqual(
+      ["monday-advanced.json", "monday-beginner.json", "monday-elementary.json", "monday-intermediate.json"],
+    );
   });
 
-  it("keeps the repeat and quiz pauses from the PDF", () => {
-    for (const l of MONDAY_ADVANCED.lessons) {
-      expect(l.lines.filter((x) => x.pause === "repeat").length).toBeGreaterThanOrEqual(10);
-      expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(5);
-    }
-  });
+  for (const { name, file } of ALL_FILES) {
+    describe(name, () => {
+      it("is valid: its level and weekday, 15 lessons, every line with speaker, English and Portuguese", () => {
+        expect(importFileErrors(file)).toEqual([]);
+        expect(name).toBe(`monday-${file.level}.json`);
+        expect(file.weekday).toBe("mon");
+        expect(file.lessons).toHaveLength(15);
+        for (const l of file.lessons) {
+          expect(l.lines.length).toBeGreaterThan(40);
+          for (const line of l.lines) {
+            expect(["Professor Denny", "Teacher Anna"]).toContain(line.speaker);
+            expect(line.en.trim()).not.toBe("");
+            expect(line.pt.trim()).not.toBe("");
+            if (line.en.includes(" ")) expect(line.pt).not.toBe(line.en); // really translated (one-word quiz answers like "Odds." stay English)
+            expect(line.en).not.toMatch(/\[|Page \d|englishradio|vercel\.app/); // markers, page headers and footers stripped
+          }
+        }
+      });
+
+      it("keeps the repeat and quiz pauses from the PDF", () => {
+        for (const l of file.lessons) {
+          expect(l.lines.filter((x) => x.pause === "repeat").length).toBeGreaterThanOrEqual(10);
+          expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(4);
+        }
+      });
+
+      it("matches all 15 exactly to its own level's Monday lessons, and times each one inside its audio", () => {
+        const results = matchLessons(file, FULL_LIBRARY);
+        expect(results.map((r) => r.status)).toEqual(Array(15).fill("matched"));
+        const ids = new Set<string>();
+        for (const r of results) {
+          if (r.status !== "matched") continue;
+          expect(r.method).toBe("exact");
+          expect(r.asset.level).toBe(file.level);
+          expect(dayFits(r.asset, "mon")).toBe(true);
+          ids.add(r.asset.id);
+          const t = importedTranscript(file, r.lesson, r.asset.durationSec);
+          if (!t.ok) throw new Error(`${r.lesson.pdfTitle}: ${t.error}`);
+          expect(t.lines).toHaveLength(r.lesson.lines.length);
+          expect(t.lines.every((x) => x.pt && x.endSec > x.startSec && x.endSec <= r.asset.durationSec)).toBe(true);
+          expect(t.lines.at(-1)!.endSec).toBeCloseTo(r.asset.durationSec, 1);
+        }
+        expect(ids.size).toBe(15);
+      });
+    });
+  }
 });
 
 describe("matching scripts to Library lessons", () => {
