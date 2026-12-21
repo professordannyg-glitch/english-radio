@@ -9,7 +9,10 @@ import {
   WEEKDAYS,
   WEEKDAY_LABELS,
   WEEKDAY_SHORT,
+  LESSONS_PER_LEVEL_DAY,
   cefrLabel,
+  formatDuration,
+  halfDayFit,
   lessonsForDay,
   type Level,
   type SegmentKind,
@@ -24,23 +27,32 @@ export interface WeekLesson {
   level: Level | null;
   days: number;
   weight: number;
+  durationSec: number;
   durationLabel: string;
 }
 
-/** Studio: the week by level (CLAUDE.md §16). One tab per weekday; each level lists the lessons booked for
- * that day and how many "Every day" lessons back it up. A level with no lesson at all that day is red. */
+/** Studio: the week by level (CLAUDE.md §16, §17). One tab per weekday; each level lists the lessons that air
+ * that day (one cycle 00:00–11:59, repeated once in a new order 12:00–23:59). Red when a level has no lesson
+ * that day, or too few to fill its 3 hours without repeating. */
 export function WeekPlan({
   lessons,
   today,
+  lessonRoomSec,
 }: {
   lessons: WeekLesson[];
   today: Weekday;
+  /** Lesson time in one level hour (an hour minus the station ID and phrase). */
+  lessonRoomSec: number;
 }) {
   const [day, setDay] = useState<Weekday>(today);
+  const status = (level: Level, w: Weekday) => {
+    const { pool } = lessonsForDay(lessons, level, w);
+    return { pool, fit: halfDayFit(pool.map((l) => l.durationSec), lessonRoomSec) };
+  };
   const empty = (w: Weekday) =>
     LEVELS.filter((l) => {
-      const r = lessonsForDay(lessons, l, w);
-      return r.booked.length + r.everyDay.length === 0;
+      const r = status(l, w);
+      return r.pool.length === 0 || r.fit.short;
     });
 
   return (
@@ -54,8 +66,9 @@ export function WeekPlan({
           Lessons by weekday
         </h2>
         <p className="w-full text-xs text-muted-foreground sm:ml-auto sm:w-auto">
-          Set a lesson&apos;s days in the Library. Each level+day rotates its
-          own lessons; after them come lessons booked for all 7 days.
+          Set a lesson&apos;s days in the Library. Each level plays all its
+          lessons for the day once from 00:00 to 11:59, then once more in a
+          new order from 12:00 to 23:59.
         </p>
       </div>
 
@@ -77,7 +90,7 @@ export function WeekPlan({
               onClick={() => setDay(w)}
               title={
                 missing
-                  ? `${WEEKDAY_LABELS[w]}: some levels have no lessons`
+                  ? `${WEEKDAY_LABELS[w]}: some levels have too few lessons`
                   : WEEKDAY_LABELS[w]
               }
               className={cn(
@@ -109,14 +122,15 @@ export function WeekPlan({
         className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
       >
         {LEVELS.map((level) => {
-          const { booked, everyDay } = lessonsForDay(lessons, level, day);
-          const none = booked.length + everyDay.length === 0;
+          const { pool, fit } = status(level, day);
+          const none = pool.length === 0;
+          const warn = none || fit.short;
           return (
             <div
               key={level}
               className={cn(
                 "rounded-lg border p-3",
-                none
+                warn
                   ? "border-destructive/60 bg-destructive/10"
                   : "border-border bg-background/40",
               )}
@@ -148,29 +162,35 @@ export function WeekPlan({
               ) : (
                 <>
                   <p className="mt-2 text-[11px] uppercase tracking-wide text-muted-foreground">
-                    {booked.length
-                      ? `${booked.length} booked for ${WEEKDAY_LABELS[day]}`
-                      : `Nothing booked for ${WEEKDAY_LABELS[day]}`}
+                    {pool.length} of {LESSONS_PER_LEVEL_DAY} lessons ·{" "}
+                    {formatDuration(fit.haveSec)} of {formatDuration(fit.needSec)}
                   </p>
-                  {booked.length ? (
-                    <ul className="mt-1 space-y-1">
-                      {booked.map((l) => (
-                        <li key={l.id} className="flex gap-2 text-xs">
-                          <span className="min-w-0 flex-1 truncate">
-                            {l.title}
-                          </span>
-                          <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
-                            {l.durationLabel}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                  {fit.short ? (
+                    <p
+                      role="alert"
+                      className="mt-1 flex items-start gap-1.5 text-xs text-destructive"
+                    >
+                      <CircleAlert
+                        aria-hidden
+                        className="mt-0.5 size-3.5 shrink-0"
+                      />
+                      Too few lessons for 3 hours: they repeat before 12:00
+                      (after all of them aired). Add about{" "}
+                      {formatDuration(fit.needSec - fit.haveSec)} more.
+                    </p>
                   ) : null}
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    {everyDay.length
-                      ? `${booked.length ? "Then" : "Plays"} ${everyDay.length} all-week lesson${everyDay.length === 1 ? "" : "s"} (booked for all 7 days)`
-                      : "No all-week lessons to fall back on"}
-                  </p>
+                  <ul className="mt-1 space-y-1">
+                    {pool.map((l) => (
+                      <li key={l.id} className="flex gap-2 text-xs">
+                        <span className="min-w-0 flex-1 truncate">
+                          {l.title}
+                        </span>
+                        <span className="shrink-0 font-mono tabular-nums text-muted-foreground">
+                          {l.durationLabel}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
             </div>

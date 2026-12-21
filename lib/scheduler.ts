@@ -184,19 +184,30 @@ export function dayFits(asset: { kind: SegmentKind; days?: number }, weekday: We
   return (normalizeDays(asset.days) & dayBit(weekday)) !== 0;
 }
 
-/** What a level has on a weekday: lessons booked for that day, and its "Every day" lessons (the fallback).
- * Untagged and weight-0 lessons never air, so they are left out. Empty both = the level's hours that day
- * play only station IDs, phrases and beds. */
+/** A level's pool on a weekday (CLAUDE.md §17): every lesson booked for that day, those ticked on all 7 days
+ * included (`everyDay` is that subset, for display). Untagged and weight-0 lessons never air, so they are left
+ * out. An empty pool = the level's hours that day play only station IDs, phrases and beds. */
 export function lessonsForDay<T extends { kind: SegmentKind; level: Level | null; days?: number; weight: number }>(
   lessons: readonly T[],
   level: Level,
   weekday: Weekday,
-): { booked: T[]; everyDay: T[] } {
-  const mine = lessons.filter((l) => l.kind === "lesson" && l.level === level && l.weight > 0);
-  return {
-    booked: mine.filter((l) => !isEveryDay(l.days) && dayFits(l, weekday)),
-    everyDay: mine.filter((l) => isEveryDay(l.days)),
-  };
+): { pool: T[]; everyDay: T[] } {
+  const pool = lessons.filter((l) => l.kind === "lesson" && l.level === level && l.weight > 0 && dayFits(l, weekday));
+  return { pool, everyDay: pool.filter((l) => isEveryDay(l.days)) };
+}
+
+/** Each level airs 3 one-hour blocks in every 12-hour half (hour % 4). */
+export const LEVEL_HOURS_PER_HALF = 3;
+/** The owner's target: 15 lessons per level per weekday (about 5 per level hour). */
+export const LESSONS_PER_LEVEL_DAY = 15;
+
+/** Whether a level+weekday pool fills its 3 hours of a 12-hour half without repeating (CLAUDE.md §17).
+ * `lessonRoomSec` = lesson time in one level hour (`lessonCapacitySec`). Short pool = lessons repeat before
+ * the half ends (only after all of them aired), and the Studio shows it in red. */
+export function halfDayFit(durationsSec: readonly number[], lessonRoomSec: number): { haveSec: number; needSec: number; short: boolean } {
+  const haveSec = durationsSec.reduce((s, d) => s + d, 0);
+  const needSec = LEVEL_HOURS_PER_HALF * Math.max(0, lessonRoomSec);
+  return { haveSec, needSec, short: haveSec + EPS < needSec };
 }
 
 // ---------------------------------------------------------------------------
@@ -486,15 +497,15 @@ export class ShuffleBag {
     return this.byId.size > 0 && this.played.size >= this.byId.size;
   }
 
-  /** Starts a new cycle if the last one finished (used once at the start of a day for weekday pools). */
-  startFresh(): void {
-    this.rollIfDone();
+  /** The cycle in progress (0 = the first). */
+  get cycleNumber(): number {
+    return this.cycle;
   }
 
-  /** Like next(), but never starts a new cycle: null once the current cycle is used up. */
-  nextInCycle(maxSec = Infinity, avoid: string | null = null): AssetInfo | null {
-    if (this.done) return null;
-    return this.next(maxSec, avoid);
+  /** Starts a new shuffled cycle now (the 12:00 repeat, CLAUDE.md §17). Call only once every item has aired. */
+  newCycle(): void {
+    this.cycle += 1;
+    this.played = new Set();
   }
 
   private rollIfDone(): void {
@@ -556,10 +567,10 @@ export interface AutoProgramResult {
   rotation: RotationState;
 }
 
-/** The "Every day" pool of a level (key kept from before weekdays existed, so its rotation continues). */
-const lessonKey = (level: Level) => `lesson:${level}`;
-/** A level's pool for one weekday: lessons booked for that weekday (not "Every day"). */
-const lessonDayKey = (level: Level, day: Weekday) => `lesson:${level}:${day}`;
+/** A level's pool for one station day (CLAUDE.md §17): fresh every day, seeded by day, level and weekday. */
+const lessonDayKey = (level: Level, day: Weekday, dayIndex: number) => `lesson:${level}:${day}:d${dayIndex}`;
+/** The second 12-hour half starts at noon. */
+export const HALF_DAY_SEC = DAY_SEC / 2;
 
 /** The longest lesson auto-program can place: an hour minus the longest station ID and phrase. */
 export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: readonly AssetInfo[]): number {
@@ -584,7 +595,8 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   const bags = new Map<string, ShuffleBag>();
   const bag = (key: string, items: readonly AssetInfo[]) => {
     let b = bags.get(key);
-    if (!b) bags.set(key, (b = new ShuffleBag(key, items, rotation[key])));
+    // Lesson pools always start fresh (per day, §17); only fillers continue from the rotation.
+    if (!b) bags.set(key, (b = new ShuffleBag(key, items, key.startsWith("lesson:") ? undefined : rotation[key])));
     return b;
   };
   const ids = bag("station_id", stationIdItems);
@@ -594,36 +606,32 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
   const levelLessons = (level: Level) =>
     input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS);
-  /** The level's "Every day" lessons. */
-  const lessonsOf = (level: Level) => bag(lessonKey(level), levelLessons(level).filter((l) => isEveryDay(l.days)));
-  /** The level's lessons booked for today's weekday. */
-  const dayLessonsOf = (level: Level) =>
-    bag(lessonDayKey(level, weekday), levelLessons(level).filter((l) => !isEveryDay(l.days) && dayFits(l, weekday)));
-  for (const level of LEVELS) {
-    lessonsOf(level);
-    // A weekday pool whose cycle finished last week starts a new one today: each of its lessons airs once more.
-    dayLessonsOf(level).startFresh();
-  }
-  /** Next lesson for an hour: today's weekday pool until its cycle is used up, then the "Every day" pool;
-   * only with no "Every day" lessons does the weekday pool start a new cycle (after every lesson aired). */
-  const nextLesson = (level: Level, maxSec: number, avoid: string | null): AssetInfo | null => {
-    const day = dayLessonsOf(level);
-    const every = lessonsOf(level);
-    return day.nextInCycle(maxSec, avoid) ?? (every.size > 0 ? every.next(maxSec, avoid) : day.next(maxSec, avoid));
+  /** The level's pool for today: every lesson booked for today's weekday (all-7-day lessons included).
+   * Fresh each day (never carried over), so 00:00 starts a full cycle in a seeded order. */
+  const lessonsOf = (level: Level) => bag(lessonDayKey(level, weekday, input.dayIndex), levelLessons(level).filter((l) => dayFits(l, weekday)));
+  /** 12:00: the day's single repeat in a new shuffled order. A first cycle still unfinished at noon (more lessons
+   * than 3 hours hold) runs on instead, so no lesson repeats before every lesson aired. */
+  let secondHalf = false;
+  const startSecondHalf = () => {
+    if (secondHalf) return;
+    secondHalf = true;
+    for (const level of LEVELS) {
+      const b = lessonsOf(level);
+      if (b.cycleNumber > 0 || b.done) b.newCycle();
+    }
   };
+  const nextLesson = (level: Level, maxSec: number, avoid: string | null): AssetInfo | null => lessonsOf(level).next(maxSec, avoid);
 
   const fromSec = Math.max(0, Math.min(DAY_SEC, input.fromSec ?? 0));
   const slots: PlannedSlot[] = [];
   // Replay kept slots so the rotation knows what already aired today.
-  for (const k of input.keep ?? []) {
+  for (const k of [...(input.keep ?? [])].sort((x, y) => x.startSec - y.startSec)) {
     if (k.startSec >= fromSec - EPS) continue;
+    if (k.startSec >= HALF_DAY_SEC - EPS) startSecondHalf();
     slots.push(k);
     if (!k.assetId) continue;
     if (k.kind === "lesson") {
-      for (const level of LEVELS) {
-        lessonsOf(level).mark(k.assetId);
-        dayLessonsOf(level).mark(k.assetId);
-      }
+      for (const level of LEVELS) lessonsOf(level).mark(k.assetId);
     }
     else if (k.kind === "station_id") ids.mark(k.assetId);
     else if (k.kind === "phrase") phrases.mark(k.assetId);
@@ -659,12 +667,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
     if (cursor < hourStart) cursor = hourStart;
+    if (hourStart >= HALF_DAY_SEC) startSecondHalf();
     const level = levelAt(hourStart);
     const id = ids.next(hourEnd - cursor, prev());
     if (id) place(id);
     const phrase = phrases.next(hourEnd - cursor, prev());
     if (phrase) place(phrase);
-    if (lessonsOf(level).size === 0 && dayLessonsOf(level).size === 0) {
+    if (lessonsOf(level).size === 0) {
       // No lessons of this level: never another level's lessons. A music bed, else the silent bed.
       const mb = music.size > 0 ? (music.next() ?? music.unplayed()[0] ?? null) : null;
       if (hourEnd - cursor > EPS) place(mb ?? input.bed, hourEnd - cursor);
@@ -674,9 +683,10 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     fillRest(hourEnd);
   }
 
-  // Pools not used today (other weekdays) keep their state for their own day.
-  const end: RotationState = { ...rotation };
-  for (const [key, b] of bags) end[key] = b.state();
+  // Fillers carry across days; lesson pools are per day (seeded), so their state is not kept.
+  const end: RotationState = {};
+  for (const [key, st] of Object.entries(rotation)) if (!key.startsWith("lesson:")) end[key] = st;
+  for (const [key, b] of bags) if (!key.startsWith("lesson:")) end[key] = b.state();
   return { slots, rotation: end };
 }
 

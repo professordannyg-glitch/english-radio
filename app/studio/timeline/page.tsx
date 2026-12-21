@@ -14,6 +14,7 @@ import {
   formatDuration,
   formatStationDate,
   formatStationTime,
+  lessonCapacitySec,
   weekdayOf,
   type PlannedSlot,
 } from "@/lib/scheduler";
@@ -119,14 +120,21 @@ export default async function TimelinePage({
       level: a.level,
       days: a.days,
       weight: a.weight,
+      durationSec: a.durationSec,
       durationLabel: formatDuration(a.durationSec),
     }));
+  const asInfo = (kind: "station_id" | "phrase") =>
+    assets
+      .filter((a) => a.kind === kind && a.weight > 0 && a.durationSec > 0)
+      .map((a) => ({ ...a, artist: a.artist ?? null }));
+  const lessonRoomSec = lessonCapacitySec(asInfo("station_id"), asInfo("phrase"));
 
   return (
     <>
       <WeekPlan
         lessons={weekLessons}
         today={weekdayOf(dayIndex, station.epochUTCms)}
+        lessonRoomSec={lessonRoomSec}
       />
       <TimelineEditor
         key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
