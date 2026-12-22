@@ -51,7 +51,7 @@
 - [x] 5.9 Exact sync: every Monday/Tuesday line start measured from its audio (`startSec` in the data files); deploy re-times untouched imports; player lights measured lines at their start
 - [ ] 5.5 Owner: check the scroll on a phone during any Monday lesson
 - [x] 5.8 Wednesday–Saturday scripts (240 lessons, EN + PT, starts measured from the local MP3s) imported 21 Dec 2026 after the owner confirmed live sync; 360 of 420 live
-- [ ] 5.9 Owner: upload the 60 Sunday lesson MP3s (titles = file names, booked on Sunday), then redeploy: the Sunday scripts already in `data/transcripts` import by themselves
+- [x] 5.9 Sunday: owner uploaded the 60 MP3s; redeploy imported all 60 (22 Dec 2026). Full week 420 of 420 live
 
 ## Cut or postponed (no harm to the listener experience at launch)
 - **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.
