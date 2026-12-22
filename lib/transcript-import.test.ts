@@ -142,24 +142,46 @@ const WEDNESDAY_TITLES: Record<Level, string[]> = {
   ],
 };
 
+/** Titles of the real Sunday lessons: a Sunday decoy copy of another day's title would be a second Sunday lesson. */
+const SUNDAY_REAL = new Set(
+  readdirSync("data/transcripts")
+    .filter((f) => f.startsWith("sunday-"))
+    .flatMap((f) => {
+      const file = JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile;
+      return file.lessons.map((l) => `${file.level}|${l.audio!.replace(/\.mp3$/, "")}`);
+    }),
+);
+const sundayDecoy = (level: string, title: string) => !SUNDAY_REAL.has(`${level}|${title}`);
+
 /** One Library with every level's Monday lessons, other weekdays' copies of the same titles, and Advanced. */
 const FULL_LIBRARY: LibraryLesson[] = [
   ...LIBRARY,
   ...Object.entries(MONDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-mon-${i}`, t, MON, level as Level, 460 + i * 20)),
-    ...titles.map((t, i) => lesson(`${level}-mon-sun-${i}`, t, SUN, level as Level)),
+    ...titles.filter((t) => sundayDecoy(level, t)).map((t, i) => lesson(`${level}-mon-sun-${i}`, t, SUN, level as Level)),
   ]),
   ...Object.entries(TUESDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-tue-${i}`, t, TUE, level as Level, 680 + i * 6)),
-    ...titles.map((t, i) => lesson(`${level}-tue-sun-${i}`, t, SUN, level as Level)),
+    ...titles.filter((t) => sundayDecoy(level, t)).map((t, i) => lesson(`${level}-tue-sun-${i}`, t, SUN, level as Level)),
   ]),
   ...Object.entries(WEDNESDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-wed-${i}`, t, dayBit("wed"), level as Level, 640 + i * 10)),
-    ...titles.map((t, i) => lesson(`${level}-wed-sun-${i}`, t, SUN, level as Level)),
+    ...titles.filter((t) => sundayDecoy(level, t)).map((t, i) => lesson(`${level}-wed-sun-${i}`, t, SUN, level as Level)),
   ]),
+  // Thursday to Sunday: each lesson titled after the MP3 its script names (the files in the owner's lesson folders).
+  ...readdirSync("data/transcripts")
+    .filter((f) => /^(thursday|friday|saturday|sunday)-/.test(f))
+    .flatMap((f) => {
+      const file = JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile;
+      return file.lessons.map((l, i) =>
+        lesson(`${file.level}-${file.weekday}-${i}`, l.audio!.replace(/\.mp3$/, ""), dayBit(file.weekday), file.level),
+      );
+    }),
 ];
 
-const WEEKDAY_NAMES: Record<string, string> = { mon: "monday", tue: "tuesday", wed: "wednesday" };
+const WEEKDAY_NAMES: Record<string, string> = {
+  mon: "monday", tue: "tuesday", wed: "wednesday", thu: "thursday", fri: "friday", sat: "saturday", sun: "sunday",
+};
 
 const ALL_FILES = readdirSync("data/transcripts")
   .filter((f) => f.endsWith(".json"))
@@ -178,13 +200,12 @@ describe("the deploy import script", () => {
 });
 
 describe("every import file in data/transcripts", () => {
-  it("has the four levels of Monday and Tuesday", () => {
-    expect(ALL_FILES.map((f) => f.name).sort()).toEqual(
-      [
-        "monday-advanced.json", "monday-beginner.json", "monday-elementary.json", "monday-intermediate.json",
-        "tuesday-advanced.json", "tuesday-beginner.json", "tuesday-elementary.json", "tuesday-intermediate.json",
-      ],
-    );
+  it("has the four levels of every weekday: 28 files, 420 lessons, no title twice in a day and level", () => {
+    const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+    const levels = ["advanced", "beginner", "elementary", "intermediate"];
+    expect(ALL_FILES.map((f) => f.name).sort()).toEqual(days.flatMap((d) => levels.map((l) => `${d}-${l}.json`)).sort());
+    expect(ALL_FILES.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(420);
+    for (const { file } of ALL_FILES) expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(15);
   });
 
   for (const { name, file } of ALL_FILES) {
@@ -199,7 +220,11 @@ describe("every import file in data/transcripts", () => {
             expect(["Professor Denny", "Teacher Anna"]).toContain(line.speaker);
             expect(line.en.trim()).not.toBe("");
             expect(line.pt.trim()).not.toBe("");
-            if (line.en.includes(" ")) expect(line.pt).not.toBe(line.en); // really translated (one-word quiz answers like "Odds." stay English)
+            // Really translated. Kept in English only: one-word quiz answers like "Odds.", answers to "Say it in English",
+            // and place names the line before just taught ("Central Park").
+            const prev = l.lines[l.lines.indexOf(line) - 1]?.en ?? "";
+            const englishOnPurpose = !line.en.includes(" ") || /Say it in English/.test(prev) || prev.includes(line.en.replace(/\.$/, ""));
+            if (!englishOnPurpose) expect(line.pt).not.toBe(line.en);
             expect(line.en).not.toMatch(/\[|Page \d|englishradio|vercel\.app/); // markers, page headers and footers stripped
           }
         }

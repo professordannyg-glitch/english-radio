@@ -50,7 +50,7 @@
 - [x] 5.7 Live window only: `/api/transcript` serves ~3 min of lines while the lesson is on air (complete scripts are sold, §15)
 - [x] 5.9 Exact sync: every Monday/Tuesday line start measured from its audio (`startSec` in the data files); deploy re-times untouched imports; player lights measured lines at their start
 - [ ] 5.5 Owner: check the scroll on a phone during any Monday lesson
-- [ ] 5.8 Next PDFs (Wednesday–Saturday received, Wednesday translated and held until live sync is exact; Sunday still needed): same import; copies of the same lesson booked on other weekdays need their own day's file
+- [x] 5.8 Wednesday–Sunday scripts (300 lessons, EN + PT, starts measured from the local MP3s) imported 21 Dec 2026 after the owner confirmed live sync; full week 420 of 420
 
 ## Cut or postponed (no harm to the listener experience at launch)
 - **Cut:** `/api/cron/rollover` + `vercel.json` cron. The deterministic clock plus the cache rollover in 1.2 make it unnecessary.
