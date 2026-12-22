@@ -22,6 +22,8 @@ import {
 } from "./transcript-import.ts";
 
 const DATA_DIR = "data/transcripts";
+/** Audio files downloaded at the same time to compare them with the checked ones. */
+const PROOFS_AT_ONCE = 8;
 export interface NamedImportFile {
   name: string;
   file: ImportFile;
@@ -96,6 +98,8 @@ export async function importTranscripts(
         ).map((r) => [r.assetId, r] as const),
   );
   const urls = new Map(library.map((l) => [l.id, l.url]));
+  // The proofs are checked together at the end, a few files at a time: a new week has 420 MP3s to download.
+  const proofs: (() => Promise<void>)[] = [];
   /** Proven only when the uploaded audio is byte for byte the file whose every line was checked in advance. */
   const prove = async (assetId: string, lesson: ImportFile["lessons"][number], version: string) => {
     if (!lesson.syncProof) return;
@@ -128,7 +132,7 @@ export async function importTranscripts(
       if (stored !== undefined && !upgrade) {
         sum.kept++;
         // Already imported (and unchanged) but not proven yet: check it now.
-        if (stored.proven !== stored.version && r.lesson.syncProof && stored.source === importScriptText(file, r.lesson)) await prove(r.asset.id, r.lesson, stored.version);
+        if (stored.proven !== stored.version && r.lesson.syncProof && stored.source === importScriptText(file, r.lesson)) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));
         continue;
       }
       const t = importedTranscript(file, r.lesson, r.asset.durationSec);
@@ -148,11 +152,15 @@ export async function importTranscripts(
       if (upgrade) await db.update(lessonTranscripts).set(row).where(eq(lessonTranscripts.assetId, r.asset.id));
       else await db.insert(lessonTranscripts).values({ assetId: r.asset.id, ...row }).onConflictDoNothing();
       existing.set(r.asset.id, { assetId: r.asset.id, source: t.source, version: row.version, proven: null });
-      if (t.estimated === 0) await prove(r.asset.id, r.lesson, row.version);
+      if (t.estimated === 0) proofs.push(() => prove(r.asset.id, r.lesson, row.version));
       if (upgrade) sum.retimed++;
       else sum.saved++;
       log(`  ${upgrade ? "↻" : "✓"} "${title}" → ${r.asset.title} (${r.method}, ${t.lines.length} lines, ${t.estimated ? `${t.estimated} ESTIMATED` : "exact times"})`);
     }
   }
+  const queue = proofs.values();
+  await Promise.all(Array.from({ length: PROOFS_AT_ONCE }, async () => {
+    for (const check of queue) await check();
+  }));
   return sum;
 }

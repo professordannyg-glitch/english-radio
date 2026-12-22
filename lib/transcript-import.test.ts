@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
-import { buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
+import { LEVELS, buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
 import { attachTranscripts, hasPortuguese, liveHighlightIndex, prepareTranscript, transcriptVersion } from "@/lib/transcript";
 import {
   checkSync,
@@ -201,6 +201,62 @@ describe("script files per week (CLAUDE.md §19)", () => {
     expect(weekOfFileName("week-2-monday-beginner.json")).toBe(2);
     expect(weekOfFileName("monday-beginner.json")).toBe(1);
     expect(importFileErrors({ source: "x", level: "beginner", weekday: "mon", week: 5, lessons: [] })).toEqual(['unknown week "5"']);
+  });
+});
+
+/** Week 2's files: imported before the week starts (22 Dec 2026). */
+const WEEK_2 = readdirSync("data/transcripts")
+  .filter((f) => f.startsWith("week-2-"))
+  .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
+
+describe("Week 2's scripts, prepared in advance", () => {
+  it("has 28 files and 420 lessons, 15 per day and level, no title twice", () => {
+    expect(WEEK_2.map((f) => f.name).sort()).toEqual(Object.values(WEEKDAY_NAMES).flatMap((d) => LEVELS.map((l) => `week-2-${d}-${l}.json`)).sort());
+    for (const { name, file } of WEEK_2) {
+      expect(importFileErrors(file)).toEqual([]);
+      expect(name).toBe(`week-2-${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
+      expect(file.week).toBe(2);
+      expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(15);
+      expect(new Set(file.lessons.map((l) => l.audio)).size).toBe(15);
+    }
+  });
+
+  it("every line is translated, and starts in order inside its audio", () => {
+    for (const l of WEEK_2.flatMap((f) => f.file.lessons)) {
+      expect(l.lines.length).toBeGreaterThan(40);
+      for (const [i, line] of l.lines.entries()) {
+        expect(["Professor Denny", "Teacher Anna"]).toContain(line.speaker);
+        expect(line.pt.trim()).not.toBe("");
+        if (line.en.length > 12) expect(line.pt).not.toBe(line.en);
+        expect(line.en).not.toMatch(/\[|SFX|englishradio|vercel\.app/);
+        expect(line.startSec!).toBeGreaterThan(l.lines[i - 1]?.startSec ?? -1);
+      }
+      expect(l.lines.at(-1)!.startSec!).toBeLessThan(l.audioDurationSec!);
+    }
+  });
+
+  it("matches each script to one Week 2 lesson only, keeps the measured times, and proves only the checked audio", () => {
+    const library: LibraryLesson[] = WEEK_2.flatMap(({ file }) =>
+      file.lessons.flatMap((l, i) =>
+        ([1, 2] as const).map((week) => ({ ...lesson(`w${week}-${file.weekday}-${file.level}-${i}`, l.audio!.replace(/\.mp3$/, ""), dayBit(file.weekday), file.level), week })),
+      ),
+    );
+    const used = new Set<string>();
+    for (const { file } of WEEK_2) {
+      for (const r of matchLessons(file, library)) {
+        if (r.status !== "matched") throw new Error(`${r.lesson.pdfTitle}: ${r.status}`);
+        expect(r.method).toBe("exact");
+        expect(r.asset.week).toBe(2);
+        used.add(r.asset.id);
+        const t = importedTranscript(file, r.lesson, r.lesson.audioDurationSec!);
+        if (!t.ok) throw new Error(`${r.lesson.pdfTitle}: ${t.error}`);
+        expect(t.estimated).toBe(0);
+        expect(t.lines.map((x) => x.startSec)).toEqual(r.lesson.lines.map((x) => x.startSec));
+        expect(syncProven(r.lesson, "0".repeat(64))).toBe(false);
+        if (r.lesson.syncProof) expect(syncProven(r.lesson, r.lesson.syncProof.sha256)).toBe(true);
+      }
+    }
+    expect(used.size).toBe(420);
   });
 });
 
