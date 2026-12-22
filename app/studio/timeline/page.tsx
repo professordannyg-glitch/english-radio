@@ -8,6 +8,8 @@ import {
 } from "@/components/studio/timeline-editor";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
+import { ensureWeekChanges } from "@/lib/week-state";
+import { weekAt } from "@/lib/weeks";
 import { serverEnv } from "@/lib/env";
 import {
   dayClock,
@@ -47,10 +49,10 @@ export default async function TimelinePage({
 }) {
   const { t } = await searchParams;
   const station = serverEnv.station();
-  const { dayIndex } = dayClock(Date.now(), station.epochUTCms);
+  const { dayIndex, secondsOfDay } = dayClock(Date.now(), station.epochUTCms);
   const db = getDb();
 
-  const [templates, [override], assets, autoDaily] = await Promise.all([
+  const [templates, [override], assets, autoDaily, weekChanges] = await Promise.all([
     db
       .select({
         id: schema.templates.id,
@@ -67,7 +69,10 @@ export default async function TimelinePage({
       .limit(1),
     db.select().from(schema.assets).orderBy(asc(schema.assets.title)),
     autoDailyEnabled(),
+    ensureWeekChanges(dayIndex),
   ]);
+  // The day is built from the active week only (§19).
+  const week = weekAt(weekChanges, dayIndex, secondsOfDay);
   const defaultTemplate = templates.find((x) => x.isDefault) ?? null;
 
   let target: EditorTarget;
@@ -107,12 +112,13 @@ export default async function TimelinePage({
     weight: a.weight,
     level: a.level,
     days: a.days,
+    week: a.week,
     isStationBed: a.isStationBed,
     durationLabel: formatDuration(a.durationSec),
   }));
 
   const weekLessons: WeekLesson[] = assets
-    .filter((a) => a.kind === "lesson")
+    .filter((a) => a.kind === "lesson" && a.week === week)
     .map((a) => ({
       id: a.id,
       kind: a.kind,
@@ -125,7 +131,7 @@ export default async function TimelinePage({
     }));
   const asInfo = (kind: "station_id" | "phrase") =>
     assets
-      .filter((a) => a.kind === kind && a.weight > 0 && a.durationSec > 0)
+      .filter((a) => a.kind === kind && a.week === week && a.weight > 0 && a.durationSec > 0)
       .map((a) => ({ ...a, artist: a.artist ?? null }));
   const lessonRoomSec = lessonCapacitySec(asInfo("station_id"), asInfo("phrase"));
 
@@ -135,6 +141,7 @@ export default async function TimelinePage({
         lessons={weekLessons}
         today={weekdayOf(dayIndex, station.epochUTCms)}
         lessonRoomSec={lessonRoomSec}
+        week={week}
       />
       <TimelineEditor
         key={`${target.type}-${target.type === "template" ? target.id : dayIndex}`}
@@ -144,6 +151,7 @@ export default async function TimelinePage({
         templates={templates}
         initialSlots={initialSlots}
         library={library}
+        week={week}
         dayIndex={dayIndex}
         todayLabel={formatStationDate(
           dayIndex,

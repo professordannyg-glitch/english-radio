@@ -68,15 +68,15 @@ describe("library helpers", () => {
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", days: "0", weight: "1" })).ok).toBe(false);
     // No "Every day" default any more: a lesson with no day picked is refused.
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "beginner", weight: "1" })).ok).toBe(false);
-    // Only lessons have days: station IDs, phrases and beds always play every day, whatever is sent.
-    expect(parseAssetPatch(form({ title: "A", kind: "phrase", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 127 } });
+    // Since the 4-week system (§19) station IDs, phrases and beds have days too; without the field they play every day.
+    expect(parseAssetPatch(form({ title: "A", kind: "phrase", days: "1", weight: "1" }))).toMatchObject({ ok: true, value: { days: 1 } });
     expect(parseAssetPatch(form({ title: "A", kind: "station_id", weight: "1" }))).toMatchObject({ ok: true, value: { days: 127 } });
   });
 
   it("validates asset edits", () => {
     expect(parseAssetPatch(form({ title: " A ", artist: "", kind: "station_id", level: "advanced", weight: "1.26" }))).toEqual({
       ok: true,
-      value: { title: "A", artist: null, kind: "station_id", level: null, days: 127, weight: 1.3 },
+      value: { title: "A", artist: null, kind: "station_id", level: null, days: 127, week: null, weight: 1.3 },
     });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "elementary", days: "127", weight: "1" }))).toMatchObject({ ok: true, value: { level: "elementary" } });
     expect(parseAssetPatch(form({ title: "A", kind: "lesson", level: "expert", weight: "1" })).ok).toBe(false);

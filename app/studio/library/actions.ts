@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { SCHEDULE_TAG } from "@/lib/station";
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlob, getOwnBlob, probeAudio } from "@/lib/blob";
 import { getDb, schema } from "@/lib/db";
@@ -14,11 +14,15 @@ import {
   audioSizeWarning,
   isAudioMimeType,
   isUploadKind,
+  nameMismatch,
   parseAssetPatch,
   parseDays,
   parseLevel,
+  parseWeek,
 } from "@/lib/library";
-import { ALL_DAYS, WEEKDAYS, WEEKDAY_LABELS, dayBit, type Weekday } from "@/lib/scheduler";
+import { ALL_DAYS, WEEKDAYS, WEEKDAY_LABELS, dayBit, daysList, type Weekday } from "@/lib/scheduler";
+import { importTranscripts, readImportFiles } from "@/lib/transcript-store";
+import { TRANSCRIPT_TAG } from "@/lib/transcripts";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -26,8 +30,29 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LIBRARY = "/studio/library";
 const TIMELINE = "/studio/timeline";
 
+/** Every Studio page shows week warnings, so any Library change refreshes all of them. */
+function refresh() {
+  revalidatePath("/studio", "layout");
+  revalidatePath(LIBRARY);
+  revalidatePath(TIMELINE);
+  revalidateTag(SCHEDULE_TAG);
+}
+
+/** A lesson whose prepared script is waiting in data/transcripts gets it at once (§19). Never fails an upload. */
+async function attachPreparedTranscript(assetId: string, week: number, level: string, days: number): Promise<string | null> {
+  try {
+    const files = readImportFiles({ week, level, days: daysList(days) });
+    const sum = await importTranscripts(getDb(), files, { onlyAssetId: assetId });
+    if (sum.saved) revalidateTag(TRANSCRIPT_TAG);
+    return sum.saved === 0 ? null : sum.proven > 0 ? "Added, with its transcript, sync proven" : "Added, with its transcript, but sync NOT proven";
+  } catch (error) {
+    console.error("[transcripts] could not attach a prepared script:", error instanceof Error ? error.message : error);
+    return null;
+  }
+}
+
 /** Called by the upload panel after the browser finished uploading to Blob. */
-export async function registerUpload(input: { url: string; kind: string; level?: string; days?: number; fileName: string }): Promise<ActionResult> {
+export async function registerUpload(input: { url: string; kind: string; level?: string; days?: number; week?: number; fileName: string }): Promise<ActionResult> {
   await requireAdmin();
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
   const level = parseLevel(input.level);
@@ -35,8 +60,11 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (LEVELLED_KINDS.includes(input.kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
-  const days = LEVELLED_KINDS.includes(input.kind) ? parseDays(input.days) : ALL_DAYS;
-  if (days === undefined) return { ok: false, error: "Pick at least one day for this lesson." };
+  const days = parseDays(input.days);
+  if (days === undefined) return { ok: false, error: "Pick at least one day." };
+  const week = parseWeek(input.week);
+  if (!week) return { ok: false, error: "Choose a week (1 to 4)." };
+  const mismatch = nameMismatch(input.fileName, input.kind, level);
 
   let blob;
   try {
@@ -47,6 +75,11 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (!blob.pathname.startsWith(`audio/${input.kind}/`) || !isAudioMimeType(blob.contentType)) {
     await deleteBlob(blob.url);
     return { ok: false, error: "That file isn't a supported audio upload." };
+  }
+
+  if (mismatch) {
+    await deleteBlob(blob.url);
+    return { ok: false, error: mismatch };
   }
 
   let fields;
@@ -63,12 +96,25 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     return { ok: false, error: fields.error };
   }
 
-  await getDb()
+  const { assets } = schema;
+  // The same title twice in one week, day and level is nearly always a second upload of the same file.
+  const [twin] = await getDb()
+    .select({ id: assets.id })
+    .from(assets)
+    .where(and(eq(assets.kind, input.kind), eq(assets.title, fields.title), eq(assets.week, week), level ? eq(assets.level, level) : isNull(assets.level), ne(sql`${assets.days} & ${days}`, 0)))
+    .limit(1);
+  if (twin) {
+    await deleteBlob(blob.url);
+    return { ok: false, error: `"${fields.title}" is already in Week ${week} on this day. Not added again.` };
+  }
+
+  const [added] = await getDb()
     .insert(schema.assets)
     .values({
       kind: input.kind,
       level: LEVELLED_KINDS.includes(input.kind) ? level : null,
-      days: LEVELLED_KINDS.includes(input.kind) ? days : ALL_DAYS,
+      days,
+      week,
       title: fields.title,
       artist: fields.artist,
       durationSec: fields.durationSec,
@@ -77,12 +123,12 @@ export async function registerUpload(input: { url: string; kind: string; level?:
       mimeType: blob.contentType,
       sizeBytes: blob.size,
     })
-    .onConflictDoNothing({ target: schema.assets.blobPathname });
+    .onConflictDoNothing({ target: schema.assets.blobPathname })
+    .returning({ id: schema.assets.id });
+  const withScript = added && level && input.kind === "lesson" ? await attachPreparedTranscript(added.id, week, level, days) : null;
   await replanAutoDays(); // the new item joins its level's (and weekdays') rotation the current rotation cycle and airs soon
-  revalidatePath(LIBRARY);
-  revalidatePath(TIMELINE);
-  revalidateTag(SCHEDULE_TAG);
-  return { ok: true, message: warning ? `${fields.title}. ${warning}` : fields.title };
+  refresh();
+  return { ok: true, message: [withScript ?? "Added", warning].filter(Boolean).join(". ") };
 }
 
 export async function updateAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -102,12 +148,12 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
   // The station bed keeps its kind; only its title can change.
   const patch = existing.isStationBed ? { title: parsed.value.title } : parsed.value;
   await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
+  const v = parsed.value;
+  if (!existing.isStationBed && v.kind === "lesson" && v.week && v.level) await attachPreparedTranscript(id, v.week, v.level, v.days);
   // Strict level matching: saved slots this edit made wrong are removed at once (they air the bed).
   const removed = await purgeLevelMismatches();
   await replanAutoDays();
-  revalidatePath(LIBRARY);
-  revalidatePath(TIMELINE);
-  revalidateTag(SCHEDULE_TAG);
+  refresh();
   return {
     ok: true,
     message: removed
@@ -118,7 +164,7 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
 
 const isWeekday = (v: unknown): v is Weekday => typeof v === "string" && (WEEKDAYS as readonly string[]).includes(v);
 
-/** Day view (§16): takes ONE lesson off ONE weekday. Its other days stay; the audio file is kept. A lesson taken off
+/** Day view (§16): takes ONE item off ONE weekday. Its other days stay; the audio file is kept. An item taken off
  * its last day has no day (never airs) until a day is picked again in its editor. */
 export async function removeFromDay(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   await requireAdmin();
@@ -129,30 +175,27 @@ export async function removeFromDay(_prev: ActionResult | null, form: FormData):
   await getDb()
     .update(schema.assets)
     .set({ days: sql`${schema.assets.days} & ${keep}` })
-    .where(and(eq(schema.assets.id, id), eq(schema.assets.kind, "lesson")));
+    .where(and(eq(schema.assets.id, id), eq(schema.assets.isStationBed, false)));
   await replanAutoDays(); // later hours re-plan without it on that day
-  revalidatePath(LIBRARY);
-  revalidatePath(TIMELINE);
-  revalidateTag(SCHEDULE_TAG);
+  refresh();
   return { ok: true, message: `Removed from ${WEEKDAY_LABELS[day]}` };
 }
 
-/** Day view (§16): takes EVERY lesson off one weekday at once (the other days and the files stay). */
+/** Day view (§16): takes EVERY lesson of ONE week off one weekday at once (other weeks, other days and the files stay). */
 export async function clearDay(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
   await requireAdmin();
   const day = form.get("day");
-  if (!isWeekday(day)) return { ok: false, error: "Unknown day." };
+  const week = parseWeek(form.get("week"));
+  if (!isWeekday(day) || week === undefined) return { ok: false, error: "Unknown week or day." };
   const bit = dayBit(day);
   const changed = await getDb()
     .update(schema.assets)
     .set({ days: sql`${schema.assets.days} & ${ALL_DAYS & ~bit}` })
-    .where(and(eq(schema.assets.kind, "lesson"), ne(sql`${schema.assets.days} & ${bit}`, 0)))
+    .where(and(eq(schema.assets.kind, "lesson"), week === null ? isNull(schema.assets.week) : eq(schema.assets.week, week), ne(sql`${schema.assets.days} & ${bit}`, 0)))
     .returning({ id: schema.assets.id });
   await replanAutoDays();
-  revalidatePath(LIBRARY);
-  revalidatePath(TIMELINE);
-  revalidateTag(SCHEDULE_TAG);
-  return { ok: true, message: `Removed ${changed.length} lesson${changed.length === 1 ? "" : "s"} from ${WEEKDAY_LABELS[day]}` };
+  refresh();
+  return { ok: true, message: `Removed ${changed.length} lesson${changed.length === 1 ? "" : "s"} from ${week ? `Week ${week} ` : ""}${WEEKDAY_LABELS[day]}` };
 }
 
 export async function deleteAsset(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
@@ -178,8 +221,6 @@ export async function deleteAsset(_prev: ActionResult | null, form: FormData): P
   } catch {
     // The row is gone; an orphaned file costs storage only.
   }
-  revalidatePath(LIBRARY);
-  revalidatePath(TIMELINE);
-  revalidateTag(SCHEDULE_TAG);
+  refresh();
   return { ok: true };
 }

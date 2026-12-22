@@ -4,16 +4,16 @@ import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import {
   DAY_SEC,
-  advanceRotation,
-  autoProgramDayWithState,
   dayClock,
   type AssetInfo,
   type AutoProgramInput,
   type PlannedSlot,
   type RotationState,
 } from "@/lib/scheduler";
+import { dropFutureDecisions, ensureWeekChanges } from "@/lib/week-state";
+import { programDay, weeksOfDay, type WeekChange } from "@/lib/weeks";
 
-type Library = Omit<AutoProgramInput, "dayIndex" | "rotation" | "keep" | "fromSec">;
+type Library = Omit<AutoProgramInput, "dayIndex" | "rotation" | "keep" | "fromSec" | "week">;
 type AssetRow = typeof schema.assets.$inferSelect;
 
 /** Days nobody requested still advance the rotation, up to this many (older gaps start from the last known state). */
@@ -21,7 +21,7 @@ const MAX_CATCH_UP_DAYS = 60;
 const CHUNK = 1000;
 
 export function toAssetInfo(a: AssetRow): AssetInfo {
-  return { id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level, days: a.days };
+  return { id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level, days: a.days, week: a.week };
 }
 
 export async function autoDailyEnabled(): Promise<boolean> {
@@ -54,7 +54,7 @@ async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
 }
 
 /** Rotation at the start of `dayIndex`: the stored end state of the latest earlier day, advanced through any skipped days. */
-async function startRotation(dayIndex: number, library: Library): Promise<RotationState> {
+async function startRotation(dayIndex: number, library: Library, changes: readonly WeekChange[]): Promise<RotationState> {
   const [prev] = await getDb()
     .select({ dayIndex: schema.stationDays.dayIndex, rotation: schema.stationDays.rotation })
     .from(schema.stationDays)
@@ -63,7 +63,10 @@ async function startRotation(dayIndex: number, library: Library): Promise<Rotati
     .limit(1);
   if (!prev) return {};
   const from = Math.max(prev.dayIndex + 1, dayIndex - MAX_CATCH_UP_DAYS);
-  return advanceRotation(from, dayIndex, prev.rotation as RotationState, library);
+  // Skipped days advance with the week that was active on each of them (§19).
+  let state = prev.rotation as RotationState;
+  for (let d = from; d < dayIndex; d++) state = programDay({ ...library, dayIndex: d, rotation: state }, weeksOfDay(changes, d)).rotation;
+  return state;
 }
 
 function segmentRows(templateId: string, slots: readonly PlannedSlot[]) {
@@ -109,7 +112,8 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
   const library = await loadLibrary();
   if (!library) return null;
 
-  const rotation = await startRotation(dayIndex, library);
+  const changes = await ensureWeekChanges(dayIndex);
+  const rotation = await startRotation(dayIndex, library, changes);
   let keep: PlannedSlot[] = [];
   let fromSec = 0;
   if (dayIndex === clock.dayIndex) {
@@ -118,7 +122,7 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
     keep = (await currentDefaultSlots()).filter((s) => s.startSec < fromSec);
     if (keep.length === 0) fromSec = 0;
   }
-  const result = autoProgramDayWithState({ ...library, dayIndex, rotation, keep, fromSec });
+  const result = programDay({ ...library, dayIndex, rotation, keep, fromSec }, weeksOfDay(changes, dayIndex));
 
   const [template] = await db
     .insert(schema.templates)
@@ -145,7 +149,8 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
 /**
  * After a Library change (upload, edit, delete): future auto days are dropped (they re-program with the new
  * library), and today is re-planned from the next hour, so new lessons air soon and deleted ones are gone.
- * What already aired and the current hour stay as they are, so nobody hears a jump.
+ * What already aired and the current hour stay as they are, so nobody hears a jump. The next Monday's week decision is
+ * also made again (§19). Call it after anything that changes the Library, a transcript, an approval or the week.
  */
 export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
   const db = getDb();
@@ -154,6 +159,7 @@ export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
     .select({ templateId: schema.stationDays.templateId })
     .from(schema.stationDays)
     .where(gt(schema.stationDays.dayIndex, clock.dayIndex));
+  await dropFutureDecisions(clock.dayIndex);
   if (future.length) await db.delete(schema.templates).where(inArray(schema.templates.id, future.map((f) => f.templateId)));
 
   const [today] = await db
@@ -166,8 +172,9 @@ export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
   if (fromSec >= DAY_SEC) return;
   const library = await loadLibrary();
   if (!library) return;
-  const [keep, rotation] = await Promise.all([loadSlots(today.templateId), startRotation(clock.dayIndex, library)]);
-  const result = autoProgramDayWithState({ ...library, dayIndex: clock.dayIndex, rotation, keep, fromSec });
+  const changes = await ensureWeekChanges(clock.dayIndex);
+  const [keep, rotation] = await Promise.all([loadSlots(today.templateId), startRotation(clock.dayIndex, library, changes)]);
+  const result = programDay({ ...library, dayIndex: clock.dayIndex, rotation, keep, fromSec }, weeksOfDay(changes, clock.dayIndex));
   await replaceSlots(today.templateId, result.slots);
   await db
     .update(schema.stationDays)

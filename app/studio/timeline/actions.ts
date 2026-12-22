@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { dayClock, type PlannedSlot } from "@/lib/scheduler";
-import { setAutoDailySetting } from "@/lib/auto-days";
+import { replanAutoDays, setAutoDailySetting } from "@/lib/auto-days";
 import { knownAssets } from "@/lib/level-guard";
 import { sanitizeSlots } from "@/lib/timeline";
 
@@ -137,6 +137,7 @@ export async function removeTodayOverride(): Promise<SaveResult> {
 export async function setAutoDaily(input: { on: boolean }): Promise<SaveResult> {
   await requireAdmin();
   await setAutoDailySetting(input.on);
+  await replanAutoDays(); // weeks advance only while this is on (§19)
   revalidatePath(TIMELINE);
   revalidateTag(SCHEDULE_TAG);
   return {

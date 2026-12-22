@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { SCHEDULE_TAG } from "@/lib/station";
 import { hasPortuguese, prepareTranscript, transcriptVersion } from "@/lib/transcript";
+import { replanAutoDays } from "@/lib/auto-days";
 import { TRANSCRIPT_TAG } from "@/lib/transcripts";
 
 export type TranscriptActionResult = { ok: true; message: string } | { ok: false; error: string };
@@ -39,6 +40,8 @@ export async function saveTranscript(assetId: string, text: string): Promise<Tra
     .values({ assetId, ...row })
     .onConflictDoUpdate({ target: schema.lessonTranscripts.assetId, set: row });
   // New version in the day schedule → every player picks it up on its next sync (≤ 15 s).
+  await replanAutoDays(); // the next week's readiness may have changed (§19)
+  revalidatePath("/studio", "layout");
   revalidateTag(TRANSCRIPT_TAG);
   revalidateTag(SCHEDULE_TAG);
   revalidatePath(PAGE);
@@ -53,6 +56,8 @@ export async function deleteTranscript(assetId: string): Promise<TranscriptActio
   await requireAdmin();
   if (!UUID.test(assetId)) return { ok: false, error: "Unknown lesson." };
   await getDb().delete(schema.lessonTranscripts).where(eq(schema.lessonTranscripts.assetId, assetId));
+  await replanAutoDays(); // the next week's readiness may have changed (§19)
+  revalidatePath("/studio", "layout");
   revalidateTag(TRANSCRIPT_TAG);
   revalidateTag(SCHEDULE_TAG);
   revalidatePath(PAGE);

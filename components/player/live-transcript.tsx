@@ -52,6 +52,8 @@ interface Props {
   /** Audio level (RMS 0–1) from the analyser, or null when there is none; used to light a line when its voice starts. */
   getLevel?: () => number | null;
   className?: string;
+  /** Where the lines come from. The Studio's sync preview uses its own admin-only address (§19). */
+  endpoint?: string;
 }
 
 /**
@@ -61,7 +63,7 @@ interface Props {
  * follows the day clock. Renders nothing when the lesson has no transcript,
  * and nothing it does (fetch errors included) can touch playback.
  */
-export function LiveTranscript({ assetId, version, getLive, getLevel, className }: Props) {
+export function LiveTranscript({ assetId, version, getLive, getLevel, className, endpoint = "/api/transcript" }: Props) {
   const key = assetId && version ? `${assetId}:${version}` : null;
   const [lines, setLines] = useState<TranscriptLine[] | null>(() => (key && loaded.get(key)?.lines.length ? loaded.get(key)!.lines : null));
   const [withPt, setWithPt] = useState(() => (key ? (loaded.get(key)?.hasPortuguese ?? false) : false));
@@ -106,7 +108,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className 
       if (entry.chunks.has(chunk) || inFlight.has(chunk) || entry.failed >= MAX_FAILURES) return;
       inFlight.add(chunk);
       const q = `id=${encodeURIComponent(assetId)}&v=${encodeURIComponent(version)}&chunk=${chunk}`;
-      fetch(`/api/transcript?${q}`, { signal: ctrl.signal })
+      fetch(`${endpoint}?${q}`, { signal: ctrl.signal })
         .then((r) => (r.ok ? (r.json() as Promise<TranscriptChunkResponse | null>) : null))
         .then((t) => {
           inFlight.delete(chunk);
@@ -164,7 +166,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className 
       if (levelId) window.clearInterval(levelId);
       ctrl.abort();
     };
-  }, [key, assetId, version, getLive, getLevel]);
+  }, [key, assetId, version, getLive, getLevel, endpoint]);
 
   // Keep the current line centred inside the box (scrolls the box only, never the page).
   useEffect(() => {

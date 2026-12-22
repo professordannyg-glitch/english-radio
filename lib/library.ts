@@ -1,5 +1,5 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
-import { ALL_DAYS, LEVELS, WEEKDAYS, dayFits, type Level, type SegmentKind, type Weekday } from "./scheduler";
+import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKDAYS, WEEKS, dayFits, type Level, type SegmentKind, type Week, type Weekday } from "./scheduler";
 
 export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
@@ -21,7 +21,44 @@ export function parseLevel(value: unknown): Level | null | undefined {
   return typeof value === "string" && (LEVELS as readonly string[]).includes(value) ? (value as Level) : undefined;
 }
 
-/** Weekdays a lesson airs (§16): a mask 1–127 (Monday = 1 … Sunday = 64, 127 = all seven). Lessons must pick at
+/** The week an item belongs to (§19): 1–4; "" or "none" = No week (kept, never airs); anything else is refused (undefined). */
+export function parseWeek(value: unknown): Week | null | undefined {
+  if (value === null || value === undefined || value === "" || value === "none") return null;
+  const n = Number(value);
+  return (WEEKS as readonly number[]).includes(n) ? (n as Week) : undefined;
+}
+
+/** The Library's week tab: `?week=1…4` or `none`; missing or unknown = null (the page shows the active week). */
+export function parseWeekFilter(params: Record<string, string | string[] | undefined>): Week | "none" | null {
+  const raw = Array.isArray(params.week) ? params.week[0] : params.week;
+  if (raw === "none") return "none";
+  return parseWeek(raw) ?? null;
+}
+
+const NAME_KINDS: readonly [RegExp, UploadKind][] = [
+  [/^station[-_ ]?id\b|^station[-_ ]?id[-_ ]/i, "station_id"],
+  [/^phrase[-_ ]/i, "phrase"],
+  [/^music[-_ ]?bed[-_ ]/i, "music_bed"],
+  [/^(beginner|elementary|intermediate|advanced)[-_ ]/i, "lesson"],
+];
+
+/**
+ * Label honesty (§19): the owner's files are named "Beginner-…", "Station-ID-…", "Phrase-…", "Music-Bed-…". A file whose
+ * name says one thing while the form says another is refused before it is uploaded (30 Advanced lessons were once filed
+ * as Beginner). Names without such a prefix are always accepted. Returns the problem, or null.
+ */
+export function nameMismatch(fileName: string, kind: UploadKind, level: Level | null): string | null {
+  const named = NAME_KINDS.find(([re]) => re.test(fileName));
+  if (!named) return null;
+  if (named[1] !== kind) return `This file's name says ${KIND_LABELS[named[1]]}, but you chose ${KIND_LABELS[kind]}. Not uploaded.`;
+  const inName = LEVELS.find((l) => fileName.toLowerCase().startsWith(l));
+  if (kind === "lesson" && inName && level && inName !== level) {
+    return `This file's name says ${LEVEL_LABELS[inName]}, but you chose ${LEVEL_LABELS[level]}. Not uploaded.`;
+  }
+  return null;
+}
+
+/** Weekdays an item airs (§16): a mask 1–127 (Monday = 1 … Sunday = 64, 127 = all seven). Uploads must pick at
  * least one day (no "Every day" default since 20 Dec 2026): missing, 0, out of range or not a whole number is refused. */
 export function parseDays(value: unknown): number | undefined {
   if (value === null || value === undefined || value === "") return undefined;
@@ -108,7 +145,7 @@ export function assetFieldsFromProbe(probe: ProbeResult, fileName: string): Asse
   return { title, artist, durationSec: Math.round(durationSec * 1000) / 1000 };
 }
 
-export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; level: Level | null; days: number; weight: number };
+export type AssetPatch = { title: string; artist: string | null; kind: UploadKind; level: Level | null; days: number; week: Week | null; weight: number };
 
 export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch } | { ok: false; error: string } {
   const title = String(form.get("title") ?? "").trim();
@@ -124,13 +161,17 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   if (LEVELLED_KINDS.includes(kind) && level === null) {
     return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
   }
-  // Only lessons have days; other kinds play every day and ignore the field.
-  const days = LEVELLED_KINDS.includes(kind) ? parseDays(form.get("days")) : ALL_DAYS;
-  if (days === undefined) return { ok: false, error: "Pick at least one day for this lesson." };
+  // Every kind has days (§19). A form without the field keeps station IDs, phrases and beds on every day.
+  const sentDays = form.get("days");
+  const days = !LEVELLED_KINDS.includes(kind) && sentDays === null ? ALL_DAYS : parseDays(sentDays);
+  if (days === undefined) return { ok: false, error: "Pick at least one day." };
+  const week = parseWeek(form.get("week"));
+  if (week === undefined) return { ok: false, error: "Choose a valid week." };
   return {
     ok: true,
     value: { title, artist: artist || null, kind, level: LEVELLED_KINDS.includes(kind) ? level : null,
-      days: LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS,
+      days,
+      week,
       weight: Math.round(weight * 10) / 10 },
   };
 }
@@ -143,7 +184,7 @@ export function parseDayFilter(params: Record<string, string | string[] | undefi
 }
 
 /** What airs on `day`: lessons booked for it, grouped Beginner → Advanced then by title,
- * followed by everything level-free (station IDs, phrases, music beds, the station bed play every day).
+ * followed by the station IDs, phrases and music beds of that day, and the station bed.
  * "all" keeps every item in its original order. */
 export function itemsForDay<T extends { kind: SegmentKind; level: Level | null; days: number; title: string }>(
   items: readonly T[],
@@ -154,7 +195,7 @@ export function itemsForDay<T extends { kind: SegmentKind; level: Level | null; 
   const lessons = items
     .filter((a) => a.kind === "lesson" && dayFits(a, day))
     .sort((a, b) => rank(a.level) - rank(b.level) || a.title.localeCompare(b.title));
-  return [...lessons, ...items.filter((a) => a.kind !== "lesson")];
+  return [...lessons, ...items.filter((a) => a.kind !== "lesson" && dayFits(a, day))];
 }
 
 export function parseLibraryQuery(params: Record<string, string | string[] | undefined>): {

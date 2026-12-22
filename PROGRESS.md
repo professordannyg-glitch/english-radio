@@ -59,3 +59,11 @@
 - **Removed (owner decision, 19 Dec 2026):** the hourly falaemcena.com invitation and the home-page link (Vercel Hobby is non-commercial).
 - **Postponed (L4, only if budget allows):** Cloudflare R2 if Blob transfer runs out; catch-up playback of earlier segments; `LIVE_HLS_MODE` adapter; light theme; keyboard shortcuts; extra motion polish; studio-only polish (skeletons, timeline niceties); worldwide time-zone picker beyond the automatic local time.
 - **Kept because listeners feel them:** Media Session, autoplay overlay, offline/reconnect states, PWA manifest, accessibility, reduced motion.
+
+## L6 — Four weeks (22 Dec 2026, CLAUDE.md §19)
+- [x] 6.1 Database, week rotation, Monday 00:00 advance, Week 1 move (nothing deleted)
+- [x] 6.2 Studio: week tabs, uploads by week/day/level, Weeks page with Ready / Not Ready, red warnings, manual start
+- [x] 6.3 Transcripts per week, sync proven in advance on the uploaded file, preview
+- [x] 6.4 Tests and CLAUDE.md
+- [ ] 6.5 Week 2: owner adds the missing audio (Thursday Intermediate, 180 minutes per day and level) and uploads it
+- [ ] 6.6 Week 2 scripts: translate, measure starts, write `syncProof`, commit as `week-2-<weekday>-<level>.json`

@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The Studio attaches prepared scripts when a lesson is uploaded (§19), so these pages ship the script files.
+  outputFileTracingIncludes: {
+    "/studio/library": ["./data/transcripts/*.json"],
+    "/studio/weeks": ["./data/transcripts/*.json"],
+  },
   async headers() {
     return [
       {

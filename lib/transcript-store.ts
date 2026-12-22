@@ -1,0 +1,158 @@
+// Saves the prepared scripts of data/transcripts into lesson_transcripts (CLAUDE.md §18.11, §19). Used by the deploy
+// (scripts/import-transcripts.ts, plain Node: relative .ts imports only) and by the Studio (after an upload, and the
+// "Import transcripts" button). Rules: ambiguous and unmatched titles are only reported; an existing transcript is
+// never overwritten, except an untouched earlier import that now has measured times; audio is never touched.
+import { and, eq, inArray } from "drizzle-orm";
+import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import * as schema from "./db/schema.ts";
+import { hasPortuguese, transcriptVersion } from "./transcript.ts";
+import {
+  importFileErrors,
+  importScriptText,
+  importedTranscript,
+  matchLessons,
+  measuredTimesFit,
+  syncProven,
+  weekOfFile,
+  type ImportFile,
+  type LibraryLesson,
+} from "./transcript-import.ts";
+
+const DATA_DIR = "data/transcripts";
+export interface NamedImportFile {
+  name: string;
+  file: ImportFile;
+}
+
+/** The prepared script files, all of them or only those of one week / level / weekday. Throws on a damaged file. */
+export function readImportFiles(only: { week?: number; level?: string; days?: readonly string[] } = {}): NamedImportFile[] {
+  let names: string[] = [];
+  try {
+    names = readdirSync(join(process.cwd(), DATA_DIR)).filter((n) => n.endsWith(".json")).sort();
+  } catch {
+    return [];
+  }
+  return names
+    .filter((n) => (only.week === undefined || weekOfFileName(n) === only.week) && (!only.level || n.endsWith(`-${only.level}.json`)))
+    .map((name) => ({ name, file: JSON.parse(readFileSync(join(process.cwd(), DATA_DIR, name), "utf8")) as ImportFile }))
+    .filter(({ file }) => !only.days || only.days.includes(file.weekday))
+    .map((f) => {
+      const errors = importFileErrors(f.file);
+      if (weekOfFile(f.file) !== weekOfFileName(f.name)) errors.push(`the file name says week ${weekOfFileName(f.name)}, its content week ${weekOfFile(f.file)}`);
+      if (errors.length) throw new Error(`${f.name}: ${errors.slice(0, 5).join("; ")}`);
+      return f;
+    });
+}
+
+/** "week-2-monday-beginner.json" → 2; the first files ("monday-beginner.json") are Week 1. */
+export function weekOfFileName(name: string): number {
+  return Number(/^week-(\d)-/.exec(name)?.[1] ?? 1);
+}
+
+export interface ImportSummary {
+  saved: number;
+  retimed: number;
+  /** Lessons whose sync was proven now: the uploaded file is the very file that was checked in advance (§19). */
+  proven: number;
+  kept: number;
+  unmatched: number;
+  ambiguous: number;
+  failed: number;
+}
+
+async function sha256Of(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    return res.ok ? createHash("sha256").update(Buffer.from(await res.arrayBuffer())).digest("hex") : null;
+  } catch {
+    return null; // not proven now; the next import tries again
+  }
+}
+
+export async function importTranscripts(
+  db: NeonHttpDatabase<typeof schema>,
+  files: readonly NamedImportFile[],
+  options: { log?: (line: string) => void; onlyAssetId?: string } = {},
+): Promise<ImportSummary> {
+  const log = options.log ?? (() => {});
+  const sum: ImportSummary = { saved: 0, retimed: 0, proven: 0, kept: 0, unmatched: 0, ambiguous: 0, failed: 0 };
+  if (files.length === 0) return sum;
+  const { assets, lessonTranscripts } = schema;
+  const library: (LibraryLesson & { url: string })[] = await db
+    .select({ id: assets.id, title: assets.title, kind: assets.kind, level: assets.level, days: assets.days, week: assets.week, durationSec: assets.durationSec, url: assets.blobUrl })
+    .from(assets)
+    .where(eq(assets.kind, "lesson"));
+  const wanted = options.onlyAssetId ? [options.onlyAssetId] : library.map((l) => l.id);
+  const columns = { assetId: lessonTranscripts.assetId, source: lessonTranscripts.source, version: lessonTranscripts.version, proven: lessonTranscripts.syncProvenVersion };
+  const existing = new Map(
+    wanted.length === 0
+      ? []
+      : (options.onlyAssetId
+          ? await db.select(columns).from(lessonTranscripts).where(inArray(lessonTranscripts.assetId, wanted))
+          : await db.select(columns).from(lessonTranscripts)
+        ).map((r) => [r.assetId, r] as const),
+  );
+  const urls = new Map(library.map((l) => [l.id, l.url]));
+  /** Proven only when the uploaded audio is byte for byte the file whose every line was checked in advance. */
+  const prove = async (assetId: string, lesson: ImportFile["lessons"][number], version: string) => {
+    if (!lesson.syncProof) return;
+    const sha = await sha256Of(urls.get(assetId)!);
+    if (sha === null || !syncProven(lesson, sha)) {
+      log(`  ! sync NOT proven for "${lesson.pdfTitle}": ${sha === null ? "the audio couldn't be read" : "the uploaded audio is not the file that was checked"}`);
+      return;
+    }
+    await db.update(lessonTranscripts).set({ syncProvenVersion: version, syncProof: "audio" }).where(and(eq(lessonTranscripts.assetId, assetId), eq(lessonTranscripts.version, version)));
+    sum.proven++;
+  };
+
+  for (const { name, file } of files) {
+    for (const r of matchLessons(file, library)) {
+      const title = r.lesson.pdfTitle;
+      if (options.onlyAssetId && (r.status !== "matched" || r.asset.id !== options.onlyAssetId)) continue;
+      if (r.status === "ambiguous") {
+        sum.ambiguous++;
+        log(`  ? ambiguous "${title}": ${r.candidates.map((c) => `"${c.asset.title}" (${c.score.toFixed(2)})`).join(", ")}. Not saved: confirm it in ${name} → "confirmed".`);
+        continue;
+      }
+      if (r.status === "unmatched") {
+        sum.unmatched++;
+        log(`  ✗ unmatched "${title}": ${r.reason}`);
+        continue;
+      }
+      const stored = existing.get(r.asset.id);
+      // Untouched earlier import (estimated times): replaced by the measured times. Studio-edited ones never match.
+      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.source === importScriptText(file, r.lesson, { times: false });
+      if (stored !== undefined && !upgrade) {
+        sum.kept++;
+        // Already imported (and unchanged) but not proven yet: check it now.
+        if (stored.proven !== stored.version && r.lesson.syncProof && stored.source === importScriptText(file, r.lesson)) await prove(r.asset.id, r.lesson, stored.version);
+        continue;
+      }
+      const t = importedTranscript(file, r.lesson, r.asset.durationSec);
+      if (!t.ok) {
+        sum.failed++;
+        log(`  ✗ "${title}" → ${r.asset.title}: ${t.error}`);
+        continue;
+      }
+      const row = {
+        lines: t.lines,
+        source: t.source,
+        version: transcriptVersion(t.lines),
+        hasPortuguese: hasPortuguese(t.lines),
+        estimatedLines: t.estimated,
+        updatedAt: new Date(),
+      };
+      if (upgrade) await db.update(lessonTranscripts).set(row).where(eq(lessonTranscripts.assetId, r.asset.id));
+      else await db.insert(lessonTranscripts).values({ assetId: r.asset.id, ...row }).onConflictDoNothing();
+      existing.set(r.asset.id, { assetId: r.asset.id, source: t.source, version: row.version, proven: null });
+      if (t.estimated === 0) await prove(r.asset.id, r.lesson, row.version);
+      if (upgrade) sum.retimed++;
+      else sum.saved++;
+      log(`  ${upgrade ? "↻" : "✓"} "${title}" → ${r.asset.title} (${r.method}, ${t.lines.length} lines, ${t.estimated ? `${t.estimated} ESTIMATED` : "exact times"})`);
+    }
+  }
+  return sum;
+}

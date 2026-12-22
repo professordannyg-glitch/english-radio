@@ -21,6 +21,7 @@ import {
   formatDuration,
   levelAt,
   nextLevelStartSec,
+  weekAtSec,
   type Segment,
 } from "@/lib/scheduler";
 import type { PlayerSchedule } from "@/lib/station";
@@ -380,6 +381,9 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", LEVEL_STYLE[level].chip)}>
             {LEVEL_LABELS[level]} hour
             <span className="font-mono opacity-80">{cefrLabel(level)}</span>
+          </span>
+          <span className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-foreground/85">
+            Week {weekAtSec(schedule.weeks, view.secondsOfDay)} of 4
           </span>
         </div>
 

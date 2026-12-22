@@ -3,7 +3,7 @@
 // runtime translation). This module matches them to Library lessons and turns them into the same script text and
 // timed lines the Studio editor produces, so an imported transcript can be corrected in Studio like any other.
 // Relative .ts imports: also run by plain Node in scripts/import-transcripts.ts.
-import { LEVELS, WEEKDAYS, dayFits, type Level, type SegmentKind, type Weekday } from "./scheduler.ts";
+import { LEVELS, WEEKDAYS, WEEKS, dayFits, type Level, type SegmentKind, type Weekday } from "./scheduler.ts";
 import { formatTime, prepareTranscript, type TranscriptLine, type TranscriptPause } from "./transcript.ts";
 
 export interface ImportLine {
@@ -27,6 +27,48 @@ export interface ImportLesson {
   lines: ImportLine[];
   /** Length of the audio file the starts were measured on (seconds). Another length = other audio: starts not used. */
   audioDurationSec?: number;
+  /** The advance sync check, done on the MP3 on the owner's computer (§19). */
+  syncProof?: SyncProof;
+}
+
+/** Result of comparing every line's start with where the voice really starts in the audio. */
+export interface SyncProof {
+  /** SHA-256 of the MP3 that was checked: only the very same file, byte for byte, is proven. */
+  sha256: string;
+  checkedLines: number;
+  /** Smallest and largest delay between the voice starting and the line lighting up (negative = lights too early). */
+  earliestSec: number;
+  latestSec: number;
+}
+
+/** A line may light at most this long after its voice starts, and never before it. */
+export const SYNC_MAX_LATE_SEC = 0.2;
+
+/** Compares line starts with the speech runs [start, end] measured in the audio (§18.5): each line must begin a run. */
+export function checkSync(starts: readonly number[], runs: readonly (readonly [number, number])[]): Omit<SyncProof, "sha256"> {
+  let earliestSec = Infinity;
+  let latestSec = -Infinity;
+  for (const at of starts) {
+    let off = Infinity;
+    for (const [voice] of runs) if (Math.abs(at - voice) < Math.abs(off)) off = at - voice;
+    earliestSec = Math.min(earliestSec, off);
+    latestSec = Math.max(latestSec, off);
+  }
+  return { checkedLines: starts.length, earliestSec, latestSec };
+}
+
+/** Whether a lesson's sync is proven for an uploaded file: every line checked, none early, none late, same bytes. */
+export function syncProven(lesson: ImportLesson, uploadedSha256: string): boolean {
+  const p = lesson.syncProof;
+  return (
+    !!p &&
+    hasMeasuredTimes(lesson) &&
+    p.checkedLines === lesson.lines.length &&
+    p.earliestSec >= -1e-6 &&
+    p.latestSec <= SYNC_MAX_LATE_SEC + 1e-6 &&
+    /^[0-9a-f]{64}$/.test(p.sha256) &&
+    p.sha256 === uploadedSha256
+  );
 }
 
 /** How far the Library's audio length may differ from the measured file before its measured starts are ignored. */
@@ -46,9 +88,15 @@ export interface ImportFile {
   source: string;
   level: Level;
   weekday: Weekday;
+  /** The week (1–4) these scripts belong to (§19); missing = Week 1 (the first files). */
+  week?: number;
   /** Owner-confirmed answers for ambiguous titles: PDF title → exact Library title. */
   confirmed?: Record<string, string>;
   lessons: ImportLesson[];
+}
+
+export function weekOfFile(file: Pick<ImportFile, "week">): number {
+  return file.week ?? 1;
 }
 
 export interface LibraryLesson {
@@ -57,6 +105,8 @@ export interface LibraryLesson {
   kind: SegmentKind;
   level: Level | null;
   days: number;
+  /** null = No week: never matched. Omitted (tests) = Week 1. */
+  week?: number | null;
   durationSec: number;
 }
 
@@ -110,12 +160,12 @@ function isExact(lesson: ImportLesson, asset: LibraryLesson): boolean {
 }
 
 /**
- * Matches every script to one Library lesson of the file's level that airs on its weekday: exact first, then fuzzy
+ * Matches every script to one Library lesson of the file's week and level that airs on its weekday: exact first, then fuzzy
  * (word overlap ≥ 0.6 with a clear winner), then owner-confirmed titles. Ambiguous and unmatched scripts are reported,
  * never saved. A Library lesson is never given two scripts.
  */
 export function matchLessons(file: ImportFile, library: readonly LibraryLesson[]): MatchResult[] {
-  const pool = library.filter((a) => a.kind === "lesson" && a.level === file.level && dayFits(a, file.weekday));
+  const pool = library.filter((a) => a.kind === "lesson" && a.level === file.level && dayFits(a, file.weekday) && (a.week === undefined ? 1 : a.week) === weekOfFile(file));
   const results: MatchResult[] = file.lessons.map((lesson) => {
     const confirmedTitle = file.confirmed?.[lesson.pdfTitle];
     if (confirmedTitle) {
@@ -143,7 +193,7 @@ export function matchLessons(file: ImportFile, library: readonly LibraryLesson[]
     if (!best) {
       const elsewhere = library.find((a) => a.kind === "lesson" && keys.some((k) => titleScore(k, a.title) >= FUZZY_MIN_SCORE));
       const reason = elsewhere
-        ? `closest Library lesson "${elsewhere.title}" is not a ${file.level} lesson on ${file.weekday}`
+        ? `closest Library lesson "${elsewhere.title}" is not a ${file.level} lesson on ${file.weekday} of week ${weekOfFile(file)}`
         : "no Library lesson with a similar title";
       return { status: "unmatched", lesson, reason };
     }
@@ -210,6 +260,7 @@ export function importFileErrors(file: ImportFile): string[] {
   const errors: string[] = [];
   if (!(LEVELS as readonly string[]).includes(file.level)) errors.push(`unknown level "${file.level}"`);
   if (!(WEEKDAYS as readonly string[]).includes(file.weekday)) errors.push(`unknown weekday "${file.weekday}"`);
+  if (!(WEEKS as readonly number[]).includes(weekOfFile(file))) errors.push(`unknown week "${file.week}"`);
   for (const lesson of file.lessons) {
     if (lesson.lines.length === 0) errors.push(`${lesson.pdfTitle}: no lines`);
     for (const [i, l] of lesson.lines.entries()) {

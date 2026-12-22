@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -5,6 +6,7 @@ import { LogOut } from "lucide-react";
 import { auth, signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { StationName } from "@/components/station-name";
+import { WeekBanner } from "@/components/studio/week-banner";
 
 export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Studio" };
@@ -16,6 +18,7 @@ async function logout() {
 
 const nav = [
   { href: "/studio/library", label: "Library" },
+  { href: "/studio/weeks", label: "Weeks" },
   { href: "/studio/timeline", label: "Timeline" },
   { href: "/studio/transcripts", label: "Transcripts" },
   { href: "/studio/requests", label: "Script Requests" },
@@ -55,7 +58,12 @@ export default async function StudioLayout({ children }: Readonly<{ children: Re
           </form>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-12">{children}</main>
+      <main className="mx-auto max-w-5xl px-6 py-12">
+        <Suspense fallback={null}>
+          <WeekBanner />
+        </Suspense>
+        {children}
+      </main>
     </div>
   );
 }

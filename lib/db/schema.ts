@@ -8,6 +8,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -39,8 +40,10 @@ export const assets = pgTable(
     kind: assetKind("kind").notNull(),
     /** Learning level; null = any level (station IDs, beds, untagged lessons). */
     level: assetLevel("level"),
-    /** Weekdays a lesson airs: bitmask Monday = 1 … Sunday = 64; 127 = every day (the default). CLAUDE.md §16. */
+    /** Weekdays it airs: bitmask Monday = 1 … Sunday = 64; 127 = every day (the default). CLAUDE.md §16. */
     days: integer("days").notNull().default(127),
+    /** The week (1–4) it belongs to; null = No week: kept, never airs (the station bed has none and always may). CLAUDE.md §19. */
+    week: integer("week"),
     title: text("title").notNull(),
     artist: text("artist"),
     durationSec: doublePrecision("duration_sec").notNull(),
@@ -54,7 +57,7 @@ export const assets = pgTable(
     isStationBed: boolean("is_station_bed").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("assets_kind_idx").on(t.kind), index("assets_level_idx").on(t.level), index("assets_artist_idx").on(t.artist)],
+  (t) => [index("assets_kind_idx").on(t.kind), index("assets_level_idx").on(t.level), index("assets_artist_idx").on(t.artist), index("assets_week_idx").on(t.week)],
 );
 
 export const templates = pgTable("templates", {
@@ -106,6 +109,21 @@ export const stationDays = pgTable("station_days", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/** When the active week changed (CLAUDE.md §19): from this station day and second on, `week` airs until the next row. */
+export const stationWeeks = pgTable(
+  "station_weeks",
+  {
+    dayIndex: integer("day_index").notNull(),
+    fromSec: integer("from_sec").notNull().default(0),
+    week: integer("week").notNull(),
+    /** start | auto | held | manual (WeekSource in lib/weeks.ts). */
+    source: text("source").notNull(),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.dayIndex, t.fromSec] })],
+);
 
 /** Single-row station settings (id = 1). */
 export const stationSettings = pgTable("station_settings", {
@@ -160,6 +178,10 @@ export const lessonTranscripts = pgTable("lesson_transcripts", {
   hasPortuguese: boolean("has_portuguese").notNull().default(false),
   /** How many lines got estimated times (no timestamp in the script). */
   estimatedLines: integer("estimated_lines").notNull().default(0),
+  /** The version whose sync is proven (§19); any other version is not. */
+  syncProvenVersion: text("sync_proven_version"),
+  /** How: "audio" = checked line by line on exactly this audio file; "owner" = confirmed by the owner's ear. */
+  syncProof: text("sync_proof"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -180,6 +202,7 @@ export type Asset = typeof assets.$inferSelect;
 export type Template = typeof templates.$inferSelect;
 export type TemplateSegment = typeof templateSegments.$inferSelect;
 export type DayOverride = typeof dayOverrides.$inferSelect;
+export type StationWeek = typeof stationWeeks.$inferSelect;
 export type StationDay = typeof stationDays.$inferSelect;
 export type ScriptRequest = typeof scriptRequests.$inferSelect;
 export type LessonTranscript = typeof lessonTranscripts.$inferSelect;

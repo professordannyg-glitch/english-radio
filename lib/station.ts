@@ -5,9 +5,10 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
-import { buildDay, weekdayOf, type AssetInfo, type PlannedSlot, type Segment } from "@/lib/scheduler";
+import { buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
 import { attachTranscripts } from "@/lib/transcript";
 import { transcriptVersions } from "@/lib/transcripts";
+import { weeksForDay } from "@/lib/week-state";
 
 export const SCHEDULE_TAG = "schedule";
 
@@ -22,6 +23,8 @@ export interface DaySchedule {
   version: string;
   segments: Segment[];
   audio: Record<string, StationAudio>;
+  /** The active week through this day (§19), shown on the player as "Week 1 of 4". */
+  weeks: DayWeeks;
   /** Asset id → transcript version, for assets of this day that have a live transcript (§18). Never affects playback. */
   transcripts: Record<string, string>;
 }
@@ -73,6 +76,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
     weight: a.weight,
     level: a.level,
     days: a.days,
+    week: a.week,
   });
   const slots: PlannedSlot[] = rows.map((r) => ({
     id: r.id,
@@ -83,7 +87,9 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   }));
   // The weekday guard (§16): a lesson booked for other weekdays airs the bed, even in a hand-made template.
   const weekday = weekdayOf(dayIndex, serverEnv.station().epochUTCms);
-  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow), weekday);
+  // The week guard (§19): audio of another week, or of no week, airs the bed.
+  const weeks = await weeksForDay(dayIndex);
+  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow), weekday, weeks);
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
@@ -91,13 +97,13 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
   // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
   // version and every listener refetches within one sync; an unchanged day keeps its CDN-cached copy.
-  const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts })).digest("base64url").slice(0, 16);
-  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, transcripts };
+  const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts, weeks })).digest("base64url").slice(0, 16);
+  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, weeks, transcripts };
 }
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v5-transcripts", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v6-weeks", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

@@ -19,6 +19,7 @@ import {
   type SegmentKind,
   LEVEL_LABELS,
   type Level,
+  type Week,
 } from "@/lib/scheduler";
 import { findGaps, findLevelErrors, findOverlaps, levelErrorMessage, moveSlot, placeAsset, removeSlot, totalGapSec } from "@/lib/timeline";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,8 @@ export interface LibraryItem {
   level: Level | null;
   /** Weekday mask (§16); 127 = every day. */
   days: number;
+  /** 1–4; null = No week: never airs (§19). */
+  week: number | null;
   isStationBed: boolean;
   durationLabel: string;
 }
@@ -55,13 +58,15 @@ interface EditorProps {
   autoDaily: boolean;
   /** Station epoch: today's weekday picks the weekday lessons when auto-programming "Today only". */
   epochUTCms: number;
+  /** The active week: auto-program and the item list use only its audio (§19). */
+  week: Week;
 }
 
 const ZOOMS = [60, 240, 960, 3840];
 const field =
   "h-11 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none";
 
-export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride, autoDaily, epochUTCms }: EditorProps) {
+export function TimelineEditor({ target, templates, initialSlots, library, dayIndex, todayLabel, hourLabels, todayHasOverride, autoDaily, epochUTCms, week }: EditorProps) {
   const router = useRouter();
   const [slots, setSlots] = useState(initialSlots);
   const [dirty, setDirty] = useState(false);
@@ -109,12 +114,13 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
     // A template repeats on any weekday, so it uses Every day lessons only; "Today only" also uses today's weekday lessons.
     const info = (k: SegmentKind): AssetInfo[] =>
       library
-        .filter((a) => a.kind === k && !a.isStationBed && (target.type === "today" || k !== "lesson" || isEveryDay(a.days)))
-        .map(({ id, kind, title, artist, durationSec, weight, level, days }) => ({ id, kind, title, artist, durationSec, weight, level, days }));
+        .filter((a) => a.kind === k && a.week === week && !a.isStationBed && (target.type === "today" || k !== "lesson" || isEveryDay(a.days)))
+        .map(({ id, kind, title, artist, durationSec, weight, level, days, week: w }) => ({ id, kind, title, artist, durationSec, weight, level, days, week: w }));
     update(
       autoProgramDay({
         dayIndex,
         epochUTCms,
+        week,
         lessons: info("lesson"),
         stationIds: info("station_id"),
         phrases: info("phrase"),
@@ -144,6 +150,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
 
   const visibleLibrary = library.filter(
     (a) =>
+      (a.isStationBed || a.week === week) &&
       (kindFilter === "all" || a.kind === kindFilter) &&
       (!query || `${a.title} ${a.artist ?? ""}`.toLowerCase().includes(query.toLowerCase())),
   );

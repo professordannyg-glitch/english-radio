@@ -1,121 +1,58 @@
-// Imports the lesson scripts in data/transcripts/*.json into lesson_transcripts (CLAUDE.md §18.11).
-// Runs on every Vercel build from deploy-setup (after migrations) and is safe to repeat:
-// - matches each script to a Library lesson of the file's level that airs on its weekday (exact, then fuzzy);
-// - ambiguous and unmatched titles are only reported, never saved;
-// - an existing transcript is never overwritten (Studio edits win; remove it in Studio to import again), with one
-//   exception: a transcript still exactly as an earlier import wrote it (same source text, estimated times) is
-//   re-timed when the data file now has starts measured from the audio (§18.5);
-// - audio is never touched: it only reads assets and writes lesson_transcripts.
+// Imports the prepared lesson scripts in data/transcripts/*.json into lesson_transcripts (CLAUDE.md §18.11, §19), then
+// prints what each week holds. Runs on every Vercel build from deploy-setup (after migrations) and is safe to repeat.
+// The rules (never overwrite, never guess, never touch audio) live in lib/transcript-store.ts.
 // Run by hand: node --env-file-if-exists=.env.local scripts/import-transcripts.ts [--dry]
 // (plain Node with type stripping, so imports are relative with .ts extensions)
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { and, eq } from "drizzle-orm";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
-import { hasPortuguese, transcriptVersion } from "../lib/transcript.ts";
-import {
-  measuredTimesFit,
-  importFileErrors,
-  importScriptText,
-  importedTranscript,
-  matchLessons,
-  type ImportFile,
-  type LibraryLesson,
-} from "../lib/transcript-import.ts";
+import { readStationConfig } from "../lib/env.ts";
+import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, dayClock, dayFits } from "../lib/scheduler.ts";
+import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
 
-const DATA_DIR = "data/transcripts";
-
-function readFiles(): { name: string; file: ImportFile }[] {
-  let names: string[] = [];
-  try {
-    names = readdirSync(DATA_DIR).filter((n) => n.endsWith(".json")).sort();
-  } catch {
-    return [];
-  }
-  return names.map((name) => ({ name, file: JSON.parse(readFileSync(join(DATA_DIR, name), "utf8")) as ImportFile }));
-}
+const log = (line: string) => console.log(`[transcripts] ${line}`);
 
 async function main() {
-  const dry = process.argv.includes("--dry");
-  const files = readFiles();
-  for (const { name, file } of files) {
-    const errors = importFileErrors(file);
-    if (errors.length) throw new Error(`${name}: ${errors.slice(0, 5).join("; ")}`);
-    console.log(`[transcripts] ${name}: ${file.lessons.length} scripts (${file.level}, ${file.weekday})`);
-  }
-  if (dry || files.length === 0) return;
-
+  const files = readImportFiles();
+  for (const { name, file } of files) log(`${name}: ${file.lessons.length} scripts (week ${file.week ?? 1}, ${file.level}, ${file.weekday})`);
+  if (process.argv.includes("--dry") || files.length === 0) return;
   const url = process.env.DATABASE_URL;
   if (!url) {
-    console.log("[transcripts] DATABASE_URL is not set: skipping the import.");
+    log("DATABASE_URL is not set: skipping the import.");
     return;
   }
   const db = drizzle(neon(url), { schema });
-  const { assets, lessonTranscripts } = schema;
-  const library: LibraryLesson[] = await db
-    .select({ id: assets.id, title: assets.title, kind: assets.kind, level: assets.level, days: assets.days, durationSec: assets.durationSec })
-    .from(assets)
-    .where(and(eq(assets.kind, "lesson")));
-  const existing = new Map(
-    (await db.select({ assetId: lessonTranscripts.assetId, source: lessonTranscripts.source }).from(lessonTranscripts)).map((r) => [r.assetId, r.source]),
-  );
+  const sum = await importTranscripts(db, files, { log });
+  log(`✓ ${sum.saved} new transcript(s) saved, ${sum.retimed} re-timed, ${sum.proven} proven in sync, ${sum.kept} already there, ${sum.unmatched} unmatched, ${sum.ambiguous} ambiguous, ${sum.failed} failed`);
 
-  let saved = 0;
-  let retimed = 0;
-  for (const { name, file } of files) {
-    for (const r of matchLessons(file, library)) {
-      const title = r.lesson.pdfTitle;
-      if (r.status === "ambiguous") {
-        console.log(`[transcripts]   ? ambiguous "${title}": ${r.candidates.map((c) => `"${c.asset.title}" (${c.score.toFixed(2)})`).join(", ")}. Not saved: confirm it in ${name} → "confirmed".`);
-        continue;
-      }
-      if (r.status === "unmatched") {
-        console.log(`[transcripts]   ✗ unmatched "${title}": ${r.reason}`);
-        continue;
-      }
-      const stored = existing.get(r.asset.id);
-      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored === importScriptText(file, r.lesson, { times: false });
-      if (stored !== undefined && !upgrade) {
-        console.log(`[transcripts]   = "${title}" → ${r.asset.title}: already has a transcript (kept)`);
-        continue;
-      }
-      const t = importedTranscript(file, r.lesson, r.asset.durationSec);
-      if (!t.ok) {
-        console.log(`[transcripts]   ✗ "${title}" → ${r.asset.title}: ${t.error}`);
-        continue;
-      }
-      if (upgrade) {
-        // Untouched earlier import (estimated times): replace it with the measured times. Studio-edited ones never match.
-        await db.update(lessonTranscripts).set({
-          lines: t.lines,
-          source: t.source,
-          version: transcriptVersion(t.lines),
-          hasPortuguese: hasPortuguese(t.lines),
-          estimatedLines: t.estimated,
-          updatedAt: new Date(),
-        }).where(eq(lessonTranscripts.assetId, r.asset.id));
-        existing.set(r.asset.id, t.source);
-        retimed++;
-        console.log(`[transcripts]   ↻ "${title}" → ${r.asset.title}: re-timed from the audio (${t.lines.length} lines, ${t.estimated} estimated)`);
-        continue;
-      }
-      await db.insert(lessonTranscripts).values({
-        assetId: r.asset.id,
-        lines: t.lines,
-        source: t.source,
-        version: transcriptVersion(t.lines),
-        hasPortuguese: hasPortuguese(t.lines),
-        estimatedLines: t.estimated,
-        updatedAt: new Date(),
-      }).onConflictDoNothing();
-      existing.set(r.asset.id, t.source);
-      saved++;
-      console.log(`[transcripts]   ✓ "${title}" → ${r.asset.title} (${r.method}, ${t.lines.length} lines)`);
-    }
+  if (sum.saved + sum.retimed + sum.proven > 0) {
+    // New transcripts (or proofs) can make the next week ready: days and week decisions after today are made again.
+    const today = dayClock(Date.now(), readStationConfig().epochUTCms).dayIndex;
+    const future = await db.select({ templateId: schema.stationDays.templateId }).from(schema.stationDays).where(gt(schema.stationDays.dayIndex, today));
+    for (const f of future) await db.delete(schema.templates).where(eq(schema.templates.id, f.templateId));
+    await db.delete(schema.stationWeeks).where(and(gt(schema.stationWeeks.dayIndex, today), ne(schema.stationWeeks.source, "manual")));
   }
-  console.log(`[transcripts] ✓ ${saved} new transcript(s) saved, ${retimed} re-timed from the audio`);
+
+  // What each week holds (the only way to check it from the build log).
+  const [assets, scripts, weeks] = await Promise.all([
+    db.select({ id: schema.assets.id, title: schema.assets.title, kind: schema.assets.kind, level: schema.assets.level, days: schema.assets.days, week: schema.assets.week }).from(schema.assets),
+    db.select({ assetId: schema.lessonTranscripts.assetId, estimated: schema.lessonTranscripts.estimatedLines }).from(schema.lessonTranscripts),
+    db.select().from(schema.stationWeeks),
+  ]);
+  const has = new Map(scripts.map((s) => [s.assetId, s.estimated]));
+  const lessons = assets.filter((a) => a.kind === "lesson");
+  for (const w of WEEKS) {
+    const mine = lessons.filter((a) => a.week === w);
+    const kinds = (["station_id", "phrase", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");
+    log(`Week ${w}: ${mine.length} lessons (${mine.filter((a) => has.has(a.id)).length} with a transcript, ${mine.filter((a) => (has.get(a.id) ?? 0) > 0).length} estimated), ${kinds}`);
+    if (mine.length) for (const d of WEEKDAYS) log(`  ${WEEKDAY_SHORT[d]}: ${LEVELS.map((l) => `${l} ${mine.filter((a) => a.level === l && dayFits(a, d)).length}`).join(", ")}`);
+  }
+  const parked = lessons.filter((a) => a.week === null);
+  log(`No week (kept, never airs): ${parked.length} lessons`);
+  const misfiled = lessons.filter((a) => a.week !== null && LEVELS.some((l) => a.level !== l && a.title.toLowerCase().startsWith(`${l}-`)));
+  log(`Lessons in a week whose title names another level: ${misfiled.length}${misfiled.length ? ` (${misfiled.map((a) => a.title).join(", ")})` : ""}`);
+  log(`Active week records: ${weeks.map((w) => `day ${w.dayIndex}+${w.fromSec}s → week ${w.week} (${w.source})`).join("; ")}`);
 }
 
 main().catch((error: unknown) => {

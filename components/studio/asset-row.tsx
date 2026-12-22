@@ -10,6 +10,7 @@ import {
   LEVEL_LABELS,
   WEEKDAY_LABELS,
   WEEKDAY_SHORT,
+  WEEKS,
   cefrLabel,
   dayBit,
   daysLabel,
@@ -27,6 +28,8 @@ export interface AssetRowData {
   level: Level | null;
   /** Weekday mask (§16); 127 = every day. */
   days: number;
+  /** 1–4; null = No week: never airs (§19). */
+  week: number | null;
   title: string;
   artist: string | null;
   weight: number;
@@ -48,7 +51,7 @@ const KIND_STYLES: Record<AssetRowData["kind"], string> = {
 const field =
   "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus:border-amber/60 focus:outline-none disabled:opacity-60";
 
-/** `viewDay`: the Library's day tab. In a day view a lesson's remove button takes it off THAT day only (§16). */
+/** `viewDay`: the Library's day tab. In a day view an item's remove button takes it off THAT day only (§16). */
 export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewDay?: Weekday | null }) {
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<AssetRowData["kind"]>(asset.kind);
@@ -57,7 +60,7 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
   const [saveState, save, saving] = useActionState<ActionResult | null, FormData>(updateAsset, null);
   const [deleteState, remove, deleting] = useActionState<ActionResult | null, FormData>(deleteAsset, null);
   const [dayState, removeDay, removingDay] = useActionState<ActionResult | null, FormData>(removeFromDay, null);
-  const dayMode = viewDay !== null && asset.kind === "lesson";
+  const dayMode = viewDay !== null && !asset.isStationBed;
   const lastDay = dayMode && (asset.days & 127) === dayBit(viewDay);
 
   useEffect(() => {
@@ -102,11 +105,16 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
             ) : levelled ? (
               <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No level · never airs</span>
             ) : (
-              <span className="truncate">{asset.artist ?? "Plays every hour"}</span>
+              <span className="truncate">{asset.artist ?? (asset.isStationBed ? "Heals gaps, any week" : "Plays in every level")}</span>
             )}
-            {levelled && (asset.days & 127) === 0 ? (
+            {asset.isStationBed ? null : asset.week === null ? (
+              <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No week · never airs</span>
+            ) : (
+              <span className="rounded-full border border-amber/40 px-2 py-0.5 text-[11px] font-medium text-amber">Week {asset.week}</span>
+            )}
+            {!asset.isStationBed && (asset.days & 127) === 0 ? (
               <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No day · never airs</span>
-            ) : levelled ? (
+            ) : !asset.isStationBed ? (
               <span
                 className={cn(
                   "rounded-full border px-2 py-0.5 text-[11px] font-medium",
@@ -213,12 +221,25 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
               </select>
             </label>
           ) : null}
-          {LEVELLED_KINDS.includes(kind as UploadKind) ? (
-            <div className="flex flex-col gap-1.5 text-xs text-muted-foreground sm:col-span-2">
-              Airs on (in its level&apos;s hours only)
-              <DayPicker name="days" value={days} onChange={setDays} />
-            </div>
-          ) : null}
+          {asset.isStationBed ? null : (
+            <>
+              <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                Week
+                <select name="week" defaultValue={asset.week ?? ""} className={field}>
+                  <option value="">No week (kept, never airs)</option>
+                  {WEEKS.map((w) => (
+                    <option key={w} value={w}>
+                      Week {w}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="flex flex-col gap-1.5 text-xs text-muted-foreground sm:col-span-2">
+                Airs on{LEVELLED_KINDS.includes(kind as UploadKind) ? " (in its level's hours only)" : ""}
+                <DayPicker name="days" value={days} onChange={setDays} />
+              </div>
+            </>
+          )}
           <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
             Rotation weight (0 = never auto-programmed; any other value = in the rotation)
             <input

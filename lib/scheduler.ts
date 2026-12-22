@@ -17,7 +17,8 @@ export function isLoopingKind(kind: SegmentKind): boolean {
 
 /** "level" = the audio's level does not match the hour, so the station bed airs instead (never the wrong level).
  * "day" = a lesson booked for other weekdays, so the station bed airs instead. */
-export type HealReason = "missing" | "gap" | "shifted" | "trimmed" | "level" | "day";
+/** "week" = audio of another week (or of no week), so the station bed airs instead. */
+export type HealReason = "missing" | "gap" | "shifted" | "trimmed" | "level" | "day" | "week";
 
 export interface AssetInfo {
   id: string;
@@ -29,8 +30,10 @@ export interface AssetInfo {
   weight: number;
   /** Learning level (lessons only). A lesson airs ONLY in hours of exactly this level; untagged = never aired. Ignored for other kinds. */
   level: Level | null;
-  /** Weekdays a lesson may air (bitmask, Monday = bit 0 … Sunday = bit 6). Omitted or ALL_DAYS = every day. Lessons only. */
+  /** Weekdays it may air (bitmask, Monday = bit 0 … Sunday = bit 6). Omitted or ALL_DAYS = every day. */
   days?: number;
+  /** The week (1–4) it belongs to (CLAUDE.md §19). Null or omitted = no week: never airs on a station day. Ignored for the station bed. */
+  week?: number | null;
 }
 
 /** A planned item in a template or override (positions in seconds from station midnight). */
@@ -177,10 +180,11 @@ export function weekdayOf(dayIndex: number, epochUTCms: number): Weekday {
   return WEEKDAYS[(sunday0 + 6) % 7]!;
 }
 
-/** True when the asset may air on this weekday: level-free kinds and "Every day" lessons always. */
+/** True when the asset may air on this weekday: the station bed always; everything else only on its booked days
+ * (station IDs, phrases and music beds have days too since the 4-week system, §19; all seven = every day). */
 export function dayFits(asset: { kind: SegmentKind; days?: number }, weekday: Weekday | undefined): boolean {
-  if (!isLevelMatchedKind(asset.kind)) return true;
-  if (weekday === undefined) return normalizeDays(asset.days) !== 0; // a lesson with no day never airs
+  if (asset.kind === "bed") return true;
+  if (weekday === undefined) return normalizeDays(asset.days) !== 0; // no day = never airs
   return (normalizeDays(asset.days) & dayBit(weekday)) !== 0;
 }
 
@@ -196,10 +200,36 @@ export function lessonsForDay<T extends { kind: SegmentKind; level: Level | null
   return { pool, everyDay: pool.filter((l) => isEveryDay(l.days)) };
 }
 
+// ---------------------------------------------------------------------------
+// 0d. FOUR WEEKS (permanent invariant, CLAUDE.md §19)
+// Every lesson, station ID, phrase and music bed belongs to one week. Only the active week airs. Which week is
+// active, and when it advances, is decided in lib/weeks.ts.
+// ---------------------------------------------------------------------------
+
+export const WEEKS = [1, 2, 3, 4] as const;
+export type Week = (typeof WEEKS)[number];
+
+/** Which week is active from which second of a station day (one entry, or more after a manual change that day). */
+export type DayWeeks = readonly { fromSec: number; week: Week }[];
+
+export function weekAtSec(weeks: DayWeeks, sec: number): Week {
+  let active: Week = weeks[0]?.week ?? 1;
+  for (const w of weeks) if (w.fromSec <= sec + EPS) active = w.week;
+  return active;
+}
+
+/** True when the asset may air while `week` is active: the station bed always, everything else only in its own week. */
+export function weekFits(asset: { kind: SegmentKind; week?: number | null }, week: Week | undefined): boolean {
+  if (week === undefined || asset.kind === "bed") return true;
+  return asset.week === week;
+}
+
 /** Each level airs 3 one-hour blocks in every 12-hour half (hour % 4). */
 export const LEVEL_HOURS_PER_HALF = 3;
 /** The owner's target: 15 lessons per level per weekday (about 5 per level hour). */
 export const LESSONS_PER_LEVEL_DAY = 15;
+/** Owner rule, 22 Dec 2026 (§19): a complete day and level has at least 180 minutes of different lessons. */
+export const LEVEL_DAY_MIN_SEC = 180 * 60;
 
 /** Whether a level+weekday pool fills its 3 hours of a 12-hour half without repeating (CLAUDE.md §17).
  * `lessonRoomSec` = lesson time in one level hour (`lessonCapacitySec`). Short pool = lessons repeat before
@@ -308,8 +338,10 @@ export function buildDay(
   slots: readonly PlannedSlot[],
   assets: ReadonlyMap<string, AssetInfo>,
   bed: AssetInfo,
-  /** The station day's weekday: a lesson booked for other weekdays airs the bed (healed "day"). */
+  /** The station day's weekday: audio booked for other weekdays airs the bed (healed "day"). */
   weekday?: Weekday,
+  /** The active week through the day: audio of another week airs the bed (healed "week", §19). */
+  weeks?: DayWeeks,
 ): Segment[] {
   const sorted = [...slots].sort((a, b) => a.startSec - b.startSec);
   const day: Segment[] = [];
@@ -357,7 +389,10 @@ export function buildDay(
       push(bedSegment(slot.id, start, "level"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
     } else if (!dayFits(asset, weekday)) {
       // Booked for other weekdays: the station bed airs, never a lesson on a day it isn't booked for.
-      push(bedSegment(slot.id, start, "day"), asset.durationSec);
+      push(bedSegment(slot.id, start, "day"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
+    } else if (weeks && !weekFits(asset, weekAtSec(weeks, start))) {
+      // Another week's audio (or audio with no week): the station bed airs, never the wrong week.
+      push(bedSegment(slot.id, start, "week"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
     } else if (isLoopingKind(slot.kind)) {
       push(
         { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null, level: null },
@@ -559,6 +594,8 @@ export interface AutoProgramInput {
   /** Re-planning: keep these slots (all before fromSec) and program from fromSec (an hour boundary). */
   keep?: readonly PlannedSlot[];
   fromSec?: number;
+  /** The active week (§19): only its audio is used. Omitted = no week filter (hand-made templates, tests). */
+  week?: Week;
 }
 
 export interface AutoProgramResult {
@@ -568,7 +605,8 @@ export interface AutoProgramResult {
 }
 
 /** A level's pool for one station day (CLAUDE.md §17): fresh every day, seeded by day, level and weekday. */
-const lessonDayKey = (level: Level, day: Weekday, dayIndex: number) => `lesson:${level}:${day}:d${dayIndex}`;
+const lessonDayKey = (level: Level, day: Weekday, dayIndex: number, week?: Week) =>
+  `lesson:${level}:${day}:d${dayIndex}${week === undefined ? "" : `:w${week}`}`;
 /** The second 12-hour half starts at noon. */
 export const HALF_DAY_SEC = DAY_SEC / 2;
 
@@ -587,9 +625,12 @@ export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: rea
  * silent bed. Never another level's lesson. Same input → same output.
  */
 export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramResult {
-  const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0;
-  const stationIdItems = input.stationIds.filter((a) => usable(a) && a.kind === "station_id");
-  const phraseItems = input.phrases.filter((a) => usable(a) && a.kind === "phrase");
+  const { week } = input;
+  const weekday = weekdayOf(input.dayIndex, input.epochUTCms ?? 0);
+  const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0 && weekFits(a, week);
+  const filler = (a: AssetInfo) => usable(a) && dayFits(a, weekday);
+  const stationIdItems = input.stationIds.filter((a) => filler(a) && a.kind === "station_id");
+  const phraseItems = input.phrases.filter((a) => filler(a) && a.kind === "phrase");
   const capacity = lessonCapacitySec(stationIdItems, phraseItems);
   const rotation = input.rotation ?? {};
   const bags = new Map<string, ShuffleBag>();
@@ -599,16 +640,24 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     if (!b) bags.set(key, (b = new ShuffleBag(key, items, key.startsWith("lesson:") ? undefined : rotation[key])));
     return b;
   };
-  const ids = bag("station_id", stationIdItems);
-  const phrases = bag("phrase", phraseItems);
-  const music = bag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed"));
-  const weekday = weekdayOf(input.dayIndex, input.epochUTCms ?? 0);
+  /** Fillers rotate per week; a week whose fillers differ by day rotates each weekday's own set (§19). A pool that
+   * plays all seven days keeps one bag, so it still carries across midnight (§14). */
+  const fillerBag = (kind: SegmentKind, items: readonly AssetInfo[]) => {
+    if (week === undefined) return bag(kind, items);
+    const key = items.every((a) => isEveryDay(a.days)) ? `${kind}:w${week}` : `${kind}:w${week}:${weekday}`;
+    // Week 1 continues the rotation from before weeks existed.
+    if (!rotation[key] && week === 1 && rotation[kind]) bags.set(key, new ShuffleBag(key, items, { ...rotation[kind] }));
+    return bag(key, items);
+  };
+  const ids = fillerBag("station_id", stationIdItems);
+  const phrases = fillerBag("phrase", phraseItems);
+  const music = fillerBag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && weekFits(b, week) && dayFits(b, weekday)));
   // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
   const levelLessons = (level: Level) =>
     input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS);
   /** The level's pool for today: every lesson booked for today's weekday (all-7-day lessons included).
    * Fresh each day (never carried over), so 00:00 starts a full cycle in a seeded order. */
-  const lessonsOf = (level: Level) => bag(lessonDayKey(level, weekday, input.dayIndex), levelLessons(level).filter((l) => dayFits(l, weekday)));
+  const lessonsOf = (level: Level) => bag(lessonDayKey(level, weekday, input.dayIndex, week), levelLessons(level).filter((l) => dayFits(l, weekday)));
   /** 12:00: the day's single repeat in a new shuffled order. A first cycle still unfinished at noon (more lessons
    * than 3 hours hold) runs on instead, so no lesson repeats before every lesson aired. */
   let secondHalf = false;
@@ -708,14 +757,14 @@ export function advanceRotation(
 }
 
 export interface DayViolation {
-  kind: "discontinuity" | "back-to-back" | "level" | "day";
+  kind: "discontinuity" | "back-to-back" | "level" | "day" | "week";
   atSec: number;
   detail: string;
 }
 
 /** Checks a built day against the healing invariant, the no-back-to-back-repeat rule and (given the
  * assets) strict level matching. */
-export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string, AssetInfo>, weekday?: Weekday): DayViolation[] {
+export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string, AssetInfo>, weekday?: Weekday, weeks?: DayWeeks): DayViolation[] {
   const violations: DayViolation[] = [];
   try {
     assertContiguous(day);
@@ -730,6 +779,9 @@ export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string
     }
     if (asset && !dayFits(asset, weekday)) {
       violations.push({ kind: "day", atSec: seg.startSec, detail: `${seg.title} (${daysLabel(asset.days)}) airs on a ${weekday}` });
+    }
+    if (asset && weeks && !weekFits(asset, weekAtSec(weeks, seg.startSec))) {
+      violations.push({ kind: "week", atSec: seg.startSec, detail: `${seg.title} (week ${asset.week ?? "none"}) airs in week ${weekAtSec(weeks, seg.startSec)}` });
     }
     if (isLoopingKind(seg.kind)) continue;
     if (i > 0 && seg.assetId === day[i - 1]!.assetId) {

@@ -1,12 +1,18 @@
 import Link from "next/link";
-import { CalendarClock, Library } from "lucide-react";
+import { CalendarClock, CalendarRange, Library } from "lucide-react";
 
 const sections = [
   {
     href: "/studio/library",
     icon: Library,
     title: "Library",
-    description: "Upload lessons by level, station IDs, phrases and invitations.",
+    description: "Upload lessons by level, station IDs, phrases and music beds, by week and day.",
+  },
+  {
+    href: "/studio/weeks",
+    icon: CalendarRange,
+    title: "Weeks",
+    description: "See which week is on air, what the next one still needs, day by day and level by level.",
   },
   {
     href: "/studio/timeline",

@@ -5,15 +5,20 @@ import { describe, expect, it } from "vitest";
 import { buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
 import { attachTranscripts, hasPortuguese, liveHighlightIndex, prepareTranscript, transcriptVersion } from "@/lib/transcript";
 import {
+  checkSync,
   importFileErrors,
   importScriptText,
   importedTranscript,
   matchLessons,
   measuredTimesFit,
+  syncProven,
   titleScore,
+  weekOfFile,
   type ImportFile,
+  type ImportLesson,
   type LibraryLesson,
 } from "@/lib/transcript-import";
+import { readImportFiles, weekOfFileName } from "@/lib/transcript-store";
 
 const MONDAY_ADVANCED = JSON.parse(readFileSync("data/transcripts/monday-advanced.json", "utf8")) as ImportFile;
 const MON = dayBit("mon");
@@ -183,15 +188,52 @@ const WEEKDAY_NAMES: Record<string, string> = {
   mon: "monday", tue: "tuesday", wed: "wednesday", thu: "thursday", fri: "friday", sat: "saturday", sun: "sunday",
 };
 
+/** Week 1's files (no "week-N-" in the name); later weeks have their own (CLAUDE.md §19). */
 const ALL_FILES = readdirSync("data/transcripts")
-  .filter((f) => f.endsWith(".json"))
+  .filter((f) => f.endsWith(".json") && !f.startsWith("week-"))
   .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
+
+describe("script files per week (CLAUDE.md §19)", () => {
+  it("every prepared file is valid and says the same week as its name; the first 28 are Week 1", () => {
+    const files = readImportFiles();
+    expect(files.filter((f) => weekOfFile(f.file) === 1)).toHaveLength(28);
+    expect(readImportFiles({ week: 1, level: "advanced", days: ["mon"] }).map((f) => f.name)).toEqual(["monday-advanced.json"]);
+    expect(weekOfFileName("week-2-monday-beginner.json")).toBe(2);
+    expect(weekOfFileName("monday-beginner.json")).toBe(1);
+    expect(importFileErrors({ source: "x", level: "beginner", weekday: "mon", week: 5, lessons: [] })).toEqual(['unknown week "5"']);
+  });
+});
+
+describe("SYNC PROVEN IN ADVANCE (permanent invariant, CLAUDE.md §19)", () => {
+  const sha256 = "a".repeat(64);
+  const runs = [[1, 3], [4.02, 6], [8, 9]] as const;
+  const lesson = (starts: number[]): ImportLesson => ({
+    pdfTitle: "T", audio: "T.mp3", audioDurationSec: 10,
+    lines: starts.map((startSec, i) => ({ speaker: "Denny", en: `Line ${i}`, pt: `Linha ${i}`, pause: null, startSec })),
+    syncProof: { sha256, ...checkSync(starts, runs) },
+  });
+
+  it("proves a lesson only when every line starts with its voice, on the very same file", () => {
+    expect(syncProven(lesson([1.1, 4.1, 8.1]), sha256)).toBe(true);
+    expect(syncProven(lesson([1.1, 4.1, 8.1]), "b".repeat(64))).toBe(false); // another recording was uploaded
+    expect(syncProven(lesson([0.9, 4.1, 8.1]), sha256)).toBe(false); // lights before the voice
+    expect(syncProven(lesson([1.1, 4.5, 8.1]), sha256)).toBe(false); // lights too late
+  });
+
+  it("no proof, a partial check or an unmeasured line is never proven", () => {
+    const ok = lesson([1.1, 4.1, 8.1]);
+    expect(syncProven({ ...ok, syncProof: undefined }, sha256)).toBe(false);
+    expect(syncProven({ ...ok, syncProof: { ...ok.syncProof!, checkedLines: 2 } }, sha256)).toBe(false);
+    expect(syncProven({ ...ok, lines: ok.lines.map((l, i) => (i ? l : { ...l, startSec: undefined })) }, sha256)).toBe(false);
+    expect(syncProven({ ...ok, lines: [], syncProof: { sha256, ...checkSync([], runs) } }, sha256)).toBe(false);
+  });
+});
 
 describe("the deploy import script", () => {
   it("loads under plain Node (type stripping only), as vercel-build runs it", () => {
     // Node refuses TS-only syntax such as constructor parameter properties or enums; that once broke the import.
-    const url = pathToFileURL("lib/transcript-import.ts").href;
-    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(url)})`], {
+    const urls = ["lib/transcript-import.ts", "lib/transcript-store.ts"].map((f) => pathToFileURL(f).href);
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", urls.map((u) => `await import(${JSON.stringify(u)});`).join("")], {
       encoding: "utf8",
     });
     expect(r.stderr).not.toMatch(/ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX|SyntaxError/);

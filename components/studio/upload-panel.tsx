@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
-import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, type UploadKind } from "@/lib/library";
-import { ALL_DAYS, LEVELS, LEVEL_LABELS, dayBit, daysList, type Level, type Weekday } from "@/lib/scheduler";
+import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, nameMismatch, type UploadKind } from "@/lib/library";
+import { LEVELS, LEVEL_LABELS, WEEKS, dayBit, daysLabel, daysList, type Level, type Week, type Weekday } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { cn } from "@/lib/utils";
 
@@ -21,14 +21,16 @@ interface QueueItem {
 
 const MULTIPART_FROM_BYTES = 20 * 1024 * 1024;
 
-/** `viewDay`: the Library's day tab. New lessons are preset to that day, so they are added to that day only (§16). */
-export function UploadPanel({ className, viewDay = null }: { className?: string; viewDay?: Weekday | null }) {
+/** `viewWeek` / `viewDay`: the Library's tabs. New files are preset to that week and day, so they go only there (§16, §19). */
+export function UploadPanel({ className, viewWeek, viewDay = null }: { className?: string; viewWeek: Week | null; viewDay?: Weekday | null }) {
   const router = useRouter();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<UploadKind>("lesson");
   const [level, setLevel] = useState<Level | "">("beginner");
-  // No day is picked at first: a lesson needs its day(s) chosen before files can be dropped (§16).
+  const [week, setWeek] = useState<Week | null>(viewWeek);
+  useEffect(() => setWeek(viewWeek), [viewWeek]);
+  // Without a day tab no day is picked: every file needs its day(s) chosen before files can be dropped (§16).
   const [days, setDays] = useState<number>(viewDay ? dayBit(viewDay) : 0);
   // Switching the day tab presets the upload to that day.
   useEffect(() => {
@@ -44,30 +46,44 @@ export function UploadPanel({ className, viewDay = null }: { className?: string;
     setDays(next);
     const only = daysList(next);
     if (next === 0 || only.length !== 1) return;
+    show("day", only[0]!);
+  };
+  const show = (param: "day" | "week", value: string) => {
     const url = new URL(window.location.href);
-    url.searchParams.set("day", only[0]!);
+    url.searchParams.set(param, value);
     router.replace(`${url.pathname}?${url.searchParams.toString()}`, { scroll: false });
+  };
+  /** Picking a week also shows that week's list below. */
+  const pickWeek = (w: Week) => {
+    setWeek(w);
+    show("week", String(w));
   };
 
   const patch = (key: string, next: Partial<QueueItem>) =>
     setQueue((q) => q.map((item) => (item.key === key ? { ...item, ...next } : item)));
 
-  const needsDays = LEVELLED_KINDS.includes(kind) && days === 0;
+  const needsDays = days === 0 || week === null;
 
   async function handleFiles(fileList: FileList | null) {
     const files = Array.from(fileList ?? []);
-    if (files.length === 0 || busy || needsDays) return;
+    if (files.length === 0 || busy || needsDays || week === null) return;
     const batchKind = kind;
     const batchLevel = LEVELLED_KINDS.includes(kind) ? level : "";
-    const batchDays = LEVELLED_KINDS.includes(kind) ? days : ALL_DAYS;
+    const batchDays = days;
+    const batchWeek = week;
     const items = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, status: "queued" as const, percent: 0 }));
-    setQueue((q) => [...items, ...q].slice(0, 50));
+    setQueue((q) => [...items, ...q].slice(0, 200));
     setBusy(true);
 
     for (const [i, file] of files.entries()) {
       const key = items[i]!.key;
       if (file.size > MAX_UPLOAD_BYTES) {
         patch(key, { status: "error", message: "Larger than 200 MB." });
+        continue;
+      }
+      const mismatch = nameMismatch(file.name, batchKind, batchLevel || null);
+      if (mismatch) {
+        patch(key, { status: "error", message: mismatch });
         continue;
       }
       try {
@@ -81,7 +97,7 @@ export function UploadPanel({ className, viewDay = null }: { className?: string;
           onUploadProgress: ({ percentage }) => patch(key, { percent: Math.round(percentage) }),
         });
         patch(key, { status: "reading", percent: 100 });
-        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, days: batchDays, fileName: file.name });
+        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, days: batchDays, week: batchWeek, fileName: file.name });
         if (result.ok) {
           patch(key, { status: "done", message: result.message });
           startTransition(() => router.refresh());
@@ -132,12 +148,27 @@ export function UploadPanel({ className, viewDay = null }: { className?: string;
           </label>
         ) : null}
       </div>
-      {LEVELLED_KINDS.includes(kind) ? (
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-          <span className="text-xs text-muted-foreground">Airs on</span>
-          <DayPicker value={days} onChange={pickDays} disabled={busy} />
-        </div>
-      ) : null}
+      <fieldset disabled={busy} className="mt-3 flex flex-wrap items-center gap-1">
+        <legend className="sr-only">Week</legend>
+        <span aria-hidden className="mr-1 w-14 text-xs text-muted-foreground">Week</span>
+        {WEEKS.map((w) => (
+          <label
+            key={w}
+            className={cn(
+              "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-200 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring",
+              week === w ? "border-amber/60 bg-amber/10 text-amber" : "border-border text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <input type="radio" name="upload-week" value={w} checked={week === w} onChange={() => pickWeek(w)} className="sr-only" />
+            Week {w}
+          </label>
+        ))}
+        {week === null ? <span className="ml-1 text-xs text-destructive">Pick a week</span> : null}
+      </fieldset>
+      <div className="mt-2 flex flex-wrap items-center gap-1">
+        <span className="mr-1 w-14 text-xs text-muted-foreground">Airs on</span>
+        <DayPicker value={days} onChange={pickDays} disabled={busy} />
+      </div>
 
       <label
         htmlFor={inputId}
@@ -159,7 +190,7 @@ export function UploadPanel({ className, viewDay = null }: { className?: string;
       >
         <Upload aria-hidden className="size-5 text-amber" />
         <span className="text-sm font-medium">
-          {busy ? "Uploading…" : needsDays ? "First pick the day(s) this lesson airs, above" : `Drop files or choose ${KIND_LABELS[kind].toLowerCase()} to upload`}
+          {busy ? "Uploading…" : needsDays ? "First pick the week and day(s), above" : `Drop files here: ${KIND_LABELS[kind]}, Week ${week}, ${daysLabel(days)}${LEVELLED_KINDS.includes(kind) && level ? `, ${LEVEL_LABELS[level]}` : ""}`}
         </span>
         <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps (speech) or 64 kbps (music beds). Only audio you own or have a licence to broadcast.</span>
         <input
@@ -194,7 +225,7 @@ export function UploadPanel({ className, viewDay = null }: { className?: string;
                     : item.status === "queued"
                       ? "Waiting"
                       : item.status === "done"
-                        ? "Added"
+                        ? (item.message ?? "Added")
                         : item.message}
               </span>
             </li>

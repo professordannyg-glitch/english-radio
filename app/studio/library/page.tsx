@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { scheduledCounts } from "@/lib/level-guard";
 import Link from "next/link";
-import { and, count, desc, eq, ilike, or, sum, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, isNull, or, sum, type SQL } from "drizzle-orm";
 import { Music, Search } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
 import { UploadPanel } from "@/components/studio/upload-panel";
 import { ClearDayButton } from "@/components/studio/clear-day-button";
 import { getDb, schema } from "@/lib/db";
-import { KIND_LABELS, UPLOAD_KINDS, itemsForDay, parseDayFilter, parseLibraryQuery } from "@/lib/library";
+import { KIND_LABELS, UPLOAD_KINDS, itemsForDay, parseDayFilter, parseLibraryQuery, parseWeekFilter } from "@/lib/library";
 import { serverEnv } from "@/lib/env";
 import {
   LEVELS,
@@ -16,16 +16,21 @@ import {
   WEEKDAYS,
   WEEKDAY_LABELS,
   WEEKDAY_SHORT,
+  WEEKS,
   dayClock,
   formatDuration,
   formatHours,
   weekdayOf,
   type Level,
+  type Week,
   type Weekday,
 } from "@/lib/scheduler";
+import { ensureWeekChanges } from "@/lib/week-state";
+import { weekAt } from "@/lib/weeks";
 import { cn } from "@/lib/utils";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 export const metadata: Metadata = { title: "Library" };
 
 const FILTERS = [null, ...UPLOAD_KINDS, "bed"] as const;
@@ -39,12 +44,17 @@ export default async function LibraryPage({
   const { q, kind } = parseLibraryQuery(params);
   // Day view (§16): by default the list shows only what airs today; a day tab shows only what airs that day.
   const station = serverEnv.station();
-  const today = weekdayOf(dayClock(Date.now(), station.epochUTCms).dayIndex, station.epochUTCms);
-  const day: Weekday | "all" = parseDayFilter(params) ?? today;
+  const clock = dayClock(Date.now(), station.epochUTCms);
+  const today = weekdayOf(clock.dayIndex, station.epochUTCms);
+  // Week tabs (§19): the active week by default; "none" = items kept without a week.
+  const activeWeek = weekAt(await ensureWeekChanges(clock.dayIndex), clock.dayIndex, clock.secondsOfDay);
+  const week: Week | "none" = parseWeekFilter(params) ?? activeWeek;
+  const day: Weekday | "all" = parseDayFilter(params) ?? (week === "none" ? "all" : today);
   const { assets } = schema;
   const db = getDb();
 
-  const conditions: SQL[] = [];
+  const inWeek = week === "none" ? and(isNull(assets.week), eq(assets.isStationBed, false))! : or(eq(assets.week, week), eq(assets.isStationBed, true))!;
+  const conditions: SQL[] = [inWeek];
   if (kind) conditions.push(eq(assets.kind, kind));
   if (q) {
     const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
@@ -52,21 +62,24 @@ export default async function LibraryPage({
     if (match) conditions.push(match);
   }
 
-  const [rows, totals, scheduled] = await Promise.all([
+  const [rows, totals, scheduled, perWeek] = await Promise.all([
     db
       .select()
       .from(assets)
-      .where(conditions.length ? and(...conditions) : undefined)
+      .where(and(...conditions))
       .orderBy(desc(assets.createdAt))
-      .limit(1000),
+      .limit(3000),
     db
       .select({ kind: assets.kind, level: assets.level, items: count(), seconds: sum(assets.durationSec) })
       .from(assets)
+      .where(inWeek)
       .groupBy(assets.kind, assets.level),
     scheduledCounts(),
+    db.select({ week: assets.week, n: count() }).from(assets).where(and(eq(assets.kind, "lesson"), eq(assets.isStationBed, false))).groupBy(assets.week),
   ]);
+  const lessonsInWeek = (w: Week | null) => perWeek.find((r) => r.week === w)?.n ?? 0;
   const noDay = (
-    await db.select({ n: count() }).from(assets).where(and(eq(assets.kind, "lesson"), eq(assets.days, 0)))
+    await db.select({ n: count() }).from(assets).where(and(eq(assets.kind, "lesson"), eq(assets.days, 0), inWeek))
   )[0]?.n ?? 0;
   const untagged = totals.filter((t) => t.kind === "lesson" && t.level === null).reduce((n, t) => n + t.items, 0);
 
@@ -79,6 +92,7 @@ export default async function LibraryPage({
     kind: a.kind,
     level: a.level,
     days: a.days,
+    week: a.week,
     title: a.title,
     artist: a.artist,
     weight: a.weight,
@@ -87,8 +101,9 @@ export default async function LibraryPage({
     scheduledCount: scheduled.get(a.id) ?? 0,
   }));
   const dayLessons = day === "all" ? [] : data.filter((a) => a.kind === "lesson");
-  const hrefFor = (k: (typeof FILTERS)[number], d: Weekday | "all" | null = day === today ? null : day) => {
+  const hrefFor = (k: (typeof FILTERS)[number], d: Weekday | "all" | null = day === today ? null : day, w: Week | "none" = week) => {
     const p = new URLSearchParams();
+    if (w !== activeWeek) p.set("week", String(w));
     if (q) p.set("q", q);
     if (k) p.set("kind", k);
     if (d) p.set("day", d);
@@ -102,10 +117,10 @@ export default async function LibraryPage({
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
+            {week === "none" ? "No week" : `Week ${week}`} lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Only lessons have a level. Station IDs, Phrases of the Hour and music beds play in every hour.
+            Only lessons have a level. Station IDs, Phrases and music beds play in every hour of their week and days.
           </p>
           {untagged > 0 ? (
             <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -115,7 +130,7 @@ export default async function LibraryPage({
           {noDay > 0 ? (
             <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {noDay} lesson{noDay === 1 ? " has" : "s have"} no day and won&apos;t air. Open{" "}
-              <Link href="/studio/library?day=all" className="underline">
+              <Link href={hrefFor(null, "all")} className="underline">
                 All days
               </Link>{" "}
               and pick a day (✏️), or delete {noDay === 1 ? "it" : "them"}.
@@ -128,9 +143,28 @@ export default async function LibraryPage({
         </div>
       </div>
 
-      <UploadPanel className="mt-8" viewDay={day === "all" ? null : day} />
+      <nav aria-label="Week" className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {[...WEEKS, "none" as const].map((w) => (
+          <Link
+            key={w}
+            href={hrefFor(kind, undefined, w)}
+            aria-current={week === w ? "page" : undefined}
+            className={cn(
+              "rounded-xl border p-3 transition-colors duration-200",
+              week === w ? "border-amber/60 bg-amber/10" : "border-border bg-surface hover:border-amber/40",
+            )}
+          >
+            <span className={cn("block text-sm font-semibold", week === w && "text-amber")}>{w === "none" ? "No week" : `Week ${w}`}</span>
+            <span className="mt-0.5 block text-xs text-muted-foreground">
+              {lessonsInWeek(w === "none" ? null : w)} lessons{w === activeWeek ? " · on air now" : w === "none" ? " · never air" : ""}
+            </span>
+          </Link>
+        ))}
+      </nav>
 
-      {totalItems <= 1 && !q && !kind ? (
+      <UploadPanel className="mt-6" viewWeek={week === "none" ? null : week} viewDay={day === "all" ? null : day} />
+
+      {totalItems <= 1 && !q && !kind && perWeek.length === 0 ? (
         <EmptyState
           className="mt-10"
           icon={Music}
@@ -157,23 +191,23 @@ export default async function LibraryPage({
           </nav>
           <p className="mb-4 text-sm text-muted-foreground">
             {day === "all" ? (
-              "Everything in the library, every day."
+              week === "none" ? "Items without a week. They are kept but never air: give them a week (✏️) or delete them." : `Everything in Week ${week}, every day.`
             ) : (
               <>
                 <span className="font-medium text-foreground">
-                  Plays on {WEEKDAY_LABELS[day]}
-                  {day === today ? " (today)" : ""}
+                  {week === "none" ? "No week" : `Week ${week}`}, {WEEKDAY_LABELS[day]}
+                  {week === activeWeek && day === today ? " (on air today)" : ""}
                 </span>
                 {": "}
-                {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${dayLessons.filter((a) => a.level === l).length}`).join(" · ")} lessons, plus station
-                IDs, phrases and music beds (they play every day). The{" "}
-                <span aria-hidden>📅−</span> button takes a lesson off {WEEKDAY_LABELS[day]} only.
+                {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${dayLessons.filter((a) => a.level === l).length}`).join(" · ")} lessons, plus the
+                day&apos;s station IDs, phrases and music beds. The <span aria-hidden>📅−</span> button takes an item off{" "}
+                {WEEKDAY_LABELS[day]} only.
               </>
             )}
           </p>
           {day !== "all" && dayLessons.length > 0 ? (
             <div className="mb-4">
-              <ClearDayButton day={day} count={dayLessons.length} />
+              <ClearDayButton week={week === "none" ? null : week} day={day} count={dayLessons.length} />
             </div>
           ) : null}
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -196,6 +230,7 @@ export default async function LibraryPage({
             </nav>
             <form role="search" className="relative md:w-72">
               {kind ? <input type="hidden" name="kind" value={kind} /> : null}
+              {week !== activeWeek ? <input type="hidden" name="week" value={week} /> : null}
               {day !== today ? <input type="hidden" name="day" value={day} /> : null}
               <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -216,13 +251,10 @@ export default async function LibraryPage({
           ) : (
             <ul className="mt-6 divide-y divide-border rounded-xl border border-border bg-surface">
               {data.map((a) => (
-                <AssetRow key={a.id} asset={a} viewDay={day === "all" ? null : day} />
+                <AssetRow key={`${a.id}-${a.week}-${a.days}`} asset={a} viewDay={day === "all" ? null : day} />
               ))}
             </ul>
           )}
-          {rows.length === 1000 ? (
-            <p className="mt-4 text-xs text-muted-foreground">Showing the newest 1000. Search to find older items.</p>
-          ) : null}
         </section>
       )}
     </>

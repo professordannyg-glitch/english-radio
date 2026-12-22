@@ -38,11 +38,14 @@ export function WeekPlan({
   lessons,
   today,
   lessonRoomSec,
+  week,
 }: {
   lessons: WeekLesson[];
   today: Weekday;
   /** Lesson time in one level hour (an hour minus the station ID and phrase). */
   lessonRoomSec: number;
+  /** The active week: only its lessons are passed in. */
+  week: number;
 }) {
   const [day, setDay] = useState<Weekday>(today);
   const status = (level: Level, w: Weekday) => {
@@ -63,7 +66,7 @@ export function WeekPlan({
       <div className="flex flex-wrap items-center gap-2">
         <CalendarDays aria-hidden className="size-4 text-signal" />
         <h2 id="week-plan-heading" className="text-sm font-semibold">
-          Lessons by weekday
+          Week {week}: lessons by weekday
         </h2>
         <p className="w-full text-xs text-muted-foreground sm:ml-auto sm:w-auto">
           Set a lesson&apos;s days in the Library. Each level plays all its

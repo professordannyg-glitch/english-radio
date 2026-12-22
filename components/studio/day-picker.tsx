@@ -4,7 +4,7 @@ import { ALL_DAYS, WEEKDAYS, WEEKDAY_LABELS, WEEKDAY_SHORT, dayBit } from "@/lib
 import { cn } from "@/lib/utils";
 
 /**
- * Weekday picker for lessons (CLAUDE.md §16): any set of Mon–Sun (no "Every day" button, owner request 20 Dec 2026;
+ * Weekday picker (CLAUDE.md §16): any set of Mon–Sun (no "Every day" button, owner request 20 Dec 2026;
  * a lesson for the whole week has all seven ticked). 0 = nothing picked yet: forms refuse to save or upload it.
  * Controlled (value/onChange); with `name`, it also posts the mask in a hidden input for forms.
  */
@@ -30,7 +30,7 @@ export function DayPicker({
 
   return (
     <fieldset disabled={disabled} className={cn("flex flex-wrap items-center gap-1", className)}>
-      <legend className="sr-only">Days this lesson airs</legend>
+      <legend className="sr-only">Days it airs</legend>
       {name ? <input type="hidden" name={name} value={days} /> : null}
       {WEEKDAYS.map((w) => {
         const on = (days & dayBit(w)) !== 0;
