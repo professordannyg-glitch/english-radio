@@ -66,4 +66,5 @@
 - [x] 6.3 Transcripts per week, sync proven in advance on the uploaded file, preview
 - [x] 6.4 Tests and CLAUDE.md
 - [ ] 6.5 Week 2: owner adds the missing audio (Thursday Intermediate, 180 minutes per day and level) and uploads it
+- [x] 6.7 Live time announcement at :00 and :30 (CLAUDE.md §20)
 - [ ] 6.6 Week 2 scripts: translate, measure starts, write `syncProof`, commit as `week-2-<weekday>-<level>.json`

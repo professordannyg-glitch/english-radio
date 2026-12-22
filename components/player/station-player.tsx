@@ -21,10 +21,13 @@ import {
   formatDuration,
   levelAt,
   nextLevelStartSec,
+  timeCheckAt,
+  timeCheckOf,
   weekAtSec,
   type Segment,
 } from "@/lib/scheduler";
 import type { PlayerSchedule } from "@/lib/station";
+import { TIME_VOICE_RATE, pickEnglishVoice, shouldSpeakTime } from "@/lib/time-voice";
 import { cn } from "@/lib/utils";
 
 export const STATION_NAME = "Professor Denny English Radio";
@@ -47,6 +50,28 @@ interface View {
   dayIndex: number;
 }
 
+/** Speaks the time with the browser's own voice. Never throws: a device without speech still plays the chime and shows the times. */
+function speak(sentence: string, volume = 1): void {
+  try {
+    const synth = window.speechSynthesis;
+    const voice = pickEnglishVoice(synth.getVoices());
+    if (!voice) return;
+    const u = new SpeechSynthesisUtterance(sentence);
+    u.lang = "en-US";
+    if (voice !== "default") u.voice = voice;
+    u.rate = TIME_VOICE_RATE;
+    u.volume = volume;
+    synth.cancel();
+    synth.speak(u);
+  } catch {
+    // No speech on this device.
+  }
+}
+
+function hush(): void {
+  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
 function viewAt(schedule: PlayerSchedule, nowUTCms: number, epochUTCms: number): View {
   const clock = dayClock(nowUTCms, epochUTCms);
   return { ...clock, index: findSegmentIndex(schedule.segments, clock.secondsOfDay) };
@@ -63,6 +88,9 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   const wantsRef = useRef(false);
   const playingIdRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  /** The time announcement already spoken (segment id), and the one being spoken now. */
+  const spokenRef = useRef<string | null>(null);
+  const voiceUnlocked = useRef(false);
   const progressRef = useRef(0);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -193,6 +221,16 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
       setView((prev) => (prev.index === v.index && Math.floor(prev.secondsOfDay) === Math.floor(v.secondsOfDay) ? prev : v));
 
       const audio = audioRef.current;
+      // The time announcement (§20): spoken live after its chime, and never over the next item.
+      if (spokenRef.current && spokenRef.current !== seg.id) {
+        spokenRef.current = null;
+        hush();
+      }
+      const audible = !!audio && wantsRef.current && !audio.paused && playingIdRef.current === seg.id;
+      if (shouldSpeakTime({ kind: seg.kind, offsetSec: v.secondsOfDay - seg.startSec, playing: audible, alreadySpoken: spokenRef.current === seg.id })) {
+        spokenRef.current = seg.id;
+        speak(timeCheckOf(seg, v.dayIndex, epochUTCms).sentence);
+      }
       if (!audio || !wantsRef.current) return;
       if (playingIdRef.current !== seg.id) {
         playLive();
@@ -203,6 +241,12 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [epochUTCms, playLive, sync]);
+
+  // Browsers load their voices on first request; leaving the page stops the voice.
+  useEffect(() => {
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    return hush;
+  }, []);
 
   // Re-sync every 15 s while visible, and when the tab comes back.
   useEffect(() => {
@@ -323,6 +367,11 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
 
   const listen = useCallback(() => {
     ensureAnalyser();
+    if (!voiceUnlocked.current) {
+      // iPhones allow speech only after one utterance inside a tap: a silent one.
+      voiceUnlocked.current = true;
+      speak(" ", 0);
+    }
     wantsRef.current = true;
     setWantsAudio(true);
     playingIdRef.current = null; // always rejoin live
@@ -333,6 +382,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     wantsRef.current = false;
     setWantsAudio(false);
     audioRef.current?.pause();
+    hush();
     setStatus("idle");
   }, []);
 
@@ -361,6 +411,8 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     [epochUTCms, view.dayIndex, view.secondsOfDay],
   );
   const playing = status === "playing" || status === "loading" || status === "reconnecting";
+  const clock = timeCheckAt(epochUTCms + view.dayIndex * 86_400_000 + Math.floor(view.secondsOfDay) * 1000);
+  const announcement = current?.kind === "time" ? timeCheckOf(current, view.dayIndex, epochUTCms) : null;
   const titleOf = (s: Segment | null | undefined) => (!s ? "" : s.kind === "bed" ? "Station break" : s.title);
 
   return (
@@ -389,6 +441,16 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
 
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/80">Now playing</p>
         <h2 className="mt-2 min-h-[2lh] text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>
+
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-foreground/85" aria-label="Station time">
+          <span className="whitespace-nowrap">
+            <span className="font-semibold">{(announcement ?? clock).brasilia}</span> <span className="text-muted-foreground">Brasília Time</span>
+          </span>
+          <span className="whitespace-nowrap">
+            <span className="font-semibold">{(announcement ?? clock).eastern}</span> <span className="text-muted-foreground">Eastern</span>
+          </span>
+        </p>
+        {announcement ? <p className="mt-4 text-lg leading-relaxed">{announcement.sentence}</p> : null}
 
         <LiveTranscript
           className="mt-4"

@@ -14,6 +14,7 @@ const BLOCK_STYLES: Record<SegmentKind, string> = {
   promo: "border-foreground/30 bg-foreground/10 text-foreground",
   music_bed: "border-border bg-muted text-muted-foreground",
   bed: "border-border bg-muted text-muted-foreground",
+  time: "border-cyan/60 bg-cyan/15 text-cyan",
 };
 const OVERVIEW_STYLES: Record<SegmentKind, string> = {
   lesson: "bg-amber/70",
@@ -22,6 +23,7 @@ const OVERVIEW_STYLES: Record<SegmentKind, string> = {
   promo: "bg-foreground/60",
   music_bed: "bg-muted-foreground/60",
   bed: "bg-muted-foreground/40",
+  time: "bg-cyan",
 };
 /** Level bands under the ruler: one hue strength per level, so the 4-hour cycle is visible at a glance. */
 const LEVEL_BAND: Record<Level, string> = {
@@ -147,7 +149,7 @@ export function TimelineTrack(props: TrackProps) {
         {slots.map((s) => (
           <span
             key={s.id}
-            className={cn("absolute inset-y-1", s.assetId ? OVERVIEW_STYLES[s.kind] : "bg-destructive/60")}
+            className={cn("absolute inset-y-1", s.assetId || s.kind === "time" ? OVERVIEW_STYLES[s.kind] : "bg-destructive/60")}
             style={{ left: `${(s.startSec / DAY_SEC) * 100}%`, width: `${Math.max((s.durationSec / DAY_SEC) * 100, 0.05)}%` }}
           />
         ))}
@@ -240,7 +242,7 @@ export function TimelineTrack(props: TrackProps) {
             {slots.map((s) => {
               const start = preview?.id === s.id ? preview.startSec : s.startSec;
               const w = Math.max(s.durationSec * pxPerSec, 3);
-              const title = s.assetId ? (titles.get(s.assetId) ?? "Unknown") : "Missing audio · airs the bed";
+              const title = s.kind === "time" ? "Live time check" : s.assetId ? (titles.get(s.assetId) ?? "Unknown") : "Missing audio · airs the bed";
               const selected = s.id === selectedId;
               return (
                 <button
@@ -260,7 +262,7 @@ export function TimelineTrack(props: TrackProps) {
                   onKeyDown={(e) => onBlockKeyDown(e, s)}
                   className={cn(
                     "absolute inset-y-2 touch-none overflow-hidden rounded-md border px-1.5 text-left text-[11px] leading-tight transition-shadow duration-200",
-                    s.assetId ? BLOCK_STYLES[s.kind] : "border-dashed border-destructive bg-destructive/10 text-destructive",
+                    s.assetId || s.kind === "time" ? BLOCK_STYLES[s.kind] : "border-dashed border-destructive bg-destructive/10 text-destructive",
                     levelErrors.has(s.id) && "z-10 bg-destructive/40 ring-2 ring-destructive text-white",
                     overlaps.has(s.id) && "bg-[repeating-linear-gradient(135deg,transparent_0_6px,rgb(245_165_36/0.25)_6px_12px)]",
                     selected && "z-10 ring-2 ring-foreground",

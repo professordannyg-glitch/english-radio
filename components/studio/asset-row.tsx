@@ -17,6 +17,7 @@ import {
   isEveryDay,
   type Level,
   type Weekday,
+  type SegmentKind,
 } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { LEVEL_STYLE } from "@/lib/level-style";
@@ -24,7 +25,7 @@ import { cn } from "@/lib/utils";
 
 export interface AssetRowData {
   id: string;
-  kind: UploadKind | "promo" | "bed";
+  kind: SegmentKind;
   level: Level | null;
   /** Weekday mask (§16); 127 = every day. */
   days: number;
@@ -45,6 +46,7 @@ const KIND_STYLES: Record<AssetRowData["kind"], string> = {
   phrase: "bg-signal/10 text-signal",
   promo: "bg-foreground/10 text-foreground",
   music_bed: "bg-muted text-muted-foreground",
+  time: "bg-muted text-muted-foreground",
   bed: "bg-muted text-muted-foreground",
 };
 

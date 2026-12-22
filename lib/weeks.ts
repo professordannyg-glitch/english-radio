@@ -191,7 +191,7 @@ export function weekReadiness(week: Week, assets: readonly AssetInfo[], transcri
       ...(fillers.musicBeds ? [] : ["no music beds"]),
     ];
     if (noFillers.length) blockers.push(`${WEEKDAY_LABELS[weekday]}: ${noFillers.join(", ")}`);
-    const room = lessonCapacitySec(ids, phrases);
+    const room = lessonCapacitySec(ids, phrases, true);
     for (const level of LEVELS) {
       // Lessons too long for an hour never air, so they don't count.
       const pool = today.filter((a) => a.kind === "lesson" && a.level === level && a.durationSec <= room);

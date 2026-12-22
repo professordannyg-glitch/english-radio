@@ -4,7 +4,7 @@ import { DAY_SEC, LEVEL_LABELS, formatClock, isLoopingKind, levelAt, levelFits, 
 export const SNAP_SEC = 5;
 export const MAX_SLOTS = 5000;
 const EPS = 1e-6;
-const KINDS: readonly SegmentKind[] = ["lesson", "station_id", "phrase", "promo", "music_bed", "bed"];
+const KINDS: readonly SegmentKind[] = ["lesson", "station_id", "phrase", "promo", "music_bed", "bed", "time"];
 
 export function snapSec(sec: number): number {
   const snapped = Math.round(sec / SNAP_SEC) * SNAP_SEC;

@@ -6,8 +6,15 @@ export const DAY_MS = DAY_SEC * 1000;
 const EPS = 1e-6;
 
 /** lesson = teaching audio; station_id = jingle/sting; phrase = Phrase of the Hour; promo = legacy (old "ad" rows, never auto-programmed);
- * music_bed = royalty-free bed the owner uploaded; bed = the silent station bed. */
-export type SegmentKind = "lesson" | "station_id" | "phrase" | "promo" | "music_bed" | "bed";
+ * music_bed = royalty-free bed the owner uploaded; bed = the silent station bed; time = the live time announcement (§20), spoken
+ * by the player when it airs, so it has no audio in the Library. */
+export type SegmentKind = "lesson" | "station_id" | "phrase" | "promo" | "music_bed" | "bed" | "time";
+
+/** Live time announcement (§20): its length (chime + sentence), the stand-in asset id, and how often it airs. */
+export const TIME_CHECK_SEC = 15;
+export const TIME_CHECK_ID = "time-check";
+export const TIME_CHECK_TITLE = "Live time check";
+export const HALF_HOUR_SEC = 1800;
 
 /** Why a segment differs from the plan. Shown in the studio timeline; listeners never see it. */
 /** Beds (silent or royalty-free music) loop their file to fill any slot length. */
@@ -382,7 +389,13 @@ export function buildDay(
     const shifted = start > plannedStart + EPS;
     const asset = slot.assetId ? assets.get(slot.assetId) : undefined;
 
-    if (!asset) {
+    if (slot.kind === "time") {
+      // Spoken by the player from this segment's real start, so even a shifted one says the right time.
+      push(
+        { id: slot.id, kind: "time", assetId: TIME_CHECK_ID, title: TIME_CHECK_TITLE, artist: null, startSec: start, loop: false, healed: shifted ? "shifted" : null, level: null },
+        TIME_CHECK_SEC,
+      );
+    } else if (!asset) {
       push(bedSegment(slot.id, start, "missing"), slot.durationSec);
     } else if (!levelFits(asset, start, isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec)) {
       // Wrong level for this hour (or spills into the next hour): the station bed airs, never the wrong level.
@@ -567,6 +580,23 @@ export class ShuffleBag {
     return pick;
   }
 
+  /** Unplayed items that together fill maxSec best (in cycle order), so a lesson ends as close as possible to :30 or the hour.
+   * Never starts a new cycle early: an empty list means nothing unplayed fits. */
+  takeBest(maxSec: number, avoid: string | null = null): AssetInfo[] {
+    const room = Math.floor(maxSec + EPS);
+    const sums = new Map<number, AssetInfo[]>([[0, []]]);
+    for (const item of this.unplayed()) {
+      if (item.id === avoid) continue;
+      for (const [sum, list] of [...sums]) {
+        const total = sum + Math.ceil(item.durationSec - EPS);
+        if (total <= room && !sums.has(total)) sums.set(total, [...list, item]);
+      }
+    }
+    const best = sums.get(Math.max(...sums.keys())) ?? [];
+    for (const item of best) this.mark(item.id);
+    return best;
+  }
+
   /** Records an item that aired (used to replay kept slots when re-planning a day). */
   mark(id: string): void {
     if (!this.byId.has(id)) return;
@@ -596,6 +626,8 @@ export interface AutoProgramInput {
   fromSec?: number;
   /** The active week (§19): only its audio is used. Omitted = no week filter (hand-made templates, tests). */
   week?: Week;
+  /** Live time announcement at every :00 and :30 (§20). On for every station day; off by default for the older rules' tests. */
+  timeCheck?: boolean;
 }
 
 export interface AutoProgramResult {
@@ -610,10 +642,10 @@ const lessonDayKey = (level: Level, day: Weekday, dayIndex: number, week?: Week)
 /** The second 12-hour half starts at noon. */
 export const HALF_DAY_SEC = DAY_SEC / 2;
 
-/** The longest lesson auto-program can place: an hour minus the longest station ID and phrase. */
-export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: readonly AssetInfo[]): number {
+/** The longest lesson auto-program can place: an hour minus the longest station ID and phrase (and its two time announcements). */
+export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: readonly AssetInfo[], timeCheck = false): number {
   const longest = (xs: readonly AssetInfo[]) => xs.reduce((m, a) => Math.max(m, a.durationSec), 0);
-  return 3600 - longest(stationIds) - longest(phrases);
+  return 3600 - longest(stationIds) - longest(phrases) - (timeCheck ? 2 * TIME_CHECK_SEC : 0);
 }
 
 /**
@@ -631,7 +663,7 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   const filler = (a: AssetInfo) => usable(a) && dayFits(a, weekday);
   const stationIdItems = input.stationIds.filter((a) => filler(a) && a.kind === "station_id");
   const phraseItems = input.phrases.filter((a) => filler(a) && a.kind === "phrase");
-  const capacity = lessonCapacitySec(stationIdItems, phraseItems);
+  const capacity = lessonCapacitySec(stationIdItems, phraseItems, input.timeCheck);
   const rotation = input.rotation ?? {};
   const bags = new Map<string, ShuffleBag>();
   const bag = (key: string, items: readonly AssetInfo[]) => {
@@ -712,12 +744,55 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     if (hourEnd - cursor > EPS) place(input.bed, hourEnd - cursor);
   };
 
+  /** One hour with the time announcement at :00 and :30 (§20): lessons are chosen so they END before each half hour, never cut.
+   * Only a lesson too long for half an hour crosses :30; then the announcement airs at the next break and says that time. */
+  const timeCheckHere = (hourEnd: number) => {
+    if (hourEnd - cursor < TIME_CHECK_SEC - EPS) return;
+    slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: "time", assetId: null, startSec: cursor, durationSec: TIME_CHECK_SEC });
+    cursor = Math.round((cursor + TIME_CHECK_SEC) * 1000) / 1000;
+  };
+  const programTimedHour = (level: Level, hourStart: number) => {
+    const hourEnd = hourStart + 3600;
+    for (const half of [0, 1]) {
+      const end = half === 0 ? hourStart + HALF_HOUR_SEC : hourEnd;
+      timeCheckHere(hourEnd);
+      if (half === 0) {
+        const id = ids.next(end - cursor, prev());
+        if (id) place(id);
+        const phrase = phrases.next(end - cursor, prev());
+        if (phrase) place(phrase);
+      }
+      const pool = lessonsOf(level);
+      let placed = 0;
+      while (pool.size > 0) {
+        const fit = pool.takeBest(end - cursor, prev());
+        if (fit.length === 0) break;
+        for (const lesson of fit) place(lesson);
+        placed += fit.length;
+      }
+      if (half === 0 && placed === 0 && pool.size > 0) {
+        const long = pool.next(hourEnd - cursor - TIME_CHECK_SEC, prev());
+        if (long) place(long);
+      }
+      if (cursor > end - EPS) continue; // a long lesson crossed :30
+      if (pool.size > 0) fillRest(end);
+      else {
+        const mb = music.size > 0 ? (music.next() ?? music.unplayed()[0] ?? null) : null;
+        if (end - cursor > EPS) place(mb ?? input.bed, end - cursor);
+      }
+    }
+  };
+
   for (let h = Math.floor(fromSec / 3600); h < 24; h++) {
     const hourStart = h * 3600;
     const hourEnd = hourStart + 3600;
     if (cursor < hourStart) cursor = hourStart;
     if (hourStart >= HALF_DAY_SEC) startSecondHalf();
     const level = levelAt(hourStart);
+    if (input.timeCheck) {
+      programTimedHour(level, hourStart);
+      continue;
+    }
     const id = ids.next(hourEnd - cursor, prev());
     if (id) place(id);
     const phrase = phrases.next(hourEnd - cursor, prev());
@@ -863,4 +938,35 @@ export function formatDuration(totalSec: number): string {
   const m = Math.floor((s % 3600) / 60);
   const ss = String(s % 60).padStart(2, "0");
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
+
+// ---------------------------------------------------------------------------
+// 7. Live time announcement (§20): Brasília and US Eastern time, daylight saving included
+// ---------------------------------------------------------------------------
+
+export const BRASILIA_TZ = "America/Sao_Paulo";
+export const EASTERN_TZ = "America/New_York";
+
+/** "10:30 PM" in a time zone (daylight saving comes from the zone's own rules). */
+export function clockTime12(utcMs: number, timeZone: string): string {
+  // Some engines put a narrow no-break space before AM/PM: a plain space keeps every browser and the server identical.
+  return new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", hour12: true }).format(utcMs).replace(/\s/g, " ");
+}
+
+export interface TimeCheck {
+  brasilia: string;
+  eastern: string;
+  sentence: string;
+}
+
+/** The announcement for one instant: the same words for every listener. */
+export function timeCheckAt(utcMs: number): TimeCheck {
+  const brasilia = clockTime12(utcMs, BRASILIA_TZ);
+  const eastern = clockTime12(utcMs, EASTERN_TZ);
+  return { brasilia, eastern, sentence: `Coming to you live from Brazil, it is ${brasilia} Brasília Time, or ${eastern} Eastern for our listeners in the States.` };
+}
+
+/** The announcement a "time" segment makes: the time at which it starts, whenever a listener joins. */
+export function timeCheckOf(seg: { startSec: number }, dayIndex: number, epochUTCms: number): TimeCheck {
+  return timeCheckAt(dayStartUTCms(dayIndex, epochUTCms) + Math.floor(seg.startSec) * 1000);
 }

@@ -5,10 +5,13 @@ import { and, asc, eq, inArray } from "drizzle-orm";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
-import { buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
+import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
 import { attachTranscripts } from "@/lib/transcript";
 import { transcriptVersions } from "@/lib/transcripts";
 import { weeksForDay } from "@/lib/week-state";
+
+/** The station chime (app/audio/time-chime). The number changes with the sound: browsers keep the file for a year. */
+export const TIME_CHIME_URL = "/audio/time-chime?v=1";
 
 export const SCHEDULE_TAG = "schedule";
 
@@ -93,6 +96,8 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
+  // The live time announcement (§20): a chime, then room for the player to speak the time.
+  if (segments.some((s) => s.kind === "time")) audio[TIME_CHECK_ID] = { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC };
   // Transcripts ride along as versions only (the lines come from /api/transcript); {} if anything fails.
   const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
   // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
@@ -103,7 +108,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v6-weeks", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v7-time", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

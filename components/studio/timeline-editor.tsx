@@ -121,6 +121,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         dayIndex,
         epochUTCms,
         week,
+        timeCheck: true,
         lessons: info("lesson"),
         stationIds: info("station_id"),
         phrases: info("phrase"),
@@ -318,7 +319,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
       {selected ? (
         <section aria-label="Selected item" className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface p-4 text-sm">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{selected.assetId ? (titles.get(selected.assetId) ?? "Unknown") : "Missing audio"}</p>
+            <p className="truncate font-medium">{selected.kind === "time" ? "Live time check" : selected.assetId ? (titles.get(selected.assetId) ?? "Unknown") : "Missing audio"}</p>
             <p className="font-mono text-xs tabular-nums text-muted-foreground">
               {KIND_LABELS[selected.kind]} · {formatClock(selected.startSec)} → {formatClock(selected.startSec + selected.durationSec)} ·{" "}
               {formatDuration(selected.durationSec)}
@@ -413,7 +414,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
           <div className="flex gap-2">
             <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value as SegmentKind | "all")} aria-label="Filter by kind" className={field}>
               <option value="all">All kinds</option>
-              {(Object.keys(KIND_LABELS) as SegmentKind[]).map((k) => (
+              {(Object.keys(KIND_LABELS) as SegmentKind[]).filter((k) => k !== "time").map((k) => (
                 <option key={k} value={k}>
                   {KIND_LABELS[k]}
                 </option>

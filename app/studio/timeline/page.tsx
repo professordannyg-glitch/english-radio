@@ -133,7 +133,7 @@ export default async function TimelinePage({
     assets
       .filter((a) => a.kind === kind && a.week === week && a.weight > 0 && a.durationSec > 0)
       .map((a) => ({ ...a, artist: a.artist ?? null }));
-  const lessonRoomSec = lessonCapacitySec(asInfo("station_id"), asInfo("phrase"));
+  const lessonRoomSec = lessonCapacitySec(asInfo("station_id"), asInfo("phrase"), true);
 
   return (
     <>

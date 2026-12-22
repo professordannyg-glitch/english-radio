@@ -16,8 +16,9 @@ import {
 } from "drizzle-orm/pg-core";
 
 // lesson = teaching audio · station_id = jingle/sting · phrase = Phrase of the Hour · promo = legacy (old "ad" rows; never aired)
+// time = the live time announcement (§20; only in template_segments, never an uploaded asset)
 // music_bed = royalty-free bed the owner uploaded (licence kept) · bed = the silent station bed
-export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed"]);
+export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed", "time"]);
 export type AssetKind = (typeof assetKind.enumValues)[number];
 
 export const assetLevel = pgEnum("asset_level", ["beginner", "elementary", "intermediate", "advanced"]);

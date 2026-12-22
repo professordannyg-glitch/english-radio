@@ -4,13 +4,14 @@ import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKDAYS, WEEKS, dayFits, type Level, t
 export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
 
-export const KIND_LABELS: Record<UploadKind | "promo" | "bed", string> = {
+export const KIND_LABELS: Record<UploadKind | "promo" | "bed" | "time", string> = {
   lesson: "Lesson",
   station_id: "Station ID",
   phrase: "Phrase of the Hour",
   promo: "Old promo (not aired)",
   music_bed: "Music bed",
   bed: "Station bed",
+  time: "Live time check",
 };
 
 /** Kinds that carry a learning level: lessons only. Station IDs, Phrases of the Hour and music beds air in every hour. */

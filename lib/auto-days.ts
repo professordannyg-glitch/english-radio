@@ -40,9 +40,17 @@ async function loadLibrary(): Promise<Library | null> {
     phrases: of("phrase"),
     musicBeds: of("music_bed"),
     bed: toAssetInfo(bedRow),
+    timeCheck: true, // the live time announcement at :00 and :30 (§20)
     epochUTCms: serverEnv.station().epochUTCms, // each day's weekday picks its lesson pools (§16)
   };
 }
+
+/** Raised when the programming rules change: a stored day with an older number is programmed again from the next hour.
+ * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20). */
+const RULES_KEY = "_rules";
+const RULES_VERSION = 1;
+const withRules = (rotation: RotationState): RotationState => ({ ...rotation, [RULES_KEY]: { cycle: RULES_VERSION, played: [] } });
+const rulesOf = (rotation: unknown) => (rotation as RotationState | null)?.[RULES_KEY]?.cycle ?? 0;
 
 async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
   const rows = await getDb()
@@ -98,13 +106,20 @@ async function currentDefaultSlots(): Promise<PlannedSlot[]> {
 export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Promise<string | null> {
   const db = getDb();
   const [existing] = await db
-    .select({ templateId: schema.stationDays.templateId })
+    .select({ templateId: schema.stationDays.templateId, rotation: schema.stationDays.rotation })
     .from(schema.stationDays)
     .where(eq(schema.stationDays.dayIndex, dayIndex))
     .limit(1);
-  if (existing) return existing.templateId;
-
   const clock = dayClock(nowUTCms, serverEnv.station().epochUTCms);
+  if (existing && (rulesOf(existing.rotation) === RULES_VERSION || dayIndex < clock.dayIndex)) return existing.templateId;
+  if (existing && dayIndex === clock.dayIndex) {
+    // Today was programmed with older rules: the rest of it (from the next hour) follows the new ones.
+    await replanAutoDays(nowUTCms);
+    return existing.templateId;
+  }
+  // A future day with older rules is dropped and programmed again below.
+  if (existing) await db.delete(schema.templates).where(eq(schema.templates.id, existing.templateId));
+
   if (dayIndex < clock.dayIndex) return null; // never rewrite the past
   // Days are programmed in order: tomorrow must start from today's END rotation, so today is stored first.
   // (The player asks for today and tomorrow at the same moment; without this, tomorrow started a fresh cycle.)
@@ -132,7 +147,7 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
   await replaceSlots(template.id, result.slots);
   const [won] = await db
     .insert(schema.stationDays)
-    .values({ dayIndex, templateId: template.id, rotation: result.rotation })
+    .values({ dayIndex, templateId: template.id, rotation: withRules(result.rotation) })
     .onConflictDoNothing({ target: schema.stationDays.dayIndex })
     .returning({ templateId: schema.stationDays.templateId });
   if (won) return won.templateId;
@@ -178,7 +193,7 @@ export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
   await replaceSlots(today.templateId, result.slots);
   await db
     .update(schema.stationDays)
-    .set({ rotation: result.rotation, updatedAt: new Date() })
+    .set({ rotation: withRules(result.rotation), updatedAt: new Date() })
     .where(eq(schema.stationDays.dayIndex, clock.dayIndex));
 }
 
