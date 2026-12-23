@@ -1,20 +1,21 @@
 // Saves the prepared scripts of data/transcripts into lesson_transcripts (CLAUDE.md §18.11, §19). Used by the deploy
 // (scripts/import-transcripts.ts, plain Node: relative .ts imports only) and by the Studio (after an upload, and the
 // "Import transcripts" button). Rules: ambiguous and unmatched titles are only reported; an existing transcript is
-// never overwritten, except an untouched earlier import that now has measured times; audio is never touched.
+// never overwritten, except an untouched earlier import that now has measured times and lines with broken letters; audio is never touched.
 import { and, eq, inArray } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import * as schema from "./db/schema.ts";
-import { hasPortuguese, transcriptVersion } from "./transcript.ts";
+import { hasPortuguese, prepareTranscript, transcriptVersion } from "./transcript.ts";
 import {
   importFileErrors,
   importScriptText,
   importedTranscript,
   matchLessons,
   measuredTimesFit,
+  repairBrokenLetters,
   syncProven,
   weekOfFile,
   type ImportFile,
@@ -59,6 +60,8 @@ export interface ImportSummary {
   retimed: number;
   /** Lessons whose sync was proven now: the uploaded file is the very file that was checked in advance (§19). */
   proven: number;
+  /** Broken accented letters corrected, times unchanged. */
+  repaired: number;
   kept: number;
   unmatched: number;
   ambiguous: number;
@@ -80,7 +83,7 @@ export async function importTranscripts(
   options: { log?: (line: string) => void; onlyAssetId?: string } = {},
 ): Promise<ImportSummary> {
   const log = options.log ?? (() => {});
-  const sum: ImportSummary = { saved: 0, retimed: 0, proven: 0, kept: 0, unmatched: 0, ambiguous: 0, failed: 0 };
+  const sum: ImportSummary = { saved: 0, retimed: 0, proven: 0, repaired: 0, kept: 0, unmatched: 0, ambiguous: 0, failed: 0 };
   if (files.length === 0) return sum;
   const { assets, lessonTranscripts } = schema;
   const library: (LibraryLesson & { url: string })[] = await db
@@ -130,6 +133,21 @@ export async function importTranscripts(
       // Untouched earlier import (estimated times): replaced by the measured times. Studio-edited ones never match.
       const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.source === importScriptText(file, r.lesson, { times: false });
       if (stored !== undefined && !upgrade) {
+        const repaired = repairBrokenLetters(stored.source, importScriptText(file, r.lesson));
+        const again = repaired === null ? null : prepareTranscript(repaired, r.asset.durationSec);
+        if (repaired !== null && again?.ok && again.estimated === 0) {
+          // Only letters changed, no times: a sync that was proven or approved stays so.
+          const version = transcriptVersion(again.lines);
+          const proven = stored.proven === stored.version ? version : null;
+          await db
+            .update(lessonTranscripts)
+            .set({ lines: again.lines, source: repaired, version, hasPortuguese: hasPortuguese(again.lines), syncProvenVersion: proven, updatedAt: new Date() })
+            .where(and(eq(lessonTranscripts.assetId, r.asset.id), eq(lessonTranscripts.version, stored.version)));
+          existing.set(r.asset.id, { ...stored, source: repaired, version, proven });
+          sum.repaired++;
+          log(`  ✎ "${title}" → ${r.asset.title}: broken letters corrected, times unchanged${proven ? ", sync still approved" : ""}`);
+          continue;
+        }
         sum.kept++;
         // Already imported (and unchanged) but not proven yet: check it now.
         if (stored.proven !== stored.version && r.lesson.syncProof && stored.source === importScriptText(file, r.lesson)) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));

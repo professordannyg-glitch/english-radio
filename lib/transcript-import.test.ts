@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
 import { LEVELS, buildDay, dayBit, dayFits, levelAt, type AssetInfo, type Level, type PlannedSlot } from "@/lib/scheduler";
@@ -11,6 +12,7 @@ import {
   importedTranscript,
   matchLessons,
   measuredTimesFit,
+  repairBrokenLetters,
   syncProven,
   titleScore,
   weekOfFile,
@@ -664,5 +666,26 @@ describe("EXACT TIMES FROM THE AUDIO (owner live check, 21 Dec 2026)", () => {
     expect(importFileErrors(partial as ImportFile).join()).toMatch(/some lines only/);
     const swapped = { ...file, lessons: [{ ...l, lines: l.lines.map((x, i) => (i === 3 ? { ...x, startSec: 0 } : x)) }] };
     expect(importFileErrors(swapped).join()).toMatch(/not after the line before/);
+  });
+});
+
+describe("BROKEN LETTERS are corrected without touching anything else", () => {
+  const good = ["# Imported from a.pdf: Parks", "[0:01.0] Teacher Anna: The café is open. | O café está aberto.", "[0:04.2] Teacher Anna: The café is open. | O café está aberto."].join("\n");
+  const broken = good.replaceAll("The café", "The caf\uFFFD");
+
+  it("restores the letters with the same times, and keeps the owner's edits on other lines", () => {
+    expect(repairBrokenLetters(broken, good)).toBe(good);
+    const edited = `${broken}\n[0:09.0] Professor Denny: My own line. | Minha linha.`;
+    expect(repairBrokenLetters(edited, good)).toBe(`${good}\n[0:09.0] Professor Denny: My own line. | Minha linha.`);
+  });
+
+  it("does nothing when nothing is broken, or when the right line isn't certain", () => {
+    expect(repairBrokenLetters(good, good)).toBeNull();
+    expect(repairBrokenLetters(broken.replace("0:04.2", "0:05.0"), good)).toBeNull();
+  });
+
+  it("no script file has a broken letter", () => {
+    const dir = join(process.cwd(), "data/transcripts");
+    expect(readdirSync(dir).filter((n) => readFileSync(join(dir, n), "utf8").includes("\uFFFD"))).toEqual([]);
   });
 });

@@ -73,4 +73,4 @@
 - [ ] 6.10 Week 1 top-ups: 10 of 11 scripts translated, timed, proven; Friday Intermediate (Night Market Electrician) waits for its MP3
 - [x] 6.11 Studio → Transcripts: the owner imports a week's script PDFs, gets a report, previews and approves the sync (CLAUDE.md §21)
 - [ ] 6.12 Owner: first import in Edge or Chrome on a computer (checks the quality of the browser's Portuguese)
-- [ ] 6.13 34 lines of old Week 1 transcripts show a broken character (�): correct them
+- [x] 6.13 34 lines of old Week 1 transcripts with a broken character (�) corrected from the PDFs

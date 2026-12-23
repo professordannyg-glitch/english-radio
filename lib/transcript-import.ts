@@ -277,3 +277,26 @@ export function importFileErrors(file: ImportFile): string[] {
   }
   return errors;
 }
+
+const BROKEN = "\uFFFD";
+
+/**
+ * A stored script whose accented letters were lost in the first PDF reading ("caf\uFFFD"): each broken line is replaced by the
+ * line of the corrected script that is the same letter for letter everywhere else, its time included. Every other line,
+ * the owner's edits included, stays as it is. null = nothing broken, or no certain correction for all of it.
+ */
+export function repairBrokenLetters(stored: string, corrected: string): string | null {
+  if (!stored.includes(BROKEN)) return null;
+  const good = [...new Set(corrected.split("\n"))].filter((l) => !l.includes(BROKEN));
+  const fits = (broken: string, line: string) => {
+    const [a, b] = [[...broken], [...line]];
+    return a.length === b.length && a.every((c, i) => c === BROKEN || c === b[i]);
+  };
+  const lines = stored.split("\n").map((line) => {
+    if (!line.includes(BROKEN)) return line;
+    const found = good.filter((g) => fits(line, g));
+    return found.length === 1 ? found[0]! : line;
+  });
+  const text = lines.join("\n");
+  return text.includes(BROKEN) ? null : text;
+}

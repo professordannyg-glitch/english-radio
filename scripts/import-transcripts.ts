@@ -25,9 +25,9 @@ async function main() {
   }
   const db = drizzle(neon(url), { schema });
   const sum = await importTranscripts(db, files, { log });
-  log(`✓ ${sum.saved} new transcript(s) saved, ${sum.retimed} re-timed, ${sum.proven} proven in sync, ${sum.kept} already there, ${sum.unmatched} unmatched, ${sum.ambiguous} ambiguous, ${sum.failed} failed`);
+  log(`✓ ${sum.saved} new transcript(s) saved, ${sum.retimed} re-timed, ${sum.repaired} with broken letters corrected, ${sum.proven} proven in sync, ${sum.kept} already there, ${sum.unmatched} unmatched, ${sum.ambiguous} ambiguous, ${sum.failed} failed`);
 
-  if (sum.saved + sum.retimed + sum.proven > 0) {
+  if (sum.saved + sum.retimed + sum.repaired + sum.proven > 0) {
     // New transcripts (or proofs) can make the next week ready: days and week decisions after today are made again.
     const today = dayClock(Date.now(), readStationConfig().epochUTCms).dayIndex;
     const future = await db.select({ templateId: schema.stationDays.templateId }).from(schema.stationDays).where(gt(schema.stationDays.dayIndex, today));
