@@ -9,6 +9,7 @@ import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
 import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, dayClock, dayFits } from "../lib/scheduler.ts";
+import { totalMinutes, weekReadiness, type TranscriptFacts } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
 
 const log = (line: string) => console.log(`[transcripts] ${line}`);
@@ -35,23 +36,31 @@ async function main() {
   }
 
   // What each week holds (the only way to check it from the build log).
-  const [assets, scripts, weeks] = await Promise.all([
-    db.select({ id: schema.assets.id, title: schema.assets.title, kind: schema.assets.kind, level: schema.assets.level, days: schema.assets.days, week: schema.assets.week }).from(schema.assets),
-    db.select({ assetId: schema.lessonTranscripts.assetId, estimated: schema.lessonTranscripts.estimatedLines }).from(schema.lessonTranscripts),
+  const { assets: a, lessonTranscripts: t } = schema;
+  const [assets, scripts, weeks, settings] = await Promise.all([
+    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight }).from(a).where(eq(a.isStationBed, false)),
+    db.select({ assetId: t.assetId, estimated: t.estimatedLines, version: t.version, proven: t.syncProvenVersion, portuguese: t.hasPortuguese }).from(t),
     db.select().from(schema.stationWeeks),
+    db.select({ on: schema.stationSettings.autoDaily }).from(schema.stationSettings).limit(1),
   ]);
+  const facts = new Map<string, TranscriptFacts>(scripts.map((s) => [s.assetId, { portuguese: s.portuguese, proven: s.estimated === 0 && s.proven === s.version }]));
   const has = new Map(scripts.map((s) => [s.assetId, s.estimated]));
   const lessons = assets.filter((a) => a.kind === "lesson");
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
     const kinds = (["station_id", "phrase", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");
     log(`Week ${w}: ${mine.length} lessons (${mine.filter((a) => has.has(a.id)).length} with a transcript, ${mine.filter((a) => (has.get(a.id) ?? 0) > 0).length} estimated), ${kinds}`);
+    // The same rule that decides Monday 00:00 (lib/weeks.ts), on the live Library.
+    const r = weekReadiness(w, assets, facts);
+    if (mine.length) log(`Week ${w} is ${r.ready ? "READY" : `NOT READY: ${r.blockers.join("; ")}`}`);
+    if (mine.length) for (const d of WEEKDAYS) log(`  ${WEEKDAY_SHORT[d]} minutes: ${LEVELS.map((l) => `${l} ${totalMinutes(r.cells.find((c) => c.weekday === d && c.level === l)!.haveSec)}`).join(", ")}`);
     if (mine.length) for (const d of WEEKDAYS) log(`  ${WEEKDAY_SHORT[d]}: ${LEVELS.map((l) => `${l} ${mine.filter((a) => a.level === l && dayFits(a, d)).length}`).join(", ")}`);
   }
   const parked = lessons.filter((a) => a.week === null);
   log(`No week (kept, never airs): ${parked.length} lessons`);
   const misfiled = lessons.filter((a) => a.week !== null && LEVELS.some((l) => a.level !== l && a.title.toLowerCase().startsWith(`${l}-`)));
   log(`Lessons in a week whose title names another level: ${misfiled.length}${misfiled.length ? ` (${misfiled.map((a) => a.title).join(", ")})` : ""}`);
+  log(`Auto-program every day (needed for the Monday change): ${(settings[0]?.on ?? true) ? "ON" : "OFF"}`);
   log(`Active week records: ${weeks.map((w) => `day ${w.dayIndex}+${w.fromSec}s → week ${w.week} (${w.source})`).join("; ")}`);
 }
 

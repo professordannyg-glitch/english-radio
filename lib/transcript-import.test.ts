@@ -204,35 +204,53 @@ describe("script files per week (CLAUDE.md §19)", () => {
   });
 });
 
-/** Week 2's files: imported before the week starts (22 Dec 2026). */
+/** Week 2's files: imported before the week starts (22 Dec 2026), top-ups added 23 Dec 2026. */
 const WEEK_2 = readdirSync("data/transcripts")
   .filter((f) => f.startsWith("week-2-"))
   .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
 
 describe("Week 2's scripts, prepared in advance", () => {
-  it("has 28 files and 420 lessons, 15 per day and level, no title twice", () => {
+  /** The first 15 of each day and level, plus the top-ups that bring every one to 180 minutes: Beginner, Elementary, Intermediate, Advanced. */
+  const TOP_UPS: Record<string, number[]> = { mon: [5, 4, 4, 4], tue: [6, 5, 5, 5], wed: [6, 5, 5, 4], thu: [6, 5, 5, 5], fri: [6, 5, 5, 5], sat: [6, 5, 5, 4], sun: [7, 6, 5, 5] };
+
+  it("has 28 files and 563 lessons (15 per day and level + 143 top-ups), no title twice", () => {
+    expect(WEEK_2.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(563);
     expect(WEEK_2.map((f) => f.name).sort()).toEqual(Object.values(WEEKDAY_NAMES).flatMap((d) => LEVELS.map((l) => `week-2-${d}-${l}.json`)).sort());
     for (const { name, file } of WEEK_2) {
       expect(importFileErrors(file)).toEqual([]);
       expect(name).toBe(`week-2-${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
       expect(file.week).toBe(2);
-      expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(15);
-      expect(new Set(file.lessons.map((l) => l.audio)).size).toBe(15);
+      const n = 15 + TOP_UPS[file.weekday]![LEVELS.indexOf(file.level)]!;
+      expect(file.lessons).toHaveLength(n);
+      expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(n);
+      expect(new Set(file.lessons.map((l) => l.audio)).size).toBe(n);
+    }
+  });
+
+  it("every day and level has at least 180 minutes, and every lesson's sync is proven", () => {
+    for (const { name, file } of WEEK_2) {
+      expect(file.lessons.reduce((n, l) => n + l.audioDurationSec!, 0), name).toBeGreaterThanOrEqual(180 * 60);
+      for (const l of file.lessons) expect(syncProven(l, l.syncProof!.sha256), l.pdfTitle).toBe(true);
     }
   });
 
   it("every line is translated, and starts in order inside its audio", () => {
+    // One assertion for all 39 000 lines: an expect() per check takes longer than the test limit.
+    const problems: string[] = [];
     for (const l of WEEK_2.flatMap((f) => f.file.lessons)) {
       expect(l.lines.length).toBeGreaterThan(40);
       for (const [i, line] of l.lines.entries()) {
-        expect(["Professor Denny", "Teacher Anna"]).toContain(line.speaker);
-        expect(line.pt.trim()).not.toBe("");
-        if (line.en.length > 12) expect(line.pt).not.toBe(line.en);
-        expect(line.en).not.toMatch(/\[|SFX|englishradio|vercel\.app/);
-        expect(line.startSec!).toBeGreaterThan(l.lines[i - 1]?.startSec ?? -1);
+        const bad =
+          (!["Professor Denny", "Teacher Anna"].includes(line.speaker!) && "speaker") ||
+          (line.pt.trim() === "" && "no Portuguese") ||
+          (line.en.length > 12 && line.pt === line.en && "not translated") ||
+          (/\[|SFX|englishradio|vercel\.app/.test(line.en) && "script notes left in") ||
+          (!(line.startSec! > (l.lines[i - 1]?.startSec ?? -1)) && "start out of order");
+        if (bad) problems.push(`${l.pdfTitle}, line ${i + 1}: ${bad}`);
       }
       expect(l.lines.at(-1)!.startSec!).toBeLessThan(l.audioDurationSec!);
     }
+    expect(problems).toEqual([]);
   });
 
   it("matches each script to one Week 2 lesson only, keeps the measured times, and proves only the checked audio", () => {
@@ -256,7 +274,7 @@ describe("Week 2's scripts, prepared in advance", () => {
         if (r.lesson.syncProof) expect(syncProven(r.lesson, r.lesson.syncProof.sha256)).toBe(true);
       }
     }
-    expect(used.size).toBe(420);
+    expect(used.size).toBe(563);
   });
 });
 
@@ -288,7 +306,7 @@ describe("SYNC PROVEN IN ADVANCE (permanent invariant, CLAUDE.md §19)", () => {
 describe("the deploy import script", () => {
   it("loads under plain Node (type stripping only), as vercel-build runs it", () => {
     // Node refuses TS-only syntax such as constructor parameter properties or enums; that once broke the import.
-    const urls = ["lib/transcript-import.ts", "lib/transcript-store.ts"].map((f) => pathToFileURL(f).href);
+    const urls = ["lib/transcript-import.ts", "lib/transcript-store.ts", "lib/weeks.ts"].map((f) => pathToFileURL(f).href);
     const r = spawnSync(process.execPath, ["--input-type=module", "-e", urls.map((u) => `await import(${JSON.stringify(u)});`).join("")], {
       encoding: "utf8",
     });

@@ -65,6 +65,8 @@
 - [x] 6.2 Studio: week tabs, uploads by week/day/level, Weeks page with Ready / Not Ready, red warnings, manual start
 - [x] 6.3 Transcripts per week, sync proven in advance on the uploaded file, preview
 - [x] 6.4 Tests and CLAUDE.md
-- [ ] 6.5 Week 2: all 420 lessons uploaded; still short of 180 minutes in every day and level (101–138). Owner decides: more lessons, or another minutes rule
+- [x] 6.5 Week 2 top-ups: 143 lessons added, every day and level now has 181–196 minutes (needs 180)
 - [x] 6.7 Live time announcement at :00 and :30 (CLAUDE.md §20)
 - [x] 6.6 Week 2 scripts (420 of 420): translate, measure starts, write `syncProof`, commit as `week-2-<weekday>-<level>.json`
+- [x] 6.8 Week 2 top-up scripts (143): translated, timed on the audio, sync proven, added to the same 28 files; all 563 rechecked with a fair listening test
+- [ ] 6.9 Weeks 3 and 4: audio, scripts, sync proof

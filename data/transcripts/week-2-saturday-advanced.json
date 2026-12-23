@@ -6499,6 +6499,2543 @@
      "startSec": 509.8
     }
    ]
+  },
+  {
+   "pdfTitle": "Viral The Auditor of the Saturday Market",
+   "audio": "Advanced-Viral-The-Auditor-of-the-Saturday-Market.mp3",
+   "audioDurationSec": 758.62,
+   "syncProof": {
+    "sha256": "64a863218f4fbb07234cb893aded1ce2ec875f8f099e68286a5055233d37528e",
+    "checkedLines": 87,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "She audited the Saturday market's books for free, in pencil, for a decade. The vendors trusted her more than the bank.",
+     "pt": "Ela auditou de graça, a lápis, as contas da feira de sábado durante uma década. Os vendedores confiavam mais nela do que no banco.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Advanced hour, C one, C two, Week 2, Saturday top-up viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Auditor of the Saturday Market, from Washington DC.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Avançado, C1 e C2, Semana 2, radionovela viral extra de sábado. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"A auditora da feira de sábado\", de Washington, D.C.",
+     "pause": null,
+     "startSec": 7.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 26.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret, a retired federal auditor, kept the Saturday market honest with a pencil, a ledger, and an incorruptible sense of fairness.",
+     "pt": "Margaret, uma auditora federal aposentada, mantinha a feira de sábado honesta com um lápis, um livro de registros e um senso de justiça incorruptível.",
+     "pause": null,
+     "startSec": 33
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Ouça primeiro a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 42.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Margaret had spent thirty-five years auditing federal programs in Washington DC, developing the professional deformation of believing that every institution, however beloved, deserved an honest set of books.",
+     "pt": "Margaret tinha passado trinta e cinco anos auditando programas federais em Washington, D.C., desenvolvendo a deformação profissional de acreditar que toda instituição, por mais querida que fosse, merecia contas honestas.",
+     "pause": null,
+     "startSec": 47.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Retirement bored her within a month, so when the Saturday farmers market, where she bought tomatoes with theological seriousness, mentioned its chaotic finances, she volunteered before the sentence ended.",
+     "pt": "A aposentadoria a entediou em um mês, então, quando a feira de produtores de sábado, onde ela comprava tomates com seriedade teológica, mencionou as suas finanças caóticas, ela se ofereceu antes de a frase acabar.",
+     "pause": null,
+     "startSec": 61.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The market's accounts were kept in a shoebox, a spreadsheet last updated by a departed nephew, and the treasurer's memory, a system that worked until it catastrophically, predictably, did not.",
+     "pt": "As contas da feira ficavam numa caixa de sapatos, numa planilha atualizada pela última vez por um sobrinho que já tinha ido embora e na memória do tesoureiro, um sistema que funcionou até que, de forma catastrófica e previsível, deixou de funcionar.",
+     "pause": null,
+     "startSec": 73.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret understood, by then, that institutions rarely change because they are persuaded; they change because somebody keeps an honest record long enough for embarrassment to become policy.",
+     "pt": "Margaret já entendia, àquela altura, que as instituições raramente mudam porque foram convencidas; elas mudam porque alguém mantém um registro honesto por tempo suficiente para que o constrangimento vire política.",
+     "pause": null,
+     "startSec": 87.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Margaret reconstructed three years of stall fees, permits, and donations, in pencil, in a ledger she brought from home, refusing payment and accepting only tomatoes, which she recorded, scrupulously, as income in kind.",
+     "pt": "Margaret reconstruiu três anos de taxas de bancas, licenças e doações, a lápis, num livro de registros que trouxe de casa, recusando pagamento e aceitando só tomates, que ela anotava, com todo o escrúpulo, como renda em espécie.",
+     "pause": null,
+     "startSec": 98.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She discovered no villain, which disappointed everyone hoping for drama, but a slow leak of small errors that had cost the market thousands and the vendors their trust in each other.",
+     "pt": "Ela não descobriu nenhum vilão, o que decepcionou todos os que esperavam drama, mas um lento vazamento de pequenos erros que tinha custado milhares à feira e, aos vendedores, a confiança uns nos outros.",
+     "pause": null,
+     "startSec": 113.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Her remedy was transparency as ritual: accounts posted monthly on the market board, fees explained in plain language, and a Saturday hour where any vendor could question any number, with Margaret answering.",
+     "pt": "O remédio dela foi a transparência como ritual: contas publicadas todo mês no quadro da feira, taxas explicadas em linguagem simples e uma hora de sábado em que qualquer vendedor podia questionar qualquer número, com Margaret respondendo.",
+     "pause": null,
+     "startSec": 126
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "There is a particular dignity in unglamorous fidelity, in showing up for the ledger, the logbook, the market stall, long after applause has moved on to newer spectacles.",
+     "pt": "Há uma dignidade especial na fidelidade sem brilho, em aparecer para o livro de registros, para o diário de bordo, para a banca da feira, muito depois de os aplausos irem atrás de espetáculos mais novos.",
+     "pause": null,
+     "startSec": 139.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Vendors who had suspected each other for years began, cautiously, to cooperate, because suspicion thrives in opacity and withers, embarrassingly fast, when the ledger is simply opened on a table.",
+     "pt": "Vendedores que tinham desconfiado uns dos outros por anos começaram, com cautela, a cooperar, porque a suspeita floresce na opacidade e murcha, com uma rapidez constrangedora, quando o livro é simplesmente aberto sobre uma mesa.",
+     "pause": null,
+     "startSec": 151.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "A young vendor named Daniel, selling bread and doubting everything, became her apprentice, learning that auditing is not accusation but maintenance: the unglamorous hygiene of collective trust.",
+     "pt": "Um jovem vendedor chamado Daniel, que vendia pão e duvidava de tudo, virou aprendiz dela, aprendendo que auditar não é acusar, mas manter: a higiene sem brilho da confiança coletiva.",
+     "pause": null,
+     "startSec": 166.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "When developers proposed buying the market lot, Margaret's decade of clean books became the market's best defense, proving its value, its solvency, and its constituency in numbers no hearing could wave away.",
+     "pt": "Quando construtores propuseram comprar o terreno da feira, a década de contas limpas de Margaret virou a melhor defesa da feira, provando o valor, a solvência e o público dela em números que nenhuma audiência podia ignorar.",
+     "pause": null,
+     "startSec": 180.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret had come to distrust grand narratives, including redemptive ones; what endured, in experience, was maintenance, the unphotogenic labor of keeping good things from rotting.",
+     "pt": "Margaret tinha passado a desconfiar das grandes narrativas, inclusive as redentoras; o que durava, na experiência, era a manutenção, o trabalho nada fotogênico de impedir que as coisas boas apodreçam.",
+     "pause": null,
+     "startSec": 193.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The market survived, the lot was protected, and Margaret, who disliked speeches, allowed herself one sentence at the celebration: honest books are how strangers become neighbors without lying to each other.",
+     "pt": "A feira sobreviveu, o terreno foi protegido, e Margaret, que não gostava de discursos, se permitiu uma frase na comemoração: \"Contas honestas são o jeito como desconhecidos viram vizinhos sem mentir uns para os outros\".",
+     "pause": null,
+     "startSec": 206.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She still audits, slower now, with Daniel doing the arithmetic and Margaret doing the judgment, a division of labor she describes as the entire history of institutions in miniature.",
+     "pt": "Ela ainda audita, mais devagar agora, com Daniel fazendo a aritmética e Margaret fazendo o julgamento, uma divisão de trabalho que ela descreve como toda a história das instituições em miniatura.",
+     "pause": null,
+     "startSec": 219.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Vendors bring her disputes, contracts, and occasionally marriage proposals to review, which she declines, noting that her jurisdiction ends where the ledger does, a boundary she enforces with visible pleasure.",
+     "pt": "Os vendedores lhe trazem disputas, contratos e, às vezes, pedidos de casamento para examinar, que ela recusa, observando que a jurisdição dela acaba onde acaba o livro de registros, um limite que ela impõe com prazer visível.",
+     "pause": null,
+     "startSec": 230.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente.",
+     "pause": null,
+     "startSec": 244.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The people at the Saturday market possessed what official reports never capture: a granular, lived knowledge of how the neighborhood actually worked, and who it quietly failed, and that Saturday lesson stayed with Margaret all week long.",
+     "pt": "As pessoas no mercado de sábado possuíam o que os relatórios oficiais nunca captam: um conhecimento detalhado e vivido de como o bairro realmente funcionava, e de quem ele, em silêncio, deixava para trás, e essa lição de sábado ficou com Margaret a semana toda.",
+     "pause": null,
+     "startSec": 256.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret had come to distrust grand narratives, including redemptive ones; what endured, in experience, was maintenance, the unphotogenic labor of keeping good things from rotting, and that Saturday lesson stayed with Margaret all week long.",
+     "pt": "Margaret tinha passado a desconfiar das grandes narrativas, inclusive as redentoras; o que durava, na experiência, era a manutenção, o trabalho nada fotogênico de impedir que as coisas boas apodreçam, e essa lição de sábado ficou com Margaret a semana toda.",
+     "pause": null,
+     "startSec": 271.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record, and that Saturday lesson stayed with Margaret all week long.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente, e essa lição de sábado ficou com Margaret a semana toda.",
+     "pause": null,
+     "startSec": 287.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "By late afternoon the light had thinned over Washington DC, and Margaret felt the familiar, unfashionable satisfaction of work that would outlast its own publicity, and that Saturday lesson stayed with Margaret all week long.",
+     "pt": "No fim da tarde a luz tinha rareado sobre Washington, D.C., e Margaret sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama, e essa lição de sábado ficou com Margaret a semana toda.",
+     "pause": null,
+     "startSec": 303
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She says trust is not a feeling but a practice, renewed monthly, in pencil, in public, by somebody willing to be boring on behalf of people who would rather be selling tomatoes.",
+     "pt": "Ela diz que a confiança não é um sentimento, mas uma prática, renovada todo mês, a lápis, em público, por alguém disposto a ser chato em nome de pessoas que prefeririam estar vendendo tomates.",
+     "pause": null,
+     "startSec": 317.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "And every Saturday, the ledger opens on the same folding table, because Margaret understands that fairness, like freshness, does not keep without attention.",
+     "pt": "E todo sábado, o livro de registros se abre na mesma mesa dobrável, porque Margaret entende que a justiça, como o frescor, não se conserva sem atenção.",
+     "pause": null,
+     "startSec": 329.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 339.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: deformation. A distortion of character caused by a profession.",
+     "pt": "Palavra 1: deformation (deformação). Uma distorção do caráter causada por uma profissão.",
+     "pause": null,
+     "startSec": 347.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Professional deformation.",
+     "pt": "Deformação profissional.",
+     "pause": "repeat",
+     "startSec": 353.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: scrupulously. With extreme care and honesty.",
+     "pt": "Palavra 2: scrupulously (escrupulosamente). Com extremo cuidado e honestidade.",
+     "pause": null,
+     "startSec": 356.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She recorded it scrupulously.",
+     "pt": "Ela anotou isso com todo o escrúpulo.",
+     "pause": "repeat",
+     "startSec": 361.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: opacity. Lack of transparency; being hard to see through.",
+     "pt": "Palavra 3: opacity (opacidade). Falta de transparência; algo difícil de enxergar por dentro.",
+     "pause": null,
+     "startSec": 365.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Suspicion thrives in opacity.",
+     "pt": "A suspeita floresce na opacidade.",
+     "pause": "repeat",
+     "startSec": 371.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: solvency. Ability to pay debts.",
+     "pt": "Palavra 4: solvency (solvência). Capacidade de pagar as dívidas.",
+     "pause": null,
+     "startSec": 376
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Proving its solvency.",
+     "pt": "Provando a solvência dela.",
+     "pause": "repeat",
+     "startSec": 379.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: constituency. The people an institution serves or represents.",
+     "pt": "Palavra 5: constituency (público representado). As pessoas que uma instituição serve ou representa.",
+     "pause": null,
+     "startSec": 382.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Its constituency in numbers.",
+     "pt": "O público dela em números.",
+     "pause": "repeat",
+     "startSec": 388.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: jurisdiction. The area over which authority extends.",
+     "pt": "Palavra 6: jurisdiction (jurisdição). A área até onde vai uma autoridade.",
+     "pause": null,
+     "startSec": 392.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Her jurisdiction ends there.",
+     "pt": "A jurisdição dela acaba ali.",
+     "pause": "repeat",
+     "startSec": 398.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: ledger. A book of financial accounts.",
+     "pt": "Palavra 7: ledger (livro contábil). Um livro de contas financeiras.",
+     "pause": null,
+     "startSec": 401.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The ledger opens every Saturday.",
+     "pt": "O livro de registros se abre todo sábado.",
+     "pause": "repeat",
+     "startSec": 406.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Washington DC. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia de Washington, D.C. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 410.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: inside the Beltway. It refers to Washington's political insider culture, often with gentle irony. Use it when discussing federal politics and media. Do not use it for literal highway directions.",
+     "pt": "Em Washington, D.C., as pessoas dizem: inside the Beltway. Refere-se à cultura política de Washington vista por dentro, muitas vezes com leve ironia. Use ao falar da política federal e da imprensa. Não use para instruções de trânsito de verdade.",
+     "pause": null,
+     "startSec": 417.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "That rumor never left inside the Beltway. Say it with a smile.",
+     "pt": "Aquele boato nunca saiu do \"Beltway\". Diga com um sorriso.",
+     "pause": "repeat",
+     "startSec": 433.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: across the river. Locals mean Virginia, just over the Potomac, and the phrase carries a whole commuter geography. Use it when contrasting DC with its Virginia suburbs. Do not use it for any river anywhere.",
+     "pt": "Em Washington, D.C., as pessoas dizem: across the river. Os moradores querem dizer a Virgínia, logo depois do Potomac, e a expressão carrega toda a geografia de quem vai e volta do trabalho. Use ao comparar Washington com os seus subúrbios na Virgínia. Não use para qualquer rio em qualquer lugar.",
+     "pause": null,
+     "startSec": 440.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She moved across the river but kept her DC job. Keep speaking.",
+     "pt": "Ela se mudou para o outro lado do rio, mas manteve o emprego em Washington. Continue falando.",
+     "pause": "repeat",
+     "startSec": 458
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: the Hill. It is shorthand for Capitol Hill and, by extension, Congress itself. Use it when talking about legislation or staffers. Do not use it for a hiking trail.",
+     "pt": "Em Washington, D.C., as pessoas dizem: the Hill. É um jeito curto de falar de Capitol Hill e, por extensão, do próprio Congresso. Use ao falar de leis ou assessores. Não use para uma trilha de caminhada.",
+     "pause": null,
+     "startSec": 464.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The bill died on the Hill. English grows daily.",
+     "pt": "O projeto de lei morreu no Capitólio. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 479
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: a detail. In DC, a temporary assignment to another agency, pronounced with the stress up front. Use it when discussing federal careers. Do not use it for a small fact only.",
+     "pt": "Em Washington, D.C., as pessoas dizem: a detail. Em Washington, uma transferência temporária para outra agência, pronunciada com o acento no começo. Use ao falar de carreiras federais. Não use só para um pequeno fato.",
+     "pause": null,
+     "startSec": 484.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He is on a detail at State this year. Say it proudly.",
+     "pt": "Ele está cedido ao Departamento de Estado este ano. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 499.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: K Street. The corridor of lobbyists and law firms, used as a symbol of influence. Use it when discussing lobbying and power. Do not use it for a shopping street.",
+     "pt": "Em Washington, D.C., as pessoas dizem: K Street. O corredor dos lobistas e escritórios de advocacia, usado como símbolo de influência. Use ao falar de lobby e poder. Não use para uma rua de compras.",
+     "pause": null,
+     "startSec": 506
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "K Street never sleeps during session. Your voice matters.",
+     "pt": "A K Street nunca dorme durante a sessão do Congresso. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 519.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: third conditional. If plus past perfect, would have plus participle: imagining a different past and its result.",
+     "pt": "Gramática rápida: \"third conditional\". \"If\" mais \"past perfect\", \"would have\" mais particípio: imaginar um passado diferente e o resultado dele.",
+     "pause": null,
+     "startSec": 525
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "If she had kept the letters, history would read differently.",
+     "pt": "Se ela tivesse guardado as cartas, a história seria contada de outro jeito.",
+     "pause": "repeat",
+     "startSec": 534
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "If they had listened, the town would have changed sooner.",
+     "pt": "Se eles tivessem ouvido, a cidade teria mudado mais cedo.",
+     "pause": "repeat",
+     "startSec": 540.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "If he had stayed, the shop might have survived.",
+     "pt": "Se ele tivesse ficado, a loja talvez tivesse sobrevivido.",
+     "pause": "repeat",
+     "startSec": 545.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "If we had known, we would have acted.",
+     "pt": "Se soubéssemos, teríamos agido.",
+     "pause": "repeat",
+     "startSec": 551.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Finish: If you had asked, I ___ helped.",
+     "pt": "Sua vez. Termine: \"If you had asked, I ___ helped\".",
+     "pause": "answer",
+     "startSec": 555.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: I would have helped.",
+     "pt": "A resposta é: \"I would have helped.\" (Eu teria ajudado.)",
+     "pause": null,
+     "startSec": 565.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 568.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "People romanticise the Saturday market, but you actually run the numbers. What is the truth?",
+     "pt": "As pessoas romantizam o mercado de sábado, mas é você quem de fato faz as contas. Qual é a verdade?",
+     "pause": null,
+     "startSec": 575.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The truth is unglamorous: it works because somebody audits it every week.",
+     "pt": "A verdade não tem brilho: funciona porque alguém audita isso toda semana.",
+     "pause": null,
+     "startSec": 581.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Maintenance as heroism, then.",
+     "pt": "Manutenção como heroísmo, então.",
+     "pause": null,
+     "startSec": 587.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Maintenance as the only heroism that compounds.",
+     "pt": "Manutenção como o único heroísmo que rende juros.",
+     "pause": null,
+     "startSec": 590
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The ledger has become symbolic. Does that help or hinder?",
+     "pt": "O livro de registros virou um símbolo. \"Does that help\" ou \"hinder\"?",
+     "pause": null,
+     "startSec": 593.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Both. Symbols attract attention; attention attracts people who prefer symbols to work.",
+     "pt": "As duas coisas. Os símbolos atraem atenção; a atenção atrai pessoas que preferem os símbolos ao trabalho.",
+     "pause": null,
+     "startSec": 598
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "And yet you keep it.",
+     "pt": "E mesmo assim você o mantém.",
+     "pause": null,
+     "startSec": 603.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Symbols open doors. Then we make people useful.",
+     "pt": "Os símbolos abrem portas. Depois nós tornamos as pessoas úteis.",
+     "pause": null,
+     "startSec": 605.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Would you do it all again, knowing the cost?",
+     "pt": "Você faria tudo de novo, sabendo o custo?",
+     "pause": null,
+     "startSec": 609.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Knowing the cost is precisely why I would. Ignorance is a poor foundation.",
+     "pt": "Saber o custo é exatamente o motivo pelo qual eu faria. A ignorância é um alicerce fraco.",
+     "pause": null,
+     "startSec": 613
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a very Saturday answer.",
+     "pt": "Essa é uma resposta bem de sábado.",
+     "pause": null,
+     "startSec": 619.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturdays are when the city tells the truth.",
+     "pt": "É aos sábados que a cidade diz a verdade.",
+     "pause": null,
+     "startSec": 622.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 625.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Margaret's ledger is a parable of institutional maintenance: trust did not return because vendors became better people, but because the numbers became visible, contestable, and boringly, reliably honest.",
+     "pt": "O livro de registros de Margaret é uma parábola da manutenção institucional: a confiança não voltou porque os vendedores viraram pessoas melhores, mas porque os números ficaram visíveis, contestáveis e, de um jeito chato e confiável, honestos.",
+     "pause": null,
+     "startSec": 631.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Opacity is the natural habitat of suspicion, conspiracy, and quiet theft alike, while transparency, practiced as ritual rather than announced as value, starves all three with remarkable efficiency.",
+     "pt": "A opacidade é o habitat natural da suspeita, da conspiração e do roubo silencioso, enquanto a transparência, praticada como ritual em vez de anunciada como valor, mata os três de fome com notável eficiência.",
+     "pause": null,
+     "startSec": 646.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The unglamorous auditor, the meticulous logbook keeper, the person willing to be tedious on behalf of the collective, is an under-sung civic hero, precisely because success looks like nothing happening.",
+     "pt": "A auditora sem brilho, o guardião meticuloso do diário de bordo, a pessoa disposta a ser tediosa em nome do coletivo é um herói cívico pouco celebrado, justamente porque o sucesso parece que nada está acontecendo.",
+     "pause": null,
+     "startSec": 661.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "At this level of English, you can perform similar maintenance in language: define terms, show sources, distinguish evidence from assertion, and open the ledger when others prefer the shoebox.",
+     "pt": "Neste nível de inglês, você pode fazer uma manutenção parecida na linguagem: defina os termos, mostre as fontes, separe a prova da afirmação e abra o livro de registros quando os outros preferirem a caixa de sapatos.",
+     "pause": null,
+     "startSec": 675.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Be boring on behalf of fairness this Saturday; open the books, whatever your books happen to be.",
+     "pt": "Seja chato em nome da justiça neste sábado; abra as contas, sejam quais forem as suas contas.",
+     "pause": null,
+     "startSec": 687.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Civilisation, such as it is, rests less on monuments than on maintenance: logbooks kept honestly, markets audited fairly, promises renewed when nobody is watching.",
+     "pt": "A civilização, tal como é, se apoia menos em monumentos do que em manutenção: diários de bordo mantidos com honestidade, feiras auditadas com justiça, promessas renovadas quando ninguém está olhando.",
+     "pause": null,
+     "startSec": 693.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The record matters because memory is negotiable and power knows it; keeping the honest version, at personal cost, is a form of public service rarely thanked in time.",
+     "pt": "O registro importa porque a memória é negociável, e o poder sabe disso; manter a versão honesta, a um custo pessoal, é uma forma de serviço público raramente agradecida a tempo.",
+     "pause": null,
+     "startSec": 705.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Trust is a practice, renewed in pencil, in public.",
+     "pt": "A confiança é uma prática, renovada a lápis, em público.",
+     "pause": "repeat",
+     "startSec": 717
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 723.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Open the ledger, and answer questions, this Saturday.",
+     "pt": "Abra o livro de registros e responda a perguntas neste sábado.",
+     "pause": null,
+     "startSec": 734.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 738.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 745.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 755.3
+    }
+   ]
+  },
+  {
+   "pdfTitle": "Viral The Fiddler Who Counted the Fairs Money",
+   "audio": "Advanced-Viral-The-Fiddler-Who-Counted-the-Fairs-Money.mp3",
+   "audioDurationSec": 766.46,
+   "syncProof": {
+    "sha256": "93cadf6d57c7652999d81b9f5a1f3cf8128497ea3cc2531ab6e33e925b0df2f2",
+    "checkedLines": 89,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "He played fiddle at the Texas county fair for fifty years and counted its money for forty. Only one of those jobs made him famous locally.",
+     "pt": "Ele tocou rabeca na feira do condado no Texas por cinquenta anos e contou o dinheiro dela por quarenta. Só um desses trabalhos o tornou famoso na região.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Advanced hour, C one, C two, Week 2, Saturday top-up viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Fiddler Who Counted the Fair's Money, from Texas.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Avançado, C1 e C2, Semana 2, radionovela viral extra de sábado. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"O rabequista que contava o dinheiro da feira\", do Texas.",
+     "pause": null,
+     "startSec": 9.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 27.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter fiddled at the county fair for half a century and audited it for four decades, and trusted both ledgers, musical and financial, completely.",
+     "pt": "Walter tocou rabeca na feira do condado por meio século e a auditou por quatro décadas, e confiava por completo nos dois livros, o musical e o financeiro.",
+     "pause": null,
+     "startSec": 34.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Ouça primeiro a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 44.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Walter first played fiddle at the Texas county fair as a teenager, standing on a crate because the stage was reserved for adults, and he played, with interruptions for war and work, for fifty years.",
+     "pt": "Walter tocou rabeca pela primeira vez na feira do condado no Texas quando adolescente, de pé sobre um caixote porque o palco era reservado aos adultos, e tocou, com interrupções para a guerra e o trabalho, por cinquenta anos.",
+     "pause": null,
+     "startSec": 49.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The fair was the county's annual self-portrait: livestock, quilts, pies, politics, and music, and Walter's fiddle, by common consent, was its soundtrack, the sound that meant the fair had properly begun.",
+     "pt": "A feira era o autorretrato anual do condado: gado, colchas, tortas, política e música, e a rabeca de Walter, na opinião de todos, era a trilha sonora, o som que dizia que a feira tinha começado de verdade.",
+     "pause": null,
+     "startSec": 62
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Less romantically, Walter was also an accountant, and when fair finances fell into the hands of a charming treasurer with creative arithmetic, Walter was asked, quietly, to look at the books.",
+     "pt": "De um jeito menos romântico, Walter também era contador, e, quando as finanças da feira caíram nas mãos de um tesoureiro encantador de aritmética criativa, pediram a Walter, em voz baixa, que olhasse as contas.",
+     "pause": null,
+     "startSec": 75.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter had come to distrust grand narratives, including redemptive ones; what endured, in experience, was maintenance, the unphotogenic labor of keeping good things from rotting.",
+     "pt": "Walter tinha passado a desconfiar das grandes narrativas, inclusive as redentoras; o que durava, na experiência, era a manutenção, o trabalho nada fotogênico de impedir que as coisas boas apodreçam.",
+     "pause": null,
+     "startSec": 88.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He found the expected: no fortune stolen, but years of small leakages, undocumented loans, and the kind of informality that eventually destroys beloved institutions while everyone is being nice about it.",
+     "pt": "Ele encontrou o esperado: nenhuma fortuna roubada, mas anos de pequenos vazamentos, empréstimos sem documento e o tipo de informalidade que acaba destruindo instituições queridas enquanto todos são simpáticos a respeito.",
+     "pause": null,
+     "startSec": 100.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter instituted, over considerable grumbling, numbered tickets, dual signatures, and a published annual statement, which he read aloud at the fair meeting in the same voice he used for announcing dances.",
+     "pt": "Walter instituiu, sob muitos resmungos, ingressos numerados, assinaturas duplas e um balanço anual publicado, que ele lia em voz alta na reunião da feira com a mesma voz que usava para anunciar as danças.",
+     "pause": null,
+     "startSec": 115.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The grumbling stopped when the fair, solvent for the first time in a decade, repaired the grandstand, raised prize money, and survived a drought year that cancelled fairs in three neighboring counties.",
+     "pt": "Os resmungos pararam quando a feira, solvente pela primeira vez em uma década, consertou a arquibancada, aumentou os prêmios e sobreviveu a um ano de seca que cancelou feiras em três condados vizinhos.",
+     "pause": null,
+     "startSec": 128.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente.",
+     "pause": null,
+     "startSec": 140.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He trained successors in both disciplines, a granddaughter on fiddle and a skeptical teenager on bookkeeping, insisting that both required listening, timing, and respect for what the numbers, or notes, actually said.",
+     "pt": "Ele treinou sucessores nas duas disciplinas, uma neta na rabeca e um adolescente cético na contabilidade, insistindo que ambas exigiam escuta, tempo certo e respeito pelo que os números, ou as notas, de fato diziam.",
+     "pause": null,
+     "startSec": 152.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter believed a community's music and its money were the same trust in different forms: both depended on everybody believing the performance was honest and the count was real.",
+     "pt": "Walter acreditava que a música e o dinheiro de uma comunidade eram a mesma confiança em formas diferentes: ambos dependiam de todos acreditarem que a apresentação era honesta e a contagem era real.",
+     "pause": null,
+     "startSec": 167.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "At his fiftieth fair, the county surprised him with a stage named in his honor and, at his insistence, an audit published on the same program, which he considered the more meaningful tribute.",
+     "pt": "Na quinquagésima feira dele, o condado o surpreendeu com um palco com o nome dele e, por insistência dele, uma auditoria publicada no mesmo programa, que ele considerou a homenagem mais significativa.",
+     "pause": null,
+     "startSec": 179.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What the Saturday regulars knew, and newcomers learned, was that trust compounds like interest: slowly, invisibly, and then all at once when it is needed most.",
+     "pt": "O que os frequentadores de sábado sabiam, e os recém-chegados aprendiam, era que a confiança rende como juros: devagar, invisível e depois toda de uma vez, quando mais se precisa dela.",
+     "pause": null,
+     "startSec": 191.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He played that night with his granddaughter, two fiddles in conversation across sixty years, while the treasurer, his former skeptic, announced record attendance and, pointedly, record transparency.",
+     "pt": "Ele tocou naquela noite com a neta, duas rabecas conversando com sessenta anos de distância, enquanto o tesoureiro, o seu antigo cético, anunciava público recorde e, de propósito, transparência recorde.",
+     "pause": null,
+     "startSec": 203.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter still counts, slower now, and still plays, slower too, and says the tempos taught him the same lesson: rush either one and you will pay for it in public.",
+     "pt": "Walter ainda conta, mais devagar agora, e ainda toca, também mais devagar, e diz que os andamentos lhe ensinaram a mesma lição: apresse qualquer um dos dois e você vai pagar por isso em público.",
+     "pause": null,
+     "startSec": 216.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Young musicians seek him for tunes, young treasurers for systems, and Walter gives both the same advice: prepare honestly, listen constantly, and never trust a performance, including your own, without a count.",
+     "pt": "Jovens músicos o procuram por melodias, jovens tesoureiros por sistemas, e Walter dá a ambos o mesmo conselho: \"Prepare-se com honestidade, ouça sempre e nunca confie numa apresentação, inclusive na sua, sem uma contagem\".",
+     "pause": null,
+     "startSec": 227.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturday performs a quiet audit on a city: stripped of weekday urgency, Texas reveals which of its promises were structural and which were merely decorative, a distinction Walter had learned to read fluently.",
+     "pt": "O sábado faz uma auditoria silenciosa numa cidade: sem a urgência dos dias úteis, o Texas revela quais de suas promessas eram estruturais e quais eram apenas decorativas, uma distinção que Walter tinha aprendido a ler com fluência.",
+     "pause": null,
+     "startSec": 242.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "By late afternoon the light had thinned over Texas, and Walter felt the familiar, unfashionable satisfaction of work that would outlast its own publicity, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "No fim da tarde a luz tinha rareado sobre o Texas, e Walter sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 255.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What the Saturday regulars knew, and newcomers learned, was that trust compounds like interest: slowly, invisibly, and then all at once when it is needed most, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "O que os frequentadores de sábado sabiam, e os recém-chegados aprendiam, era que a confiança rende como juros: devagar, invisível e depois toda de uma vez, quando mais se precisa dela, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 269.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Saturday performs a quiet audit on a city: stripped of weekday urgency, Texas reveals which of its promises were structural and which were merely decorative, a distinction Walter had learned to read fluently, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "O sábado faz uma auditoria silenciosa numa cidade: sem a urgência dos dias úteis, o Texas revela quais de suas promessas eram estruturais e quais eram apenas decorativas, uma distinção que Walter tinha aprendido a ler com fluência, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 284.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Walter understood, by then, that institutions rarely change because they are persuaded; they change because somebody keeps an honest record long enough for embarrassment to become policy, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "Walter já entendia, àquela altura, que as instituições raramente mudam porque foram convencidas; elas mudam porque alguém mantém um registro honesto por tempo suficiente para que o constrangimento vire política, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 301.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "There is a particular dignity in unglamorous fidelity, in showing up for the ledger, the logbook, the market stall, long after applause has moved on to newer spectacles, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "Há uma dignidade especial na fidelidade sem brilho, em aparecer para o livro de registros, para o diário de bordo, para a banca da feira, muito depois de os aplausos irem atrás de espetáculos mais novos, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 317.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The people at the county fair possessed what official reports never capture: a granular, lived knowledge of how the neighborhood actually worked, and who it quietly failed, and that Saturday lesson stayed with Walter all week long.",
+     "pt": "As pessoas na feira do condado possuíam o que os relatórios oficiais nunca captam: um conhecimento detalhado e vivido de como o bairro realmente funcionava, e de quem ele, em silêncio, deixava para trás, e essa lição de sábado ficou com Walter a semana toda.",
+     "pause": null,
+     "startSec": 334.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He says a fair, like a fiddle tune, survives by transmission: somebody must learn it exactly enough to pass it on, and care enough to notice when it starts going wrong.",
+     "pt": "Ele diz que uma feira, como uma melodia de rabeca, sobrevive por transmissão: alguém precisa aprendê-la com exatidão suficiente para passá-la adiante e se importar o bastante para notar quando ela começa a dar errado.",
+     "pause": null,
+     "startSec": 348.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "And on Saturday nights at the fair, when the grandstand lights come on and the first tune rises, the books, Walter will tell you, are already balanced, which is why the music can be free.",
+     "pt": "E nas noites de sábado na feira, quando as luzes da arquibancada se acendem e a primeira melodia sobe, as contas, Walter lhe dirá, já estão fechadas, e é por isso que a música pode ser livre.",
+     "pause": null,
+     "startSec": 360.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 371
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: livestock. Farm animals raised for food or work.",
+     "pt": "Palavra 1: livestock (gado, animais de criação). Animais de fazenda criados para comida ou trabalho.",
+     "pause": null,
+     "startSec": 378.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Livestock, quilts, and pies.",
+     "pt": "Gado, colchas e tortas.",
+     "pause": "repeat",
+     "startSec": 383.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: leakage. Gradual loss through small openings.",
+     "pt": "Palavra 2: leakage (vazamento). Perda aos poucos por pequenas aberturas.",
+     "pause": null,
+     "startSec": 387.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Years of small leakages.",
+     "pt": "Anos de pequenos vazamentos.",
+     "pause": "repeat",
+     "startSec": 392.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: solvent. Able to pay all debts.",
+     "pt": "Palavra 3: solvent (solvente). Capaz de pagar todas as dívidas.",
+     "pause": null,
+     "startSec": 396.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Solvent for the first time.",
+     "pt": "Solvente pela primeira vez.",
+     "pause": "repeat",
+     "startSec": 400.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: grandstand. A large structure with seats for spectators.",
+     "pt": "Palavra 4: grandstand (arquibancada). Uma grande estrutura com assentos para o público.",
+     "pause": null,
+     "startSec": 404.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "They repaired the grandstand.",
+     "pt": "Eles consertaram a arquibancada.",
+     "pause": "repeat",
+     "startSec": 409.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: tempo. The speed of music.",
+     "pt": "Palavra 5: tempo (andamento). A velocidade da música.",
+     "pause": null,
+     "startSec": 413.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The tempos taught him.",
+     "pt": "Os andamentos lhe ensinaram.",
+     "pause": "repeat",
+     "startSec": 417.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: transmission. Passing something from person to person.",
+     "pt": "Palavra 6: transmission (transmissão). Passar algo de pessoa para pessoa.",
+     "pause": null,
+     "startSec": 420.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Survives by transmission.",
+     "pt": "Sobrevive por transmissão.",
+     "pause": "repeat",
+     "startSec": 425.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: audit. An official examination of accounts.",
+     "pt": "Palavra 7: audit (auditoria). Um exame oficial das contas.",
+     "pause": null,
+     "startSec": 428.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "An audit on the program.",
+     "pt": "Uma auditoria no programa.",
+     "pause": "repeat",
+     "startSec": 432.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Texas. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia do Texas. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 436.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Texas, people say: a blue norther. A sudden, violent cold front that can drop temperatures thirty degrees. Use it when warning about Texas weather. Do not use it for a gentle breeze.",
+     "pt": "No Texas, as pessoas dizem: a blue norther. Uma frente fria repentina e violenta que pode derrubar a temperatura em trinta graus. Use ao avisar sobre o tempo no Texas. Não use para uma brisa suave.",
+     "pause": null,
+     "startSec": 443.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "A blue norther hit during the fair. Say it proudly.",
+     "pt": "Uma frente fria do norte chegou durante a feira. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 456
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Texas, people say: bless your heart. Sympathy, pity, or a velvet insult, depending entirely on tone. Use it when responding to misfortune, carefully. Do not use it when you mean pure praise.",
+     "pt": "No Texas, as pessoas dizem: bless your heart. Solidariedade, pena ou um insulto de veludo, dependendo só do tom. Use ao reagir a uma má sorte, com cuidado. Não use quando quiser fazer um elogio puro.",
+     "pause": null,
+     "startSec": 461.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Bless your heart, you tried. Your voice matters.",
+     "pt": "\"Bless your heart\" (coitadinho), você tentou. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 475.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Texas, people say: the Valley. The Rio Grande Valley, border culture, citrus, and two languages at once. Use it when discussing South Texas. Do not use it for Silicon Valley.",
+     "pt": "No Texas, as pessoas dizem: the Valley. O vale do Rio Grande, cultura de fronteira, frutas cítricas e duas línguas ao mesmo tempo. Use ao falar do sul do Texas. Não use para o Vale do Silício.",
+     "pause": null,
+     "startSec": 481.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The Valley raised her bilingual and proud. Practice makes progress.",
+     "pt": "O \"Valley\" a criou bilíngue e orgulhosa. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 494.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Texas, people say: y'all. You all: the South's great gift to English pronouns. Use it when addressing any group warmly. Do not use it in a legal contract.",
+     "pt": "No Texas, as pessoas dizem: y'all. Vocês todos: o grande presente do sul aos pronomes do inglês. Use ao se dirigir a qualquer grupo com carinho. Não use num contrato jurídico.",
+     "pause": null,
+     "startSec": 501.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Y'all come back now. Saturday is yours.",
+     "pt": "Voltem sempre, pessoal. O sábado é seu.",
+     "pause": "repeat",
+     "startSec": 513.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Texas, people say: fixin' to. About to, preparing to, with intention already in motion. Use it when speaking casually and warmly. Do not use it in formal academic writing.",
+     "pt": "No Texas, as pessoas dizem: fixin' to. Prestes a, se preparando para, com a intenção já em andamento. Use ao falar de forma informal e calorosa. Não use na escrita acadêmica formal.",
+     "pause": null,
+     "startSec": 517.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We are fixin' to open the gates. Say it with a smile.",
+     "pt": "Estamos quase abrindo os portões. Diga com um sorriso.",
+     "pause": "repeat",
+     "startSec": 532.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: nominalisation. Turning verbs into nouns makes writing formal and dense: decide becomes decision.",
+     "pt": "Gramática rápida: nominalização. Transformar verbos em substantivos deixa a escrita formal e densa: \"decide\" vira \"decision\".",
+     "pause": null,
+     "startSec": 538.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Her decision surprised everyone.",
+     "pt": "A decisão dela surpreendeu todos.",
+     "pause": "repeat",
+     "startSec": 547.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The preservation of letters mattered.",
+     "pt": "A preservação das cartas importava.",
+     "pause": "repeat",
+     "startSec": 551.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Their refusal carried weight.",
+     "pt": "A recusa deles tinha peso.",
+     "pause": "repeat",
+     "startSec": 556.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "His insistence on accuracy endured.",
+     "pt": "A insistência dele na exatidão perdurou.",
+     "pause": "repeat",
+     "startSec": 560.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Nominalise: They refused the offer. The ___ surprised us.",
+     "pt": "Sua vez. Nominalize: \"They refused the offer\". \"The ___ surprised us\".",
+     "pause": "answer",
+     "startSec": 565
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: The refusal surprised us.",
+     "pt": "A resposta é: \"The refusal surprised us.\" (A recusa nos surpreendeu.)",
+     "pause": null,
+     "startSec": 576
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 579.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "People romanticise the county fair, but you actually run the numbers. What is the truth?",
+     "pt": "As pessoas romantizam a feira do condado, mas é você quem de fato faz as contas. Qual é a verdade?",
+     "pause": null,
+     "startSec": 587.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The truth is unglamorous: it works because somebody audits it every week.",
+     "pt": "A verdade não tem brilho: funciona porque alguém audita isso toda semana.",
+     "pause": null,
+     "startSec": 593.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Maintenance as heroism, then.",
+     "pt": "Manutenção como heroísmo, então.",
+     "pause": null,
+     "startSec": 598.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Maintenance as the only heroism that compounds.",
+     "pt": "Manutenção como o único heroísmo que rende juros.",
+     "pause": null,
+     "startSec": 601.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The fiddle has become symbolic. Does that help or hinder?",
+     "pt": "A rabeca virou um símbolo. \"Does that help\" ou \"hinder\"?",
+     "pause": null,
+     "startSec": 605.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Both. Symbols attract attention; attention attracts people who prefer symbols to work.",
+     "pt": "As duas coisas. Os símbolos atraem atenção; a atenção atrai pessoas que preferem os símbolos ao trabalho.",
+     "pause": null,
+     "startSec": 609.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "And yet you keep it.",
+     "pt": "E mesmo assim você o mantém.",
+     "pause": null,
+     "startSec": 615.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Symbols open doors. Then we make people useful.",
+     "pt": "Os símbolos abrem portas. Depois nós tornamos as pessoas úteis.",
+     "pause": null,
+     "startSec": 617.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Would you do it all again, knowing the cost?",
+     "pt": "Você faria tudo de novo, sabendo o custo?",
+     "pause": null,
+     "startSec": 621.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Knowing the cost is precisely why I would. Ignorance is a poor foundation.",
+     "pt": "Saber o custo é exatamente o motivo pelo qual eu faria. A ignorância é um alicerce fraco.",
+     "pause": null,
+     "startSec": 624.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a very Saturday answer.",
+     "pt": "Essa é uma resposta bem de sábado.",
+     "pause": null,
+     "startSec": 630.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturdays are when the city tells the truth.",
+     "pt": "É aos sábados que a cidade diz a verdade.",
+     "pause": null,
+     "startSec": 634.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 637.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Walter's double discipline, fiddle and ledger, refutes the lazy division between the soulful and the systematic; the fair needed both, and trusted him because he refused to choose.",
+     "pt": "A dupla disciplina de Walter, rabeca e contabilidade, desmente a divisão preguiçosa entre a alma e o sistema; a feira precisava das duas e confiou nele porque ele se recusou a escolher.",
+     "pause": null,
+     "startSec": 643.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Institutions die of informality more often than of villainy: undocumented loans, unnumbered tickets, niceness substituting for procedure, until a drought year arrives and discovers there is nothing underneath.",
+     "pt": "As instituições morrem mais de informalidade do que de vilania: empréstimos sem documento, ingressos sem número, simpatia no lugar de procedimento, até que chega um ano de seca e descobre que não há nada por baixo.",
+     "pause": null,
+     "startSec": 656.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Transparency, read aloud in the voice that announces dances, became part of the celebration rather than its enemy, which is how accountability survives in communities that hate being lectured.",
+     "pt": "A transparência, lida em voz alta com a voz que anuncia as danças, virou parte da comemoração em vez de inimiga dela, e é assim que a prestação de contas sobrevive em comunidades que detestam sermões.",
+     "pause": null,
+     "startSec": 670.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Your advanced English can hold both tempos: the expressive and the exact, the story and the count, refusing to let fluency excuse imprecision or precision excuse soullessness.",
+     "pt": "O seu inglês avançado pode manter os dois andamentos: o expressivo e o exato, a história e a contagem, recusando-se a deixar a fluência desculpar a imprecisão ou a precisão desculpar a falta de alma.",
+     "pause": null,
+     "startSec": 682.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Balance the books this Saturday, in whatever currency your community trusts, and then play the tune like you mean it.",
+     "pt": "Feche as contas neste sábado, seja qual for a moeda em que a sua comunidade confia, e depois toque a melodia com vontade.",
+     "pause": null,
+     "startSec": 695.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Civilisation, such as it is, rests less on monuments than on maintenance: logbooks kept honestly, markets audited fairly, promises renewed when nobody is watching.",
+     "pt": "A civilização, tal como é, se apoia menos em monumentos do que em manutenção: diários de bordo mantidos com honestidade, feiras auditadas com justiça, promessas renovadas quando ninguém está olhando.",
+     "pause": null,
+     "startSec": 702.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The record matters because memory is negotiable and power knows it; keeping the honest version, at personal cost, is a form of public service rarely thanked in time.",
+     "pt": "O registro importa porque a memória é negociável, e o poder sabe disso; manter a versão honesta, a um custo pessoal, é uma forma de serviço público raramente agradecida a tempo.",
+     "pause": null,
+     "startSec": 714.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Music and money are the same trust in different forms.",
+     "pt": "A música e o dinheiro são a mesma confiança em formas diferentes.",
+     "pause": "repeat",
+     "startSec": 725.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 731.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Count honestly, then celebrate freely, this Saturday.",
+     "pt": "Conte com honestidade e depois comemore à vontade neste sábado.",
+     "pause": null,
+     "startSec": 742.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 746.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 753.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 763.2
+    }
+   ]
+  },
+  {
+   "pdfTitle": "Viral The Historian of the Last Ferry Town",
+   "audio": "Advanced-Viral-The-Historian-of-the-Last-Ferry-Town.mp3",
+   "audioDurationSec": 756.74,
+   "syncProof": {
+    "sha256": "f1c61f45d8cd10a7bdeb222ba6e6dcfa4d025c0c6ec8455a240869ff216f10d8",
+    "checkedLines": 90,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "The ferry stopped running decades ago. The town's unofficial historian kept its timetable, its stories, and eventually, its future.",
+     "pt": "A balsa parou de funcionar há décadas. A historiadora não oficial da cidade guardou o horário, as histórias e, por fim, o futuro dela.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Advanced hour, C one, C two, Week 2, Saturday top-up viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Historian of the Last Ferry Town, from Florida.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Avançado, C1 e C2, Semana 2, radionovela viral extra de sábado. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"A historiadora da última cidade da balsa\", da Flórida.",
+     "pause": null,
+     "startSec": 9.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 28.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Elena appointed herself historian of a Florida ferry town the maps had forgotten, and her archive became the town's argument for survival.",
+     "pt": "Elena se nomeou historiadora de uma cidade de balsa da Flórida que os mapas tinham esquecido, e o arquivo dela virou o argumento da cidade para sobreviver.",
+     "pause": null,
+     "startSec": 34.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Ouça primeiro a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 43.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The Florida town where Elena grew up existed because of a ferry, and when the bridge opened two counties away, the ferry stopped, the dock rotted, and the maps quietly stopped mentioning the place.",
+     "pt": "A cidade da Flórida onde Elena cresceu existia por causa de uma balsa, e, quando a ponte abriu a dois condados dali, a balsa parou, o cais apodreceu, e os mapas em silêncio deixaram de mencionar o lugar.",
+     "pause": null,
+     "startSec": 48.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Elena, who left for university and returned, to general astonishment, with a history degree and no intention of apologizing, began collecting what the town was about to throw away: timetables, tickets, photographs, stories.",
+     "pt": "Elena, que foi para a universidade e voltou, para espanto geral, com um diploma de história e nenhuma intenção de pedir desculpas, começou a juntar o que a cidade estava prestes a jogar fora: horários, bilhetes, fotografias, histórias.",
+     "pause": null,
+     "startSec": 61.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She recorded the ferry captains, the dock workers, the women who ran the cafe where crossings were celebrated and mourned, and she stored everything in the old ticket office, which she rented for a dollar a year.",
+     "pt": "Ela gravou os capitães da balsa, os trabalhadores do cais, as mulheres que cuidavam da cafeteria onde as travessias eram comemoradas e choradas, e guardou tudo na velha bilheteria, que alugava por um dólar ao ano.",
+     "pause": null,
+     "startSec": 76.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The people at the ferry dock possessed what official reports never capture: a granular, lived knowledge of how the neighborhood actually worked, and who it quietly failed.",
+     "pt": "As pessoas no cais da balsa possuíam o que os relatórios oficiais nunca captam: um conhecimento detalhado e vivido de como o bairro realmente funcionava, e de quem ele, em silêncio, deixava para trás.",
+     "pause": null,
+     "startSec": 89.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "People mocked the archive gently, until a developer proposed demolishing the dock for condominiums, and Elena produced, at the hearing, a documented century of public use, cultural significance, and inconvenient facts.",
+     "pt": "As pessoas zombavam do arquivo com carinho, até que um construtor propôs demolir o cais para fazer condomínios, e Elena apresentou, na audiência, um século documentado de uso público, importância cultural e fatos incômodos.",
+     "pause": null,
+     "startSec": 101.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The dock was protected, the ticket office became a small museum, and the town discovered that its past, properly documented, was an asset rather than an embarrassment to be paved.",
+     "pt": "O cais foi protegido, a bilheteria virou um pequeno museu, e a cidade descobriu que o seu passado, bem documentado, era um bem, e não uma vergonha a ser coberta de asfalto.",
+     "pause": null,
+     "startSec": 116.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Elena trained local teenagers as oral-history interviewers, teaching them consent, patience, and the discipline of not correcting an elder's memory in the middle of its telling.",
+     "pt": "Elena treinou adolescentes da cidade como entrevistadores de história oral, ensinando-lhes consentimento, paciência e a disciplina de não corrigir a memória de um idoso no meio do relato.",
+     "pause": null,
+     "startSec": 128
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Elena had come to distrust grand narratives, including redemptive ones; what endured, in experience, was maintenance, the unphotogenic labor of keeping good things from rotting.",
+     "pt": "Elena tinha passado a desconfiar das grandes narrativas, inclusive as redentoras; o que durava, na experiência, era a manutenção, o trabalho nada fotogênico de impedir que as coisas boas apodreçam.",
+     "pause": null,
+     "startSec": 139.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Tourists began arriving, modestly at first, drawn by the museum and the restored dock, and the cafe reopened under the granddaughter of its original owner, serving the same key lime pie, allegedly improved.",
+     "pt": "Os turistas começaram a chegar, poucos no início, atraídos pelo museu e pelo cais restaurado, e a cafeteria reabriu com a neta da dona original, servindo a mesma torta de limão \"key lime\", supostamente melhorada.",
+     "pause": null,
+     "startSec": 151.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Scholars of maritime history started citing Elena's archive, which amused her, because the university that once doubted her return now sent graduate students to learn documentation from a ticket office.",
+     "pt": "Estudiosos da história marítima começaram a citar o arquivo de Elena, o que a divertia, porque a universidade que um dia duvidou da volta dela agora mandava alunos de pós-graduação para aprender documentação numa bilheteria.",
+     "pause": null,
+     "startSec": 167
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She insists the point was never nostalgia; the archive was evidence, and evidence is what small places need when larger money arrives with its own version of their history.",
+     "pt": "Ela insiste que a questão nunca foi nostalgia; o arquivo era prova, e prova é o que os lugares pequenos precisam quando um dinheiro maior chega com a sua própria versão da história deles.",
+     "pause": null,
+     "startSec": 179.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "By late afternoon the light had thinned over Florida, and Elena felt the familiar, unfashionable satisfaction of work that would outlast its own publicity.",
+     "pt": "No fim da tarde a luz tinha rareado sobre a Flórida, e Elena sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama.",
+     "pause": null,
+     "startSec": 190
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The ferry itself, restored by volunteers and launched to enormous local emotion, now runs on Saturdays, not as transport but as ceremony: a crossing made because the town refuses to forget it was one.",
+     "pt": "A própria balsa, restaurada por voluntários e lançada com enorme emoção local, hoje funciona aos sábados, não como transporte, mas como cerimônia: uma travessia feita porque a cidade se recusa a esquecer que já foi uma.",
+     "pause": null,
+     "startSec": 200.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Elena rides the first crossing each season with the oldest resident she can persuade aboard, and records, always, one more story, because the archive is a living obligation, not a finished product.",
+     "pt": "Elena faz a primeira travessia de cada temporada com o morador mais velho que consegue convencer a embarcar e grava, sempre, mais uma história, porque o arquivo é uma obrigação viva, não um produto acabado.",
+     "pause": null,
+     "startSec": 214.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She says every place the maps forget is somebody's whole world, and documentation is how that world argues, in rooms it cannot enter, for its right to continue.",
+     "pt": "Ela diz que cada lugar que os mapas esquecem é o mundo inteiro de alguém, e a documentação é como esse mundo defende, em salas onde não pode entrar, o seu direito de continuar.",
+     "pause": null,
+     "startSec": 228.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What the Saturday regulars knew, and newcomers learned, was that trust compounds like interest: slowly, invisibly, and then all at once when it is needed most.",
+     "pt": "O que os frequentadores de sábado sabiam, e os recém-chegados aprendiam, era que a confiança rende como juros: devagar, invisível e depois toda de uma vez, quando mais se precisa dela.",
+     "pause": null,
+     "startSec": 239.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record, and that Saturday lesson stayed with Elena all week long.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente, e essa lição de sábado ficou com Elena a semana toda.",
+     "pause": null,
+     "startSec": 251.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "By late afternoon the light had thinned over Florida, and Elena felt the familiar, unfashionable satisfaction of work that would outlast its own publicity, and that Saturday lesson stayed with Elena all week long.",
+     "pt": "No fim da tarde a luz tinha rareado sobre a Flórida, e Elena sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama, e essa lição de sábado ficou com Elena a semana toda.",
+     "pause": null,
+     "startSec": 266.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What the Saturday regulars knew, and newcomers learned, was that trust compounds like interest: slowly, invisibly, and then all at once when it is needed most, and that Saturday lesson stayed with Elena all week long.",
+     "pt": "O que os frequentadores de sábado sabiam, e os recém-chegados aprendiam, era que a confiança rende como juros: devagar, invisível e depois toda de uma vez, quando mais se precisa dela, e essa lição de sábado ficou com Elena a semana toda.",
+     "pause": null,
+     "startSec": 280
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturday performs a quiet audit on a city: stripped of weekday urgency, Florida reveals which of its promises were structural and which were merely decorative, a distinction Elena had learned to read fluently, and that Saturday lesson stayed with Elena all week long.",
+     "pt": "O sábado faz uma auditoria silenciosa numa cidade: sem a urgência dos dias úteis, a Flórida revela quais de suas promessas eram estruturais e quais eram apenas decorativas, uma distinção que Elena tinha aprendido a ler com fluência, e essa lição de sábado ficou com Elena a semana toda.",
+     "pause": null,
+     "startSec": 295.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Elena understood, by then, that institutions rarely change because they are persuaded; they change because somebody keeps an honest record long enough for embarrassment to become policy, and that Saturday lesson stayed with Elena all week long.",
+     "pt": "Elena já entendia, àquela altura, que as instituições raramente mudam porque foram convencidas; elas mudam porque alguém mantém um registro honesto por tempo suficiente para que o constrangimento vire política, e essa lição de sábado ficou com Elena a semana toda.",
+     "pause": null,
+     "startSec": 312.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Her teenagers now interview newcomers too, because Elena teaches that history includes arrival, and a town that only records its past will eventually have nothing else to record.",
+     "pt": "Os adolescentes dela hoje entrevistam também os recém-chegados, porque Elena ensina que a história inclui a chegada, e uma cidade que só registra o passado um dia não terá mais nada para registrar.",
+     "pause": null,
+     "startSec": 327.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "And on Saturdays, the ferry bell rings across the water again, not because the past won, but because somebody kept the timetable until the future needed it.",
+     "pt": "E aos sábados, o sino da balsa toca de novo sobre a água, não porque o passado venceu, mas porque alguém guardou o horário até o futuro precisar dele.",
+     "pause": null,
+     "startSec": 339.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 349.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: timetable. A schedule of departures and arrivals.",
+     "pt": "Palavra 1: timetable (tabela de horários). Uma programação de partidas e chegadas.",
+     "pause": null,
+     "startSec": 356.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She kept its timetable.",
+     "pt": "Ela guardou o horário dela.",
+     "pause": "repeat",
+     "startSec": 361.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: astonishment. Great surprise.",
+     "pt": "Palavra 2: astonishment (espanto). Grande surpresa.",
+     "pause": null,
+     "startSec": 365
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "To general astonishment.",
+     "pt": "Para espanto geral.",
+     "pause": "repeat",
+     "startSec": 368.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: condominium. An individually owned apartment in a complex.",
+     "pt": "Palavra 3: condominium (condomínio). Um apartamento com dono próprio num conjunto.",
+     "pause": null,
+     "startSec": 372.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Demolishing for condominiums.",
+     "pt": "Demolir para fazer condomínios.",
+     "pause": "repeat",
+     "startSec": 378.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: maritime. Relating to the sea and ships.",
+     "pt": "Palavra 4: maritime (marítimo). Relativo ao mar e aos navios.",
+     "pause": null,
+     "startSec": 382.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Maritime history scholars.",
+     "pt": "Estudiosos da história marítima.",
+     "pause": "repeat",
+     "startSec": 387.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: nostalgia. Sentimental longing for the past.",
+     "pt": "Palavra 5: nostalgia (nostalgia). Saudade sentimental do passado.",
+     "pause": null,
+     "startSec": 390.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Never nostalgia.",
+     "pt": "Nunca nostalgia.",
+     "pause": "repeat",
+     "startSec": 395.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: ceremony. A formal act with symbolic meaning.",
+     "pt": "Palavra 6: ceremony (cerimônia). Um ato formal com significado simbólico.",
+     "pause": null,
+     "startSec": 398.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "A crossing as ceremony.",
+     "pt": "Uma travessia como cerimônia.",
+     "pause": "repeat",
+     "startSec": 403.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: obligation. A duty or commitment.",
+     "pt": "Palavra 7: obligation (obrigação). Um dever ou compromisso.",
+     "pause": null,
+     "startSec": 407.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A living obligation.",
+     "pt": "Uma obrigação viva.",
+     "pause": "repeat",
+     "startSec": 411.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 8: archive. A collection of historical records.",
+     "pt": "Palavra 8: archive (arquivo). Uma coleção de registros históricos.",
+     "pause": null,
+     "startSec": 415.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Her archive argued for survival.",
+     "pt": "O arquivo dela defendeu a sobrevivência.",
+     "pause": "repeat",
+     "startSec": 420
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Florida. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia da Flórida. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 424.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: a lanai. A screened, covered porch, essential Florida architecture against mosquitoes and rain. Use it when describing Florida homes. Do not use it for an open balcony.",
+     "pt": "Na Flórida, as pessoas dizem: a lanai. Uma varanda coberta e com tela, arquitetura essencial da Flórida contra mosquitos e chuva. Use ao descrever as casas da Flórida. Não use para uma sacada aberta.",
+     "pause": null,
+     "startSec": 431.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Coffee tastes better on the lanai. English grows daily.",
+     "pt": "O café tem um gosto melhor na varanda. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 445.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Florida, people say: afternoon storms. The near-daily summer thunderstorms that arrive like clockwork and vanish. Use it when planning a Florida day. Do not use it for winter blizzards.",
+     "pt": "Na Flórida, as pessoas dizem: afternoon storms. As trovoadas de verão quase diárias que chegam pontualmente e somem. Use ao planejar um dia na Flórida. Não use para nevascas de inverno.",
+     "pause": null,
+     "startSec": 451.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Afternoon storms cleared the beach by four. Say it proudly.",
+     "pt": "As tempestades da tarde esvaziaram a praia até as quatro. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 464.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: the Space Coast. The Atlantic coast around Cape Canaveral, where rockets launch. Use it when discussing launches and tourism. Do not use it for a theme park.",
+     "pt": "Na Flórida, as pessoas dizem: the Space Coast. A costa do Atlântico em volta do Cabo Canaveral, de onde os foguetes partem. Use ao falar de lançamentos e turismo. Não use para um parque temático.",
+     "pause": null,
+     "startSec": 471.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We watched the launch from the Space Coast. Your voice matters.",
+     "pt": "Vimos o lançamento da Space Coast. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 484.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Florida, people say: cafecito time. The mid-afternoon Cuban coffee ritual, tiny cup, enormous social function. Use it when describing Miami work culture. Do not use it for a large latte.",
+     "pt": "Na Flórida, as pessoas dizem: cafecito time. O ritual do café cubano no meio da tarde, xícara minúscula, enorme função social. Use ao descrever a cultura de trabalho de Miami. Não use para um latte grande.",
+     "pause": null,
+     "startSec": 491.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Cafecito time stopped the whole office. Practice makes progress.",
+     "pt": "A hora do cafecito parou o escritório inteiro. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 505.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: the Everglades. The river of grass, a slow, vast wetland that defines South Florida. Use it when discussing nature and conservation. Do not use it for a swamp in a movie.",
+     "pt": "Na Flórida, as pessoas dizem: the Everglades. O rio de capim, uma área alagada lenta e vasta que define o sul da Flórida. Use ao falar de natureza e conservação. Não use para um pântano de filme.",
+     "pause": null,
+     "startSec": 512.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The Everglades breathe with the rain. Saturday is yours.",
+     "pt": "Os Everglades respiram com a chuva. O sábado é seu.",
+     "pause": "repeat",
+     "startSec": 527.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: cleft sentences. It was X that Y: splitting a sentence to spotlight one element.",
+     "pt": "Gramática rápida: \"cleft sentences\". \"It was X that Y\": dividir uma frase para pôr um elemento em destaque.",
+     "pause": null,
+     "startSec": 534
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "It was kindness that changed the block.",
+     "pt": "Foi a gentileza que mudou o quarteirão.",
+     "pause": "repeat",
+     "startSec": 541.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It was on Saturday that everything shifted.",
+     "pt": "Foi no sábado que tudo mudou.",
+     "pause": "repeat",
+     "startSec": 546.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What she wanted was honesty.",
+     "pt": "O que ela queria era honestidade.",
+     "pause": "repeat",
+     "startSec": 550.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It is the record that matters.",
+     "pt": "É o registro que importa.",
+     "pause": "repeat",
+     "startSec": 555.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Make a cleft: Honesty saved the archive.",
+     "pt": "Sua vez. Faça uma \"cleft sentence\": \"Honesty saved the archive\".",
+     "pause": "answer",
+     "startSec": 558.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: It was honesty that saved the archive.",
+     "pt": "A resposta é: \"It was honesty that saved the archive.\" (Foi a honestidade que salvou o arquivo.)",
+     "pause": null,
+     "startSec": 567.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 572.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "People romanticise the ferry dock, but you actually run the numbers. What is the truth?",
+     "pt": "As pessoas romantizam o cais da balsa, mas é você quem de fato faz as contas. Qual é a verdade?",
+     "pause": null,
+     "startSec": 579.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The truth is unglamorous: it works because somebody audits it every week.",
+     "pt": "A verdade não tem brilho: funciona porque alguém audita isso toda semana.",
+     "pause": null,
+     "startSec": 585.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Maintenance as heroism, then.",
+     "pt": "Manutenção como heroísmo, então.",
+     "pause": null,
+     "startSec": 591
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Maintenance as the only heroism that compounds.",
+     "pt": "Manutenção como o único heroísmo que rende juros.",
+     "pause": null,
+     "startSec": 593.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The archive has become symbolic. Does that help or hinder?",
+     "pt": "O arquivo virou um símbolo. \"Does that help\" ou \"hinder\"?",
+     "pause": null,
+     "startSec": 597.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Both. Symbols attract attention; attention attracts people who prefer symbols to work.",
+     "pt": "As duas coisas. Os símbolos atraem atenção; a atenção atrai pessoas que preferem os símbolos ao trabalho.",
+     "pause": null,
+     "startSec": 602
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "And yet you keep it.",
+     "pt": "E mesmo assim você o mantém.",
+     "pause": null,
+     "startSec": 607.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Symbols open doors. Then we make people useful.",
+     "pt": "Os símbolos abrem portas. Depois nós tornamos as pessoas úteis.",
+     "pause": null,
+     "startSec": 609.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Would you do it all again, knowing the cost?",
+     "pt": "Você faria tudo de novo, sabendo o custo?",
+     "pause": null,
+     "startSec": 613.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Knowing the cost is precisely why I would. Ignorance is a poor foundation.",
+     "pt": "Saber o custo é exatamente o motivo pelo qual eu faria. A ignorância é um alicerce fraco.",
+     "pause": null,
+     "startSec": 617
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a very Saturday answer.",
+     "pt": "Essa é uma resposta bem de sábado.",
+     "pause": null,
+     "startSec": 623.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturdays are when the city tells the truth.",
+     "pt": "É aos sábados que a cidade diz a verdade.",
+     "pause": null,
+     "startSec": 626.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 629.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Elena's archive demonstrates that documentation is a form of power available to the powerless, provided somebody does the unglamorous collecting before the demolition hearing, not after it.",
+     "pt": "O arquivo de Elena mostra que a documentação é uma forma de poder ao alcance de quem não tem poder, desde que alguém faça a coleta sem brilho antes da audiência de demolição, e não depois dela.",
+     "pause": null,
+     "startSec": 635.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Nostalgia looks backward for comfort; Elena looked backward for evidence, and the distinction decided whether the dock became condominiums or a museum with a ferry bell.",
+     "pt": "A nostalgia olha para trás em busca de conforto; Elena olhou para trás em busca de provas, e a diferença decidiu se o cais viraria condomínios ou um museu com um sino de balsa.",
+     "pause": null,
+     "startSec": 648.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Places the maps forget survive, when they survive, because a local historian, official or self-appointed, kept the timetable, the tickets, and the stories in a form strangers were forced to respect.",
+     "pt": "Os lugares que os mapas esquecem sobrevivem, quando sobrevivem, porque um historiador da região, oficial ou por conta própria, guardou o horário, os bilhetes e as histórias numa forma que desconhecidos foram obrigados a respeitar.",
+     "pause": null,
+     "startSec": 660
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Your English, at this level, is archival equipment: record your community's stories accurately, in a language the hearing cannot ignore, before somebody else's version becomes the only one.",
+     "pt": "O seu inglês, neste nível, é equipamento de arquivo: registre as histórias da sua comunidade com exatidão, numa língua que a audiência não possa ignorar, antes que a versão de outra pessoa vire a única.",
+     "pause": null,
+     "startSec": 674
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep the timetable this Saturday; the future may need evidence you are currently tempted to throw away.",
+     "pt": "Guarde o horário neste sábado; o futuro pode precisar de provas que hoje você tem vontade de jogar fora.",
+     "pause": null,
+     "startSec": 686.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Fluency at this level is stewardship: of language, of institutions, of other people's stories. Use it precisely, and leave the archive cleaner than you found it.",
+     "pt": "A fluência neste nível é cuidado: da linguagem, das instituições, das histórias dos outros. Use-a com precisão e deixe o arquivo mais limpo do que o encontrou.",
+     "pause": null,
+     "startSec": 692.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Civilisation, such as it is, rests less on monuments than on maintenance: logbooks kept honestly, markets audited fairly, promises renewed when nobody is watching.",
+     "pt": "A civilização, tal como é, se apoia menos em monumentos do que em manutenção: diários de bordo mantidos com honestidade, feiras auditadas com justiça, promessas renovadas quando ninguém está olhando.",
+     "pause": null,
+     "startSec": 704.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Documentation is how small places argue for survival.",
+     "pt": "A documentação é como os lugares pequenos defendem a sua sobrevivência.",
+     "pause": "repeat",
+     "startSec": 716.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 722.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Record one story properly this Saturday.",
+     "pt": "Registre bem uma história neste sábado.",
+     "pause": null,
+     "startSec": 733.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 737.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 743.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 753.5
+    }
+   ]
+  },
+  {
+   "pdfTitle": "Viral The Night Clerk of the Grand Terminal",
+   "audio": "Advanced-Viral-The-Night-Clerk-of-the-Grand-Terminal.mp3",
+   "audioDurationSec": 761.11,
+   "syncProof": {
+    "sha256": "0724e41e09acfd0ff525ae2521116b9e498c05b997eae21f7806b4e21bb5b987",
+    "checkedLines": 89,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "For forty years, the night clerk of the grand terminal kept a notebook of lost things and lost people. The notebook outlived the railroad.",
+     "pt": "Por quarenta anos, o atendente da noite do grande terminal manteve um caderno de coisas perdidas e pessoas perdidas. O caderno durou mais do que a ferrovia.",
+     "pause": null,
+     "startSec": 0.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Advanced hour, C one, C two, Week 2, Saturday top-up viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Night Clerk of the Grand Terminal, from New York City.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Avançado, C1 e C2, Semana 2, radionovela viral extra de sábado. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"O atendente da noite do grande terminal\", de Nova York.",
+     "pause": null,
+     "startSec": 10
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 27.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Arthur worked nights at the terminal for forty years, and his notebook of the lost became the station's unofficial conscience.",
+     "pt": "Arthur trabalhou à noite no terminal por quarenta anos, e o caderno dos perdidos dele virou a consciência não oficial da estação.",
+     "pause": null,
+     "startSec": 33.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Ouça primeiro a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 41.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Arthur took the night clerk's job at the grand terminal in New York City in his twenties, intending to stay a year, and retired forty years later having become, without title, the station's memory.",
+     "pt": "Arthur aceitou o emprego de atendente da noite no grande terminal de Nova York aos vinte e poucos anos, pretendendo ficar um ano, e se aposentou quarenta anos depois tendo virado, sem título, a memória da estação.",
+     "pause": null,
+     "startSec": 46.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "His official duties were lost property and announcements, but his real work, self-assigned and quietly tolerated, was a notebook recording the lost people: runaways, the confused elderly, the newly arrived and terrified.",
+     "pt": "As tarefas oficiais dele eram os achados e perdidos e os anúncios, mas o trabalho de verdade, que ele mesmo se deu e os outros toleravam em silêncio, era um caderno que registrava as pessoas perdidas: fugitivos, idosos confusos, recém-chegados apavorados.",
+     "pause": null,
+     "startSec": 58.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He recorded names, destinations, who was called, who came, and, in a column he invented, outcome, because Arthur believed a story without an ending was a debt the station still owed.",
+     "pt": "Ele registrava nomes, destinos, quem foi chamado, quem veio e, numa coluna que inventou, o desfecho, porque Arthur acreditava que uma história sem fim era uma dívida que a estação ainda tinha.",
+     "pause": null,
+     "startSec": 74.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "There is a particular dignity in unglamorous fidelity, in showing up for the ledger, the logbook, the market stall, long after applause has moved on to newer spectacles.",
+     "pt": "Há uma dignidade especial na fidelidade sem brilho, em aparecer para o livro de registros, para o diário de bordo, para a banca da feira, muito depois de os aplausos irem atrás de espetáculos mais novos.",
+     "pause": null,
+     "startSec": 86.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Conductors, cleaners, and police learned to consult Arthur before any database, because his notebook, indexed by instinct and four decades of handwriting, answered faster and with context no system retained.",
+     "pt": "Condutores, faxineiros e policiais aprenderam a consultar Arthur antes de qualquer banco de dados, porque o caderno dele, organizado pelo instinto e por quatro décadas de letra à mão, respondia mais rápido e com um contexto que nenhum sistema guardava.",
+     "pause": null,
+     "startSec": 98.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "He reunited a violinist with an instrument worth more than his house, talked a teenager off a midnight train to nowhere, and once housed a stranded opera singer in the lost-property office, among umbrellas.",
+     "pt": "Ele devolveu a um violinista um instrumento que valia mais do que a casa dele, convenceu um adolescente a descer de um trem da meia-noite para lugar nenhum e uma vez abrigou uma cantora de ópera sem saída na sala de achados e perdidos, entre guarda-chuvas.",
+     "pause": null,
+     "startSec": 113.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The notebook also recorded the station itself: floods, blackouts, strikes, celebrations, the night the pigeons staged what he described, deadpan, as an occupation of the departure board.",
+     "pt": "O caderno também registrava a própria estação: enchentes, apagões, greves, comemorações, a noite em que os pombos fizeram o que ele descreveu, sem mudar a cara, como uma ocupação do painel de partidas.",
+     "pause": null,
+     "startSec": 127.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The people at the grand terminal possessed what official reports never capture: a granular, lived knowledge of how the neighborhood actually worked, and who it quietly failed.",
+     "pt": "As pessoas no grande terminal possuíam o que os relatórios oficiais nunca captam: um conhecimento detalhado e vivido de como o bairro realmente funcionava, e de quem ele, em silêncio, deixava para trás.",
+     "pause": null,
+     "startSec": 140.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Management periodically proposed digitizing his role, and Arthur cooperated politely, while noting that the database recorded objects admirably and people not at all, which was rather the point.",
+     "pt": "De tempos em tempos a administração propunha digitalizar a função dele, e Arthur cooperava com educação, observando que o banco de dados registrava os objetos de forma admirável e as pessoas de forma nenhuma, e essa era justamente a questão.",
+     "pause": null,
+     "startSec": 152.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "When he retired, the terminal held a ceremony in the main hall, and former lost people returned from across the country: the teenager, now a teacher; the opera singer, now famous; the violinist, with the violin.",
+     "pt": "Quando ele se aposentou, o terminal fez uma cerimônia no saguão principal, e antigas pessoas perdidas voltaram de todo o país: o adolescente, hoje professor; a cantora de ópera, hoje famosa; o violinista, com o violino.",
+     "pause": null,
+     "startSec": 165.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Arthur, embarrassed by attention, said he had only kept notes, which the stationmaster corrected publicly: he had kept faith, nightly, with strangers at their most disoriented, which is a rarer service.",
+     "pt": "Arthur, sem jeito com a atenção, disse que só tinha feito anotações, e o chefe da estação o corrigiu em público: ele tinha sido fiel, noite após noite, a desconhecidos no momento em que estavam mais perdidos, o que é um serviço mais raro.",
+     "pause": null,
+     "startSec": 180.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente.",
+     "pause": null,
+     "startSec": 193
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The notebook now rests in the station archive, with a copy, at Arthur's insistence, still kept at the night desk, updated by his successor, a young clerk he trained in outcome columns.",
+     "pt": "O caderno hoje está no arquivo da estação, com uma cópia, por insistência de Arthur, ainda mantida no balcão da noite, atualizada por quem o sucedeu, uma jovem atendente que ele treinou nas colunas de desfecho.",
+     "pause": null,
+     "startSec": 205.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She reports that the notebook still outperforms the database on the questions that matter, because it records not only what was lost, but who was looking, and whether anybody came.",
+     "pt": "Ela conta que o caderno ainda supera o banco de dados nas perguntas que importam, porque registra não só o que foi perdido, mas quem estava procurando e se alguém veio.",
+     "pause": null,
+     "startSec": 216.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Arthur visits on Saturdays, drinks coffee in the hall he can still navigate blindfolded, and answers questions from staff who treat him as a living footnote to the building.",
+     "pt": "Arthur visita aos sábados, toma café no saguão por onde ainda consegue andar de olhos vendados e responde às perguntas dos funcionários, que o tratam como uma nota de rodapé viva do prédio.",
+     "pause": null,
+     "startSec": 227.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "By late afternoon the light had thinned over New York City, and Arthur felt the familiar, unfashionable satisfaction of work that would outlast its own publicity.",
+     "pt": "No fim da tarde a luz tinha rareado sobre Nova York, e Arthur sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama.",
+     "pause": null,
+     "startSec": 237.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Arthur had come to distrust grand narratives, including redemptive ones; what endured, in experience, was maintenance, the unphotogenic labor of keeping good things from rotting, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "Arthur tinha passado a desconfiar das grandes narrativas, inclusive as redentoras; o que durava, na experiência, era a manutenção, o trabalho nada fotogênico de impedir que as coisas boas apodreçam, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 248.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Language, at this level, is not vocabulary but jurisdiction: who gets to name the problem, frame the history, and decide which version enters the permanent record, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "A linguagem, neste nível, não é vocabulário, mas jurisdição: quem pode dar nome ao problema, enquadrar a história e decidir qual versão entra no registro permanente, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 263.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "By late afternoon the light had thinned over New York City, and Arthur felt the familiar, unfashionable satisfaction of work that would outlast its own publicity, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "No fim da tarde a luz tinha rareado sobre Nova York, e Arthur sentia a satisfação conhecida e fora de moda de um trabalho que duraria mais do que a própria fama, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 278.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What the Saturday regulars knew, and newcomers learned, was that trust compounds like interest: slowly, invisibly, and then all at once when it is needed most, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "O que os frequentadores de sábado sabiam, e os recém-chegados aprendiam, era que a confiança rende como juros: devagar, invisível e depois toda de uma vez, quando mais se precisa dela, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 292.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Saturday performs a quiet audit on a city: stripped of weekday urgency, New York City reveals which of its promises were structural and which were merely decorative, a distinction Arthur had learned to read fluently, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "O sábado faz uma auditoria silenciosa numa cidade: sem a urgência dos dias úteis, Nova York revela quais de suas promessas eram estruturais e quais eram apenas decorativas, uma distinção que Arthur tinha aprendido a ler com fluência, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 307.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Arthur understood, by then, that institutions rarely change because they are persuaded; they change because somebody keeps an honest record long enough for embarrassment to become policy, and that Saturday lesson stayed with Arthur all week long.",
+     "pt": "Arthur já entendia, àquela altura, que as instituições raramente mudam porque foram convencidas; elas mudam porque alguém mantém um registro honesto por tempo suficiente para que o constrangimento vire política, e essa lição de sábado ficou com Arthur a semana toda.",
+     "pause": null,
+     "startSec": 324
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He says a terminal is a machine for departures, and somebody must attend, deliberately, to the arrivals who have nowhere to arrive to, or the machine's efficiency becomes a kind of cruelty.",
+     "pt": "Ele diz que um terminal é uma máquina de partidas, e alguém precisa cuidar, de propósito, dos que chegam sem ter aonde chegar, ou a eficiência da máquina vira um tipo de crueldade.",
+     "pause": null,
+     "startSec": 339.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "And on Saturday nights, the notebook still opens at the night desk, outcome column waiting, because the lost have not stopped arriving and neither, thankfully, has the attention.",
+     "pt": "E nas noites de sábado, o caderno ainda se abre no balcão da noite, com a coluna de desfecho à espera, porque os perdidos não pararam de chegar, e a atenção, ainda bem, também não.",
+     "pause": null,
+     "startSec": 352.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 363.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: conscience. The inner sense of right and wrong.",
+     "pt": "Palavra 1: conscience (consciência). O senso interior do certo e do errado.",
+     "pause": null,
+     "startSec": 371
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The station's unofficial conscience.",
+     "pt": "A consciência não oficial da estação.",
+     "pause": "repeat",
+     "startSec": 375.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: disoriented. Confused about where you are.",
+     "pt": "Palavra 2: disoriented (desorientado). Confuso sobre onde você está.",
+     "pause": null,
+     "startSec": 379.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Strangers at their most disoriented.",
+     "pt": "Desconhecidos no momento em que estavam mais perdidos.",
+     "pause": "repeat",
+     "startSec": 384
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: deadpan. Deliberately expressionless humor.",
+     "pt": "Palavra 3: deadpan (humor sem expressão). Humor feito de propósito sem mudar a cara.",
+     "pause": null,
+     "startSec": 388.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He described it deadpan.",
+     "pt": "Ele descreveu aquilo sem mudar a cara.",
+     "pause": "repeat",
+     "startSec": 393.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: digitize. To convert into digital form.",
+     "pt": "Palavra 4: digitize (digitalizar). Passar para a forma digital.",
+     "pause": null,
+     "startSec": 397.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Digitizing his role.",
+     "pt": "Digitalizar a função dele.",
+     "pause": "repeat",
+     "startSec": 402.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: footnote. A note adding explanation; a minor addition.",
+     "pt": "Palavra 5: footnote (nota de rodapé). Uma nota que acrescenta uma explicação; um acréscimo menor.",
+     "pause": null,
+     "startSec": 404.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A living footnote.",
+     "pt": "Uma nota de rodapé viva.",
+     "pause": "repeat",
+     "startSec": 410.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: blindfolded. With eyes covered.",
+     "pt": "Palavra 6: blindfolded (de olhos vendados). Com os olhos cobertos.",
+     "pause": null,
+     "startSec": 413.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Navigate blindfolded.",
+     "pt": "Andar de olhos vendados.",
+     "pause": "repeat",
+     "startSec": 417.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: outcome. The final result of something.",
+     "pt": "Palavra 7: outcome (desfecho). O resultado final de algo.",
+     "pause": null,
+     "startSec": 421.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "An outcome column.",
+     "pt": "Uma coluna de desfecho.",
+     "pause": "repeat",
+     "startSec": 425.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from New York City. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia de Nova York. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 428.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: a bodega cat. The unofficial guardian of the corner store, beloved and technically illegal. Use it when telling neighborhood stories. Do not use it for a pet shop animal.",
+     "pt": "Em Nova York, as pessoas dizem: a bodega cat. O guardião não oficial da loja de esquina, amado e tecnicamente ilegal. Use ao contar histórias do bairro. Não use para um animal de loja de bichos.",
+     "pause": null,
+     "startSec": 435.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The bodega cat slept on the bread. Keep speaking.",
+     "pt": "O gato da bodega dormia em cima do pão. Continue falando.",
+     "pause": "repeat",
+     "startSec": 449.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In New York City, people say: alternate side parking. The twice-weekly street-cleaning shuffle that rules car owners' lives. Use it when explaining New York car culture. Do not use it for a parking garage.",
+     "pt": "Em Nova York, as pessoas dizem: alternate side parking. A dança da limpeza de rua, duas vezes por semana, que governa a vida dos donos de carro. Use ao explicar a cultura do carro em Nova York. Não use para um estacionamento.",
+     "pause": null,
+     "startSec": 454.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Alternate side parking ruined his Saturday. English grows daily.",
+     "pt": "O estacionamento de lado alternado estragou o sábado dele. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 468
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: outer borough. Brooklyn, Queens, the Bronx, Staten Island: everything that is not Manhattan. Use it when discussing where people live. Do not use it for a suburb in New Jersey.",
+     "pt": "Em Nova York, as pessoas dizem: outer borough. Brooklyn, Queens, o Bronx, Staten Island: tudo o que não é Manhattan. Use ao falar de onde as pessoas moram. Não use para um subúrbio de Nova Jersey.",
+     "pause": null,
+     "startSec": 475
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The outer boroughs feed the City. Say it proudly.",
+     "pt": "Os distritos de fora alimentam a cidade. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 488.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In New York City, people say: a chopped cheese. The bodega sandwich of chopped beef, cheese, lettuce and tomato on a hero roll. Use it when ordering lunch uptown. Do not use it for a cheese board.",
+     "pt": "Em Nova York, as pessoas dizem: a chopped cheese. O sanduíche da bodega, de carne picada, queijo, alface e tomate num pão comprido. Use ao pedir o almoço no norte da cidade. Não use para uma tábua de queijos.",
+     "pause": null,
+     "startSec": 494.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He ordered a chopped cheese, extra peppers. Your voice matters.",
+     "pt": "Ele pediu um \"chopped cheese\" com pimenta extra. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 507.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: the L. The subway line to Brooklyn, a character in its own right. Use it when giving directions to Williamsburg. Do not use it for a letter grade.",
+     "pt": "Em Nova York, as pessoas dizem: the L. A linha de metrô para o Brooklyn, uma personagem por si só. Use ao explicar o caminho para Williamsburg. Não use para uma nota em letra.",
+     "pause": null,
+     "startSec": 514.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The L was down again on Saturday. Practice makes progress.",
+     "pt": "A linha L parou de novo no sábado. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 526.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: inversion after negative adverbials. After never, rarely, seldom at the start, invert subject and auxiliary for emphasis.",
+     "pt": "Gramática rápida: inversão depois de advérbios negativos. Depois de \"never\", \"rarely\", \"seldom\" no começo, inverta o sujeito e o auxiliar para dar ênfase.",
+     "pause": null,
+     "startSec": 533.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Never had she seen such generosity.",
+     "pt": "Nunca ela tinha visto tanta generosidade.",
+     "pause": "repeat",
+     "startSec": 544
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Rarely does the town agree so completely.",
+     "pt": "Raramente a cidade concorda de forma tão completa.",
+     "pause": "repeat",
+     "startSec": 548.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Seldom have we witnessed such patience.",
+     "pt": "Poucas vezes vimos tanta paciência.",
+     "pause": "repeat",
+     "startSec": 553.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Only then did he understand.",
+     "pt": "Só então ele entendeu.",
+     "pause": "repeat",
+     "startSec": 558.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Rewrite starting with never: She had never seen it.",
+     "pt": "Sua vez. Reescreva começando com \"never\": \"She had never seen it\".",
+     "pause": "answer",
+     "startSec": 562
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: Never had she seen it.",
+     "pt": "A resposta é: \"Never had she seen it.\" (Nunca ela tinha visto aquilo.)",
+     "pause": null,
+     "startSec": 571.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 574.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "People romanticise the grand terminal, but you actually run the numbers. What is the truth?",
+     "pt": "As pessoas romantizam o grande terminal, mas é você quem de fato faz as contas. Qual é a verdade?",
+     "pause": null,
+     "startSec": 582.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The truth is unglamorous: it works because somebody audits it every week.",
+     "pt": "A verdade não tem brilho: funciona porque alguém audita isso toda semana.",
+     "pause": null,
+     "startSec": 588.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Maintenance as heroism, then.",
+     "pt": "Manutenção como heroísmo, então.",
+     "pause": null,
+     "startSec": 593.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Maintenance as the only heroism that compounds.",
+     "pt": "Manutenção como o único heroísmo que rende juros.",
+     "pause": null,
+     "startSec": 596.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The notebook has become symbolic. Does that help or hinder?",
+     "pt": "O caderno virou um símbolo. \"Does that help\" ou \"hinder\"?",
+     "pause": null,
+     "startSec": 600
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Both. Symbols attract attention; attention attracts people who prefer symbols to work.",
+     "pt": "As duas coisas. Os símbolos atraem atenção; a atenção atrai pessoas que preferem os símbolos ao trabalho.",
+     "pause": null,
+     "startSec": 605.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "And yet you keep it.",
+     "pt": "E mesmo assim você o mantém.",
+     "pause": null,
+     "startSec": 610.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Symbols open doors. Then we make people useful.",
+     "pt": "Os símbolos abrem portas. Depois nós tornamos as pessoas úteis.",
+     "pause": null,
+     "startSec": 612.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Would you do it all again, knowing the cost?",
+     "pt": "Você faria tudo de novo, sabendo o custo?",
+     "pause": null,
+     "startSec": 616.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Knowing the cost is precisely why I would. Ignorance is a poor foundation.",
+     "pt": "Saber o custo é exatamente o motivo pelo qual eu faria. A ignorância é um alicerce fraco.",
+     "pause": null,
+     "startSec": 620.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a very Saturday answer.",
+     "pt": "Essa é uma resposta bem de sábado.",
+     "pause": null,
+     "startSec": 626.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Saturdays are when the city tells the truth.",
+     "pt": "É aos sábados que a cidade diz a verdade.",
+     "pause": null,
+     "startSec": 629.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 633
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Arthur's notebook exposes the gap between systems that record objects and attention that records people, a gap every efficient institution must decide, consciously, whether to staff or to ignore.",
+     "pt": "O caderno de Arthur expõe a distância entre sistemas que registram objetos e a atenção que registra pessoas, uma distância que toda instituição eficiente precisa decidir, de forma consciente, se vai cobrir com gente ou ignorar.",
+     "pause": null,
+     "startSec": 639.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The outcome column is the moral innovation: refusing to close a file at the point of procedure, insisting on knowing whether anybody came, whether the story ended in reunion or in silence.",
+     "pt": "A coluna de desfecho é a inovação moral: recusar-se a fechar um caso no ponto em que o procedimento acaba, insistir em saber se alguém veio, se a história terminou em reencontro ou em silêncio.",
+     "pause": null,
+     "startSec": 652.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Memory, kept faithfully by an unimportant person in an unglamorous shift, became infrastructure, outperforming databases precisely because it was indexed by care rather than by category.",
+     "pt": "A memória, mantida com fidelidade por uma pessoa sem importância num turno sem brilho, virou infraestrutura, superando os bancos de dados justamente porque era organizada pelo cuidado, e não pela categoria.",
+     "pause": null,
+     "startSec": 665.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Your advanced English can keep outcome columns too: follow up, ask what happened next, record who was looking, and resist the professional temptation to mistake processing for resolution.",
+     "pt": "O seu inglês avançado também pode manter colunas de desfecho: volte ao assunto, pergunte o que aconteceu depois, registre quem estava procurando e resista à tentação profissional de confundir processar com resolver.",
+     "pause": null,
+     "startSec": 678.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Attend, deliberately, to the arrivals with nowhere to arrive to, this Saturday and every shift thereafter.",
+     "pt": "Cuide, de propósito, dos que chegam sem ter aonde chegar, neste sábado e em cada turno depois dele.",
+     "pause": null,
+     "startSec": 691.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The record matters because memory is negotiable and power knows it; keeping the honest version, at personal cost, is a form of public service rarely thanked in time.",
+     "pt": "O registro importa porque a memória é negociável, e o poder sabe disso; manter a versão honesta, a um custo pessoal, é uma forma de serviço público raramente agradecida a tempo.",
+     "pause": null,
+     "startSec": 699.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Fluency at this level is stewardship: of language, of institutions, of other people's stories. Use it precisely, and leave the archive cleaner than you found it.",
+     "pt": "A fluência neste nível é cuidado: da linguagem, das instituições, das histórias dos outros. Use-a com precisão e deixe o arquivo mais limpo do que o encontrou.",
+     "pause": null,
+     "startSec": 710.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Keep the outcome column; ask whether anybody came.",
+     "pt": "Mantenha a coluna de desfecho; pergunte se alguém veio.",
+     "pause": "repeat",
+     "startSec": 721.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 727.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Record the ending, not just the procedure, this Saturday.",
+     "pt": "Registre o final, não só o procedimento, neste sábado.",
+     "pause": null,
+     "startSec": 737.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 741.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 747.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 757.8
+    }
+   ]
   }
  ]
 }
