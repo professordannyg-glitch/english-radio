@@ -1,10 +1,9 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { and, eq, sql } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { ensureAutoDay, replanAutoDays } from "@/lib/auto-days";
-import { getDb, schema } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { parseWeek } from "@/lib/library";
 import { DAY_SEC, dayClock } from "@/lib/scheduler";
@@ -65,23 +64,4 @@ export async function importWeek(weekInput: number): Promise<WeekActionResult> {
   const missing = s.unmatched + s.ambiguous + s.failed;
   if (missing === 0) return { ok: true, message: `${summary}.` };
   return { ok: false, error: `${summary}, ${missing} not imported (nothing was guessed): ${problems.slice(0, 5).join(" ")}${missing > 5 ? ` and ${missing - 5} more` : ""}` };
-}
-
-/**
- * The owner checked the sync by ear in the preview. Only needed for transcripts the advance check could not prove
- * (e.g. corrected in the Studio): prepared weeks are proven automatically when their audio is uploaded.
- */
-export async function confirmSync(assetId: string): Promise<WeekActionResult> {
-  await requireAdmin();
-  if (!/^[0-9a-f-]{36}$/i.test(assetId)) return { ok: false, error: "Unknown lesson." };
-  const { lessonTranscripts: t } = schema;
-  const rows = await getDb()
-    .update(t)
-    .set({ syncProvenVersion: sql`${t.version}`, syncProof: "owner" })
-    .where(and(eq(t.assetId, assetId), eq(t.estimatedLines, 0)))
-    .returning({ id: t.assetId });
-  if (rows.length === 0) return { ok: false, error: "This transcript has estimated times, so its sync can't be exact yet." };
-  await replanAutoDays();
-  refresh();
-  return { ok: true, message: "Sync confirmed for this lesson." };
 }

@@ -165,6 +165,14 @@ export interface StoredTranscriptLine {
   pt: string | null;
 }
 
+/** A line to check by ear: its number (from 0) and why. */
+export interface StoredDoubt {
+  line: number;
+  why: string;
+  /** Other moments (seconds) a voice starts nearby. */
+  options: number[];
+}
+
 /** A lesson's script with timed lines for the live transcript (CLAUDE.md §18). Deleted with its asset. */
 export const lessonTranscripts = pgTable("lesson_transcripts", {
   assetId: uuid("asset_id")
@@ -183,6 +191,8 @@ export const lessonTranscripts = pgTable("lesson_transcripts", {
   syncProvenVersion: text("sync_proven_version"),
   /** How: "audio" = checked line by line on exactly this audio file; "owner" = confirmed by the owner's ear. */
   syncProof: text("sync_proof"),
+  /** Lines the Studio's automatic timing was unsure about (§21): the owner listens to them before approving the sync. */
+  doubts: jsonb("doubts").$type<StoredDoubt[]>().notNull().default([]),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

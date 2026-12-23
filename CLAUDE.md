@@ -45,7 +45,7 @@ app/
   api/schedule/route.ts  the whole day for the player (CDN-cached when ?v= matches)
   api/upload/route.ts    Blob client-upload tokens (admin only)
   api/transcript/route.ts live window of a lesson's transcript, only while it airs (§18.4)
-  studio/transcripts/    paste/upload lesson scripts (§18)
+  studio/transcripts/    import a week's script PDFs, preview, approve sync, edit (§18, §21)
   studio/weeks/          the four weeks: Ready / Not Ready, manual start, sync preview (§19)
 components/ ui/ player/ studio/
 lib/
@@ -58,6 +58,10 @@ lib/
   transcripts.ts         cached transcript reads (tag "transcripts")
   share.ts (+ test)      plain social share links (§18)
   transcript-import.ts (+ test) bulk script import: title matching, script text (§18.11)
+  pdf-text.ts, script-split.ts, week-import.ts  PDF → lessons → report (§21, pure; tests in week-import.test.ts)
+  script-translate.ts, translation-memory.ts    free Portuguese (§21)
+  voice-align.ts, voice-id.ts, voice-id-model.ts  line starts from the audio (§21, pure, browser worker)
+  sync-approval.ts, preview-lesson.ts           offset, line corrections, approval (§21)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
 drizzle/                 migrations
@@ -265,7 +269,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ## 18. Live transcript, language toggle and sharing (owner request, 21 Dec 2026)
 
-> **Free only and never breaks playback.** No translation APIs, no runtime AI, no paid service, no share SDKs. The transcript is display-only: it never touches the audio element, and every failure path just hides it.
+> **Free only and never breaks playback.** No translation APIs (one exception: the free translator inside the owner's own browser, during a Studio import, §21), no runtime AI, no paid service, no share SDKs. The transcript is display-only: it never touches the audio element, and every failure path just hides it.
 
 1. **Data:** table `lesson_transcripts` (migration `0010_lesson_transcripts`): `asset_id` (PK, FK cascade: deleting the lesson deletes its script), `lines` jsonb `[{ startSec, endSec, speaker, en, pt }]` (seconds into the lesson's audio file), `source` (the pasted text, shown again in the editor), `version` (FNV hash of `lines`), `has_portuguese`, `estimated_lines`, `updated_at`.
 2. **Script format** (`parseScript` in `lib/transcript.ts`): one spoken line per line: `[0:12.5 - 0:15] Denny: Good morning! | Bom dia!`. Timestamps (square brackets, m:ss / h:mm:ss / seconds, end optional), `Speaker:` and the Portuguese (after `|`, or on the next line starting with `PT:`) are optional; `#` lines and blank lines are ignored; a JSON list of `{ start, end, speaker, en, pt }` also works. Limits: 200 000 characters, 2 000 lines.
@@ -301,7 +305,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 3. **One active week.** `station_weeks` stores every change `{ day, second, week, source, reason }`; `weeksOfDay` gives the active week through a day. Rules are pure in `lib/weeks.ts`; storage in `lib/week-state.ts`. Station day 354 (Mon 21 Dec 2026) = Week 1.
 4. **Monday 00:00 (station time):** 1 → 2 → 3 → 4 → 1, only if the next week is **Ready**. If not, the current week plays again (`source: "held"`, reason stored), the red warning stays, and the same next week is tried again the Monday after. No cron: the decision is stored when that Monday is first programmed (players ask for tomorrow, so on Sunday), and made again after any Library, transcript, proof or week change (`dropFutureDecisions` inside `replanAutoDays`) until Monday starts. Then it is final and the same for everyone. With "Auto-program every day" off, weeks don't advance.
 5. **Ready = every one of the 28 day+level cells has ALL of** (`weekReadiness`): at least 15 lessons (`LESSONS_PER_LEVEL_DAY`); **at least 180 minutes** (`LEVEL_DAY_MIN_SEC`); station IDs, a phrase and a music bed that day; and for every lesson a transcript with Portuguese and **proven sync**. Anything missing = **Not Ready**, never only a warning. Minutes = the audio length of the different lessons booked for that week, day and level, each once (they air twice); No-week lessons, fillers and lessons too long for an hour don't count.
-6. **Sync is proven in advance, without waiting for the owner:** each lesson in a later week's script file carries `syncProof { sha256, checkedLines, earliestSec, latestSec }`, made on the owner's MP3 with `checkSync` (every line start against the voice starts measured in the audio: never early, at most 0.2 s late). On upload or import the server hashes the uploaded file; the same bytes = proven (`syncProven`, stored as `sync_proven_version` + `sync_proof = 'audio'`). Another recording, estimated times or an edited transcript = not proven → Not Ready, in red. For those, the owner can listen in Studio → Weeks → Preview and press "I listened: the sync is exact" (`'owner'`). Week 1 is `'owner'` (confirmed in live playback).
+6. **Sync is proven in advance, without waiting for the owner:** each lesson in a later week's script file carries `syncProof { sha256, checkedLines, earliestSec, latestSec }`, made on the owner's MP3 with `checkSync` (every line start against the voice starts measured in the audio: never early, at most 0.2 s late). On upload or import the server hashes the uploaded file; the same bytes = proven (`syncProven`, stored as `sync_proven_version` + `sync_proof = 'audio'`). Another recording, estimated times or an edited transcript = not proven → Not Ready, in red. For those, the owner can listen in the Preview (Studio → Transcripts or Weeks) and press "Approve sync" (`'owner'`, §21). Week 1 is `'owner'` (confirmed in live playback).
    - **`checkSync` alone is not proof:** it only says a start sits on a sound. Before writing a `syncProof`, confirm that the sound is the right line's voice. Evidence used on every line: the free Windows speech recognizer, speaker pitch (Denny low, Anna high), the fixed silence between lines, and recordings that repeat across lessons. A recognizer miss is common and is not an error by itself.
    - **Fair recognizer rules (23 Dec 2026; tools in the git-ignored `.timing/t2`: `Rec6`, `fin.mjs`, `finr.mjs`, `prove2.mjs`):** adaptation OFF (otherwise the same job gives different answers from run to run), the right line hidden at a **random place** among its 6 neighbours (never always first), and **wrong-audio controls** in the same run. An earlier "97–99% heard" count broke these rules and was thrown away. Fair results: top-ups 12,185 of 14,016 lines heard at their time (wrong audio accepted 72 of 2,207), 207 more are the same recording as a heard line, and the other 1,624 sit between heard neighbours exactly where the pause structure puts them; first 420 lessons 21,488 of 25,032 heard (wrong audio accepted 62 of 3,794). Every lesson is confirmed at its beginning, middle and end. Known limit: about 50 of 39,000 lines may light up to 0.4 s after a very soft first sound (such as the "S" in "Spring"); none lights early.
    - **Tuesday top-ups** have a loud marker sound (about 0.2 s) 0.6–1 s before nearly every line; word lines are marker, word, definition. The start is the voice after the marker.
@@ -325,6 +329,75 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 6. **Player:** both times are always shown under the title; the sentence is shown while it airs.
 7. **Rules version:** `RULES_VERSION` in `lib/auto-days.ts` is stored with each auto day; a day stored under older rules is programmed again from the next hour. Raise it whenever programming rules change (no more "drop future days" migrations).
 8. **Tests:** `lib/time-check.test.ts` (exactly :00/:30 all week with real lesson lengths, no lesson cut or crossing, older rules still hold, both zones incl. both US clock changes, voice rules) and `lib/audio/chime-wav.test.ts`.
+
+---
+
+## 21. Transcripts by the owner in the Studio (owner request, 23 Dec 2026)
+
+> Studio → Transcripts: the owner gives the script PDFs of a week, reads a report, imports, listens, approves. Free: everything heavy runs in the owner's browser; no paid service, no new package. Sits on top of §13–§20 and relaxes none of them.
+
+### Guia do Professor Denny (passo a passo)
+
+**Antes de começar**
+1. Use um **computador** com **Microsoft Edge** ou **Google Chrome** atualizado. No celular a tradução não funciona.
+2. Em **Studio → Library**, envie os MP3s da semana: escolha a semana, o dia e o nível. O título do MP3 deve ser igual ao título do roteiro. Envie também Station IDs, Phrase of the Day e music beds dessa semana.
+
+**Importar os roteiros**
+1. Clique em **Studio → Transcripts**.
+2. Clique na semana (**Week 1, 2, 3 ou 4**).
+3. Clique em **Choose script PDFs** e escolha o PDF da semana inteira, ou vários PDFs juntos (um por dia ou um por aula).
+4. Leia o **Report before saving**. Nada foi salvo ainda.
+5. Se aparecer **Choose** em vermelho, abra a lista ao lado e escolha a aula certa (★ = as mais parecidas), ou **Skip** para não importar esse roteiro.
+6. Clique em **Import transcripts**. Na primeira vez o navegador baixa o pacote de português (grátis, uma vez só).
+7. **Deixe a página aberta** até terminar. Se fechar, nada se perde: escolha os PDFs de novo e clique em Import; as aulas já salvas são mantidas.
+
+**Ouvir e aprovar**
+1. Na lista de aulas, clique em **Preview** em uma aula com **Needs your approval**.
+2. Clique em **Play** em cada linha da lista "Listen to these lines first". A linha deve acender quando a voz começa.
+3. Se uma linha acende na hora errada, clique no horário certo em **It really starts at**.
+4. Se a aula inteira está adiantada ou atrasada, use **Later 0.1 s** (o texto acende cedo demais) ou **Earlier 0.1 s** (acende tarde demais).
+5. Ouça também um pouco do começo, do meio e do fim. Clique em **Approve sync**, ou **Approve and open the next one** para ir à próxima.
+6. Para corrigir uma palavra ou a tradução, clique em **Correct the text or the Portuguese**. Depois de salvar, aprove de novo.
+7. Quando tudo estiver **Ready**, a semana entra no ar sozinha na segunda-feira dela, às 00:00.
+
+**O que cada mensagem significa**
+
+| Mensagem | Significado | O que fazer |
+|---|---|---|
+| **Matched** | O roteiro encontrou a aula certa. | Nada. |
+| **Choose** | Há mais de uma aula possível, ou o título não é igual. | Escolha na lista ou **Skip**. Nada é salvo antes disso. |
+| **Not in the Library** | Não há MP3 com esse título nessa semana, dia e nível. | Envie o MP3 na Library, ou escolha a aula na lista. |
+| **Other week** | O PDF diz que é de outra semana. | Clique na semana certa no alto da página. |
+| **Lessons without a script** | Há MP3s sem roteiro nos PDFs. | Escolha também o PDF que falta. |
+| **Already has a transcript** | A aula já tem roteiro; ele é mantido. | Marque a caixa só se quiser refazer. |
+| **min missing (of 180)** | Faltam minutos nesse dia e nível. | Envie mais aulas. Com menos de 180 minutos fica **Not Ready**. |
+| **Saved, N lines to check** | Salvo. N linhas pedem a sua atenção. | Abra o **Preview**. |
+| **Not saved: …** | Essa aula não foi salva; o motivo vem escrito. | Corrija e importe de novo. |
+| **check that this is the right MP3** | O áudio não combina bem com o texto. | Ouça a aula; talvez o MP3 seja outro. |
+| **Needs your approval** | O roteiro está salvo, mas você ainda não aprovou. | Abra o **Preview** e aprove. |
+| **Ready** | Pronto. | Nada. |
+| **Not Ready** | Falta algo para a semana começar. A semana atual toca de novo. | Veja o que falta em **Studio → Weeks**. |
+| **This browser can't translate** | O navegador não tem o tradutor. | Abra no Edge ou no Chrome, no computador. |
+| **no lesson scripts in it** | O PDF não tem roteiros (um catálogo, por exemplo). | Nada; ele é ignorado. |
+
+**Limites**
+- A tradução do navegador é grátis, mas mais simples que a tradução feita à mão. As frases que a rádio já tem traduzidas são reaproveitadas.
+- O computador acerta o tempo de cerca de 98–99% das linhas e avisa onde tem dúvida, mas não encontra todos os erros. Por isso nenhuma aula fica pronta sem a sua aprovação.
+- Cada semana importada baixa todos os MP3s uma vez (cerca de 2 a 3 GB do Vercel Blob).
+
+### How it works
+1. **PDF** (`lib/pdf-text.ts`, own reader, no package; `lib/script-split.ts`): read in the browser's worker (`components/studio/import.worker.ts`), never uploaded. Whole week, per day or per lesson; the same script twice counts once. Checked on all 1,563 script PDFs of the owner; Week 3: 420 of 420 lessons found.
+2. **Matching** (`lib/week-import.ts`, on top of `matchLessons`): same title, level, day and week only. A similar title, several lessons, or two scripts for one lesson = `choose`, and the Import button stays locked until each is answered or skipped. A PDF of another week is refused.
+3. **Report:** computed with the station's own `weekReadiness` (`readinessAfter` = if all these lessons were imported and approved). No own copy of the 180-minute rule.
+4. **Portuguese** (`lib/script-translate.ts`, `lib/translation-memory.ts`): sentences already translated in `lesson_transcripts` are reused (looked up by hash); the rest goes to the browser's built-in `Translator` (Edge/Chrome desktop, on the device). This is the only machine translation allowed (§18 still forbids paid or server translation and any translation while a lesson airs). Teaching lines keep their English (`teachingParts`).
+5. **Timing** (`lib/voice-align.ts`, `lib/voice-id.ts` + `voice-id-model.ts`): the MP3 is decoded in the browser at 16 kHz; runs of sound are labelled Denny / Anna / other sound by a small table learned from the other 286 proven lessons; dynamic programming gives every line its run (length of the text, teacher, usual silence, repeat and answer pauses; effects skipped); the start is the voice's first frame, rounded up to 0.1 s.
+   - **Measured on 287 lessons it never saw (20,050 lines):** 98.7% within 0.25 s of the proven start; 257 wrong, of which 205 were flagged; 6.6 flagged lines per lesson. 52 wrong lines were not flagged (about one in every 5 or 6 lessons). So an import is **never** proven automatically: that stays reserved for `syncProof` files (§19.6).
+   - Tuesday top-ups with a marker sound before every line are its weak spot (about 9 wrong lines per lesson; all others about 0.6).
+   - `voice-id-model.ts` and `WEIGHTS` belong together: retrain both or neither, and measure again on lessons not used for training.
+6. **Saving** (`app/studio/transcripts/import-actions.ts`): one lesson at a time, through `importedTranscript` like the deploy import; existing transcripts are kept unless the owner ticks "do it again"; the audio address must still be the one that was timed. `finishImport` re-plans and refreshes once at the end.
+7. **Approval:** `lesson_transcripts.doubts` (migration `0013_transcript_doubts`) holds `{ line, why, options }`. `setLineStart` moves one line, `approveSync` saves the offset as a `# sync:` line and sets `sync_proof = 'owner'` for exactly the version that was heard (`retimeScript` in `lib/sync-approval.ts`). Editing the text makes a new version, which needs approval again. The Weeks page uses the same preview.
+8. **Not tested:** the quality of the browser's Portuguese (its language pack was never downloaded during development). The embedded browser of the Claude app has no working translator.
+9. **Tests:** `lib/week-import.test.ts` (PDF built in the test, splitting, matching and questions, translation with a stand-in translator, timing incl. four real lessons' sounds in `lib/fixtures/align-runs.json`, Ready / Not Ready at 179 and 180 minutes, offset preview = what is saved).
 
 ---
 
@@ -355,7 +428,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Live transcript + sharing (21 Dec 2026):** see §18; migration `0010_lesson_transcripts`. **Bulk import (§18.11):** the full week, all four levels each (420 lessons, 28 files, EN + PT): `data/transcripts/<weekday>-<level>.json`. Monday and Tuesday checked against the live Library; Wednesday–Saturday (240) matched to the owner's local MP3s and imported 21 Dec 2026 after the owner confirmed live sync was exact (deploy 59c4730: 240 saved, 0 unmatched). **Sunday (60)** imported 22 Dec 2026 on the redeploy after the owner uploaded the Sunday MP3s (60 saved, all exact). Full week live: 420 of 420. Check the Vercel build log (`[transcripts]`) for any lesson the live Library didn't match.
 - **Four weeks (22 Dec 2026):** see §19; migration `0011_four_weeks`. On that date Week 1 had 20 of 28 cells at 180 minutes; short: Monday (all four levels), Tuesday Beginner and Elementary, Friday Elementary and Intermediate. Week 1 keeps playing until Week 2 is Ready, but after Week 4 it only returns if it is complete itself. **Week 2 (23 Dec 2026):** 563 lessons (420 + 143 top-ups), 112 station IDs, 112 phrases and 42 music beds (half of them came with the top-ups); every day+level has 181–196 minutes, and all 563 transcripts are prepared with proven sync (§19.6). The live Library check in the build log of 72d6e1f says **Week 2 is READY**, with auto-program ON; it starts by itself on Mon 28 Dec 2026, 00:00 station time (day 361).
 - **Live time announcement (22 Dec 2026):** see §20; migration `0012_time_announcement`.
-- **Tests:** 360 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Transcripts by the owner (23 Dec 2026):** see §21; migration `0013_transcript_doubts`.
+- **Tests:** 385 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

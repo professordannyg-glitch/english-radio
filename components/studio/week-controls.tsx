@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { confirmSync, importWeek, startWeek, type WeekActionResult } from "@/app/studio/weeks/actions";
+import { importWeek, startWeek, type WeekActionResult } from "@/app/studio/weeks/actions";
 import { Button } from "@/components/ui/button";
 
 function useWeekAction() {
@@ -25,19 +25,6 @@ function Outcome({ pending, result }: { pending: boolean; result: WeekActionResu
     <p role={result.ok ? "status" : "alert"} className={result.ok ? "mt-2 text-xs text-amber" : "mt-2 text-xs text-destructive"}>
       {result.ok ? result.message : result.error}
     </p>
-  );
-}
-
-/** Under a preview: confirms the sync by ear, for a transcript the automatic check could not prove. */
-export function ConfirmSync({ assetId }: { assetId: string }) {
-  const { pending, result, run } = useWeekAction();
-  return (
-    <div className="mt-4">
-      <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => confirmSync(assetId))}>
-        I listened: the sync is exact
-      </Button>
-      <Outcome pending={pending} result={result} />
-    </div>
   );
 }
 

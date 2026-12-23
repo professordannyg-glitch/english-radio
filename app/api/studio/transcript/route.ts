@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { TranscriptChunkResponse } from "@/app/api/transcript/route";
 import { auth } from "@/lib/auth";
 import { hasPortuguese, transcriptChunk } from "@/lib/transcript";
-import { getTranscript } from "@/lib/transcripts";
+import { loadTranscript } from "@/lib/transcripts";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
   const id = url.searchParams.get("id") ?? "";
   const chunk = Number(url.searchParams.get("chunk"));
   if (!UUID.test(id) || !Number.isInteger(chunk) || chunk < 0) return NextResponse.json(null, { status: 400, ...PRIVATE });
-  const transcript = await getTranscript(id);
+  const transcript = await loadTranscript(id);
   if (!transcript || url.searchParams.get("v") !== transcript.version) return NextResponse.json(null, { status: 404, ...PRIVATE });
   const body: TranscriptChunkResponse = {
     assetId: id,

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, asc, eq } from "drizzle-orm";
 import { SyncPreview } from "@/components/studio/sync-preview";
-import { ConfirmSync, WeekControls } from "@/components/studio/week-controls";
+import { WeekControls } from "@/components/studio/week-controls";
 import { getDb, schema } from "@/lib/db";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import { parseLevel, parseWeekFilter } from "@/lib/library";
+import { loadPreviewLesson } from "@/lib/preview-lesson";
 import { LESSONS_PER_LEVEL_DAY, LEVEL_DAY_MIN_SEC, LEVEL_LABELS, WEEKDAYS, WEEKDAY_LABELS, WEEKS, dayFits, formatDuration, type Week } from "@/lib/scheduler";
 import { readImportFiles } from "@/lib/transcript-store";
 import { getWeekOverview } from "@/lib/week-overview";
@@ -36,13 +37,14 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
   const { assets, lessonTranscripts: t } = schema;
   const lessons = (
     await getDb()
-      .select({ id: assets.id, title: assets.title, kind: assets.kind, days: assets.days, durationSec: assets.durationSec, url: assets.blobUrl, version: t.version, estimated: t.estimatedLines, proven: t.syncProvenVersion, proof: t.syncProof, portuguese: t.hasPortuguese })
+      .select({ id: assets.id, title: assets.title, kind: assets.kind, days: assets.days, durationSec: assets.durationSec, version: t.version, estimated: t.estimatedLines, proven: t.syncProvenVersion, proof: t.syncProof, portuguese: t.hasPortuguese })
       .from(assets)
       .leftJoin(t, eq(t.assetId, assets.id))
       .where(and(eq(assets.kind, "lesson"), eq(assets.week, week), eq(assets.level, level)))
       .orderBy(asc(assets.title))
   ).filter((a) => dayFits(a, day));
-  const preview = lessons.find((l) => l.id === params.lesson) ?? null;
+  const picks = lessons.find((l) => l.id === params.lesson);
+  const preview = picks ? await loadPreviewLesson(picks.id) : null;
   const href = (q: Record<string, string>) => `/studio/weeks?${new URLSearchParams({ week: String(week), day, level, ...q }).toString()}`;
 
   return (
@@ -156,9 +158,7 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
       </section>
 
       {preview ? (
-        <SyncPreview key={preview.id} assetId={preview.id} title={preview.title} url={preview.url} version={preview.version}>
-          {preview.version && preview.estimated === 0 && preview.proven !== preview.version ? <ConfirmSync assetId={preview.id} /> : null}
-        </SyncPreview>
+        <SyncPreview key={preview.id} lesson={preview} />
       ) : null}
 
       <section aria-label="Lessons" className="mt-8">
@@ -187,10 +187,10 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
                       : l.estimated
                         ? "Estimated times"
                         : l.proven !== l.version
-                          ? "Sync not proven"
+                          ? "Needs your approval"
                           : l.proof === "audio"
                             ? "Sync proven on the audio"
-                            : "Sync confirmed by you"}
+                            : "Sync approved by you"}
                 </span>
                 <Link href={href({ lesson: l.id })} className="text-xs text-cyan underline-offset-4 hover:underline">
                   Preview

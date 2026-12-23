@@ -31,7 +31,8 @@ export async function transcriptVersions(assetIds: readonly string[]): Promise<R
   }
 }
 
-async function loadTranscript(assetId: string): Promise<PublicTranscript | null> {
+/** Straight from the database: for the Studio only (listeners use getTranscript). */
+export async function loadTranscript(assetId: string): Promise<PublicTranscript | null> {
   const [row] = await getDb()
     .select({
       assetId: schema.lessonTranscripts.assetId,

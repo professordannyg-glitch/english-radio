@@ -33,6 +33,7 @@ export async function saveTranscript(assetId: string, text: string): Promise<Tra
     version: transcriptVersion(prepared.lines),
     hasPortuguese: hasPortuguese(prepared.lines),
     estimatedLines: prepared.estimated,
+    doubts: [], // the times are the owner's own now
     updatedAt: new Date(),
   };
   await db
