@@ -12281,6 +12281,705 @@
     }
    ],
    "audioDurationSec": 706.248
+  },
+  {
+   "pdfTitle": "Viral A Blue Umbrella for Mrs Carter",
+   "audio": "Beginner-Viral-A-Blue-Umbrella-for-Mrs-Carter.mp3",
+   "audioDurationSec": 731.3,
+   "syncProof": {
+    "sha256": "4a8ce9537766592b0b5a2f5988698927655f96bf6a0a1b2e722bf36b8a062d29",
+    "checkedLines": 98,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "Rain falls hard in New York City. One small boy shares one blue umbrella, and a whole street feels warm.",
+     "pt": "A chuva cai forte em Nova York. Um menininho divide um guarda-chuva azul, e uma rua inteira se aquece.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Beginner hour, A one, Week 1, Tuesday viral audio drama top-up. I'm Professor Denny, with Teacher Anna. Today's story is A Blue Umbrella for Mrs. Carter, from New York City.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Iniciante, A1, Semana 1, radionovela viral extra de terça-feira. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"Um guarda-chuva azul para a Sra. Carter\", de Nova York.",
+     "pause": null,
+     "startSec": 8.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 27.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In New York City, a boy named Leo sees his old neighbor in the rain. He has one umbrella, two dry feet, and a very big heart. Listen with your heart today.",
+     "pt": "Em Nova York, um menino chamado Leo vê a sua velha vizinha na chuva. Ele tem um guarda-chuva, dois pés secos e um coração muito grande. Hoje, ouça com o coração.",
+     "pause": null,
+     "startSec": 34
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Primeiro, ouça a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 45.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Tuesday morning is gray in New York City. Rain falls on the street. Rain falls on the cars. Leo walks to school with a blue umbrella. The street is wet and shiny.",
+     "pt": "A manhã de terça-feira está cinzenta em Nova York. A chuva cai na rua. A chuva cai nos carros. Leo vai a pé para a escola com um guarda-chuva azul. A rua está molhada e brilhante.",
+     "pause": null,
+     "startSec": 50.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Leo is ten years old. He wears a yellow coat. His shoes make small sounds in the water. He walks fast, but he is happy. He sings a small song.",
+     "pt": "Leo tem dez anos. Ele usa um casaco amarelo. Os sapatos dele fazem barulhinhos na água. Ele anda rápido, mas está feliz. Ele canta uma musiquinha.",
+     "pause": null,
+     "startSec": 63.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Near the corner store, Leo sees Mrs. Carter. She is his old neighbor. She has no umbrella today. Her gray hair is wet. Her hands are cold too.",
+     "pt": "Perto da loja da esquina, Leo vê a Sra. Carter. Ela é a sua velha vizinha. Ela está sem guarda-chuva hoje. O cabelo grisalho dela está molhado. As mãos dela também estão frias.",
+     "pause": null,
+     "startSec": 74.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mrs. Carter holds a bag of bread. She holds a small book too. She looks at the rain. She looks tired and cold. She waits near the store door.",
+     "pt": "A Sra. Carter segura um saco de pão. Ela segura um livrinho também. Ela olha para a chuva. Ela parece cansada e com frio. Ela espera perto da porta da loja.",
+     "pause": null,
+     "startSec": 84.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo stops. He says, good morning, Mrs. Carter. Please walk with me. My umbrella is big. We can walk together. The umbrella is big for two people.",
+     "pt": "Leo para. Ele diz: \"Bom dia, Sra. Carter. Venha comigo, por favor. O meu guarda-chuva é grande. Podemos ir juntos\". O guarda-chuva é grande o bastante para duas pessoas.",
+     "pause": null,
+     "startSec": 94.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mrs. Carter smiles. She says, thank you, Leo. You are a kind boy. They walk slowly under the blue umbrella. Their feet stay dry.",
+     "pt": "A Sra. Carter sorri. Ela diz: \"Obrigada, Leo. Você é um menino gentil\". Eles andam devagar embaixo do guarda-chuva azul. Os pés deles ficam secos.",
+     "pause": null,
+     "startSec": 105.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The rain is loud on the umbrella. Leo listens to the rain. Mrs. Carter tells a story about her young days. Leo listens with big eyes.",
+     "pt": "A chuva faz barulho no guarda-chuva. Leo escuta a chuva. A Sra. Carter conta uma história da sua juventude. Leo ouve com os olhos arregalados.",
+     "pause": null,
+     "startSec": 114.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She says, I teach children for forty years. I love books. I love music. I love Tuesday mornings with good friends. Friends make life sweet.",
+     "pt": "Ela diz: \"Eu ensino crianças há quarenta anos. Eu amo livros. Eu amo música. Eu amo as manhãs de terça-feira com bons amigos. Os amigos deixam a vida mais doce\".",
+     "pause": null,
+     "startSec": 124.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo listens. He asks, do you like New York City? Mrs. Carter laughs. She says, yes, I love this busy city. It is my home.",
+     "pt": "Leo escuta. Ele pergunta: \"A senhora gosta de Nova York?\". A Sra. Carter ri. Ela diz: \"Sim, eu amo esta cidade agitada. É a minha casa\".",
+     "pause": null,
+     "startSec": 134.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "They walk past the subway station. People run with bags and coffee. A train makes a loud sound under the street. People hurry to work.",
+     "pt": "Eles passam pela estação do metrô. As pessoas correm com bolsas e café. Um trem faz um barulho forte embaixo da rua. As pessoas correm para o trabalho.",
+     "pause": null,
+     "startSec": 144.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo holds the umbrella high. Mrs. Carter holds her bread close. Her book is dry now. Her smile is warm. Her eyes are bright now.",
+     "pt": "Leo segura o guarda-chuva bem alto. A Sra. Carter segura o pão junto ao corpo. O livro dela está seco agora. O sorriso dela é caloroso. Os olhos dela brilham agora.",
+     "pause": null,
+     "startSec": 153.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "At her door, Mrs. Carter finds her keys. She opens the door slowly. She says, please come in for hot tea. The house is warm inside.",
+     "pt": "Na porta de casa, a Sra. Carter encontra as chaves. Ela abre a porta devagar. Ela diz: \"Entre para tomar um chá quente, por favor\". A casa está quentinha por dentro.",
+     "pause": null,
+     "startSec": 163.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo says, thank you, but school starts soon. I must walk to school now. I am late, but I am happy. Kindness is important too.",
+     "pt": "Leo diz: \"Obrigado, mas a aula já vai começar. Preciso ir para a escola agora. Estou atrasado, mas estou feliz. A gentileza também é importante\".",
+     "pause": null,
+     "startSec": 172.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mrs. Carter gives Leo a warm roll. She says, eat this at school. Kind boys need strong food for learning. Eat and learn well today.",
+     "pt": "A Sra. Carter dá a Leo um pãozinho quente. Ela diz: \"Coma isto na escola. Meninos gentis precisam de comida forte para aprender. Coma e aprenda bem hoje\".",
+     "pause": null,
+     "startSec": 182.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo runs to school in the rain. His coat is wet. His shoes are wet. But his heart feels warm and light. He smiles all morning.",
+     "pt": "Leo corre para a escola na chuva. O casaco dele está molhado. Os sapatos dele estão molhados. Mas o coração dele está quente e leve. Ele sorri a manhã toda.",
+     "pause": null,
+     "startSec": 192.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "At school, Leo tells his teacher the story. His teacher smiles. She says, kindness is a lesson for every day. Remember it, children.",
+     "pt": "Na escola, Leo conta a história para a professora. A professora sorri. Ela diz: \"A gentileza é uma lição para todos os dias. Lembrem-se disso, crianças\".",
+     "pause": null,
+     "startSec": 202.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The next Tuesday, rain falls again. Leo walks to the corner store early. He looks for Mrs. Carter near the door. He hopes she is well.",
+     "pt": "Na terça-feira seguinte, a chuva cai de novo. Leo vai cedo até a loja da esquina. Ele procura a Sra. Carter perto da porta. Ele espera que ela esteja bem.",
+     "pause": null,
+     "startSec": 212.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mrs. Carter waits there with two umbrellas. One is blue. One is red. She says, today, we help two people. Kindness can grow fast.",
+     "pt": "A Sra. Carter espera ali com dois guarda-chuvas. Um é azul. O outro é vermelho. Ela diz: \"Hoje, nós ajudamos duas pessoas. A gentileza pode crescer depressa\".",
+     "pause": null,
+     "startSec": 221.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A young mother walks near them. She has a baby and no umbrella. Mrs. Carter gives her the red umbrella. The baby smiles at them.",
+     "pt": "Uma jovem mãe passa perto deles. Ela tem um bebê e nenhum guarda-chuva. A Sra. Carter lhe dá o guarda-chuva vermelho. O bebê sorri para eles.",
+     "pause": null,
+     "startSec": 231.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The mother smiles with tears in her eyes. She says, thank you so much. Now my baby is dry and warm. You are good people.",
+     "pt": "A mãe sorri com lágrimas nos olhos. Ela diz: \"Muito obrigada. Agora o meu bebê está seco e quentinho. Vocês são boas pessoas\".",
+     "pause": null,
+     "startSec": 240.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo and Mrs. Carter walk together again. They talk about books and music. The rain sings on the blue umbrella. They laugh together softly.",
+     "pt": "Leo e a Sra. Carter caminham juntos de novo. Eles conversam sobre livros e música. A chuva canta no guarda-chuva azul. Eles riem juntos baixinho.",
+     "pause": null,
+     "startSec": 249.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Other people on the street see them. A man shares his umbrella with a girl. A woman helps an old man. The street feels friendly now.",
+     "pt": "Outras pessoas na rua os veem. Um homem divide o guarda-chuva com uma menina. Uma mulher ajuda um senhor idoso. A rua parece amigável agora.",
+     "pause": null,
+     "startSec": 259.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo looks at the blue umbrella and smiles. It is old, but it is strong. It helps people every Tuesday.",
+     "pt": "Leo olha para o guarda-chuva azul e sorri. Ele é velho, mas é forte. Ele ajuda as pessoas toda terça-feira.",
+     "pause": null,
+     "startSec": 268.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mrs. Carter says, Leo, your umbrella is small. But your heart is big. Big hearts make warm streets.",
+     "pt": "A Sra. Carter diz: \"Leo, o seu guarda-chuva é pequeno. Mas o seu coração é grande. Corações grandes aquecem as ruas\".",
+     "pause": null,
+     "startSec": 276.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A bus stops near the corner store. People get off the bus in the rain. They smile at Leo and Mrs. Carter.",
+     "pt": "Um ônibus para perto da loja da esquina. As pessoas descem do ônibus na chuva. Elas sorriem para Leo e a Sra. Carter.",
+     "pause": null,
+     "startSec": 284.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "One girl says, thank you for your smile today. Smiles are free, but smiles are very strong gifts.",
+     "pt": "Uma menina diz: \"Obrigada pelo seu sorriso hoje. Sorrisos são de graça, mas sorrisos são presentes muito fortes\".",
+     "pause": null,
+     "startSec": 292.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, rain can make people hurry. But one boy stops. One umbrella opens. And kindness walks down the street. It walks with every person.",
+     "pt": "Em Nova York, a chuva faz as pessoas correrem. Mas um menino para. Um guarda-chuva se abre. E a gentileza desce a rua. Ela caminha com cada pessoa.",
+     "pause": null,
+     "startSec": 299.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 311
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: umbrella. You hold it over your head in the rain.",
+     "pt": "Palavra 1: umbrella (guarda-chuva). Você o segura sobre a cabeça na chuva.",
+     "pause": null,
+     "startSec": 318.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo holds a blue umbrella. You can say it.",
+     "pt": "Leo segura um guarda-chuva azul. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 323.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: rain. Water that falls from the sky.",
+     "pt": "Palavra 2: rain (chuva). Água que cai do céu.",
+     "pause": null,
+     "startSec": 331.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Rain falls on the street. Keep speaking, friend.",
+     "pt": "A chuva cai na rua. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 335.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: neighbor. A person who lives near your home.",
+     "pt": "Palavra 3: neighbor (vizinho). Uma pessoa que mora perto da sua casa.",
+     "pause": null,
+     "startSec": 343.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Mrs. Carter is his neighbor. English grows daily.",
+     "pt": "A Sra. Carter é vizinha dele. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 348.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: wet. Not dry, with water on it.",
+     "pt": "Palavra 4: wet (molhado). Que não está seco, com água em cima.",
+     "pause": null,
+     "startSec": 357.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Her gray hair is wet. Say it proudly.",
+     "pt": "O cabelo grisalho dela está molhado. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 362.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: dry. Not wet.",
+     "pt": "Palavra 5: dry (seco). Que não está molhado.",
+     "pause": null,
+     "startSec": 370.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Her book is dry now. Your voice matters.",
+     "pt": "O livro dela está seco agora. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 374.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: corner. The place where two streets meet.",
+     "pt": "Palavra 6: corner (esquina). O lugar onde duas ruas se encontram.",
+     "pause": null,
+     "startSec": 383
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "They meet at the corner. Practice makes progress.",
+     "pt": "Eles se encontram na esquina. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 387.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: share. To give part of your thing to another person.",
+     "pt": "Palavra 7: share (dividir). Dar a outra pessoa uma parte do que é seu.",
+     "pause": null,
+     "startSec": 395.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Leo shares his umbrella. Tuesday is yours.",
+     "pt": "Leo divide o seu guarda-chuva. A terça-feira é sua.",
+     "pause": "repeat",
+     "startSec": 401.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from New York City. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia de Nova York. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 409
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: the subway. It is the train under New York City. Use it when you ride trains in New York. Do not use it for a boat on the river.",
+     "pt": "Em Nova York, as pessoas dizem: the subway. É o trem que passa embaixo de Nova York. Use quando andar de trem em Nova York. Não use para um barco no rio.",
+     "pause": null,
+     "startSec": 416.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We ride the subway on Tuesday. You can say it.",
+     "pt": "Nós pegamos o metrô na terça-feira. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 427.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In New York City, people say: the corner store. It is a small store near your home. Use it when you buy bread near home. Do not use it for a big airport.",
+     "pt": "Em Nova York, as pessoas dizem: the corner store. É uma lojinha perto da sua casa. Use quando comprar pão perto de casa. Não use para um aeroporto grande.",
+     "pause": null,
+     "startSec": 435.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "I buy bread at the corner store. Keep speaking, friend.",
+     "pt": "Eu compro pão na loja da esquina. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 446.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: rush hour. It is the busy time in the morning and evening. Use it when many people go to work. Do not use it for a quiet night at home.",
+     "pt": "Em Nova York, as pessoas dizem: rush hour. É o horário movimentado da manhã e do fim da tarde. Use quando muitas pessoas vão para o trabalho. Não use para uma noite tranquila em casa.",
+     "pause": null,
+     "startSec": 455
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Rush hour is busy today. English grows daily.",
+     "pt": "A hora do rush está movimentada hoje. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 467.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In New York City, people say: a bodega. It is a small neighborhood store in New York. Use it when you buy coffee and bread. Do not use it for a farm in the country.",
+     "pt": "Em Nova York, as pessoas dizem: a bodega. É uma lojinha de bairro em Nova York. Use quando comprar café e pão. Não use para uma fazenda no campo.",
+     "pause": null,
+     "startSec": 475.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The bodega is on my street. Say it proudly.",
+     "pt": "A bodega fica na minha rua. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 487.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In New York City, people say: up the block. It means a short walk on the same street. Use it when a place is near on your street. Do not use it for a trip to another city.",
+     "pt": "Em Nova York, as pessoas dizem: up the block. Significa uma caminhada curta na mesma rua. Use quando um lugar fica perto, na sua rua. Não use para uma viagem a outra cidade.",
+     "pause": null,
+     "startSec": 496.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "School is up the block. Your voice matters.",
+     "pt": "A escola fica logo ali na rua. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 509
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: There is and there are. There is means one thing is here. There is rain today. There are means many things are here. There are people on the street. Repeat each example slowly.",
+     "pt": "Gramática rápida: \"there is\" e \"there are\". \"There is\" significa que uma coisa está aqui. Há chuva hoje. \"There are\" significa que muitas coisas estão aqui. Há pessoas na rua. Repita cada exemplo devagar.",
+     "pause": null,
+     "startSec": 517.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "There is rain today. Say it proudly.",
+     "pt": "Há chuva hoje. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 532.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "There are people on the street. Your voice matters.",
+     "pt": "Há pessoas na rua. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 541
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "There is a blue umbrella here. Practice makes progress.",
+     "pt": "Há um guarda-chuva azul aqui. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 548.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Say it: There blank two umbrellas. Is or are?",
+     "pt": "Sua vez. Diga: \"There blank two umbrellas\". \"Is\" ou \"are\"?",
+     "pause": "answer",
+     "startSec": 559.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: There are two umbrellas.",
+     "pt": "A resposta é: \"There are two umbrellas.\" (Há dois guarda-chuvas.)",
+     "pause": null,
+     "startSec": 569.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 573.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Good morning, Mrs. Carter. Please walk with me.",
+     "pt": "Bom dia, Sra. Carter. Venha comigo, por favor.",
+     "pause": null,
+     "startSec": 580.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Thank you, Leo. You are very kind.",
+     "pt": "Obrigada, Leo. Você é muito gentil.",
+     "pause": null,
+     "startSec": 584.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "My umbrella is big and blue.",
+     "pt": "O meu guarda-chuva é grande e azul.",
+     "pause": null,
+     "startSec": 587.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Now my book is dry.",
+     "pt": "Agora o meu livro está seco.",
+     "pause": null,
+     "startSec": 591.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Tuesday is better with good friends.",
+     "pt": "A terça-feira é melhor com bons amigos.",
+     "pause": null,
+     "startSec": 594.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Do you like New York City?",
+     "pt": "Você gosta de Nova York?",
+     "pause": null,
+     "startSec": 598.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Yes, I love this busy city.",
+     "pt": "Sim, eu amo esta cidade agitada.",
+     "pause": null,
+     "startSec": 601.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "We ride the subway often.",
+     "pt": "Nós pegamos o metrô com frequência.",
+     "pause": null,
+     "startSec": 604.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "And the corner store is near.",
+     "pt": "E a loja da esquina fica perto.",
+     "pause": null,
+     "startSec": 607.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "This street feels like home.",
+     "pt": "Esta rua parece a minha casa.",
+     "pause": null,
+     "startSec": 610.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Can we walk again next Tuesday?",
+     "pt": "Podemos caminhar de novo na próxima terça-feira?",
+     "pause": null,
+     "startSec": 614
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Yes, at the corner, same time.",
+     "pt": "Sim, na esquina, no mesmo horário.",
+     "pause": null,
+     "startSec": 617.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "I will bring my blue umbrella.",
+     "pt": "Vou trazer o meu guarda-chuva azul.",
+     "pause": null,
+     "startSec": 620.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Kindness grows when we share it.",
+     "pt": "A gentileza cresce quando a dividimos.",
+     "pause": null,
+     "startSec": 623.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "See you Tuesday, my friend.",
+     "pt": "Até terça-feira, minha amiga.",
+     "pause": null,
+     "startSec": 626.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 628.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A small frog sat near a dry pond every day.",
+     "pt": "Um sapinho ficava perto de um lago seco todos os dias.",
+     "pause": null,
+     "startSec": 635.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The pond had very little water for the animals.",
+     "pt": "O lago tinha muito pouca água para os animais.",
+     "pause": null,
+     "startSec": 640.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "One hot morning, the frog dug a tiny hole.",
+     "pt": "Numa manhã quente, o sapo cavou um buraquinho.",
+     "pause": null,
+     "startSec": 643.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Cool water came up, drop by drop, slowly.",
+     "pt": "A água fresca subiu, gota a gota, devagar.",
+     "pause": null,
+     "startSec": 648.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A thirsty bird drank from the tiny hole.",
+     "pt": "Um pássaro com sede bebeu do buraquinho.",
+     "pause": null,
+     "startSec": 652.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Then a rabbit drank, and then a fox.",
+     "pt": "Depois um coelho bebeu, e então uma raposa.",
+     "pause": null,
+     "startSec": 656
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Each animal helped dig the hole a little deeper.",
+     "pt": "Cada animal ajudou a cavar o buraco um pouco mais fundo.",
+     "pause": null,
+     "startSec": 659.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Soon the pond had water for everyone again.",
+     "pt": "Logo o lago tinha água para todos de novo.",
+     "pause": null,
+     "startSec": 663.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The frog smiled. Small help can start big help.",
+     "pt": "O sapo sorriu. Uma pequena ajuda pode iniciar uma grande ajuda.",
+     "pause": null,
+     "startSec": 667.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "No animal was thirsty near the pond that summer.",
+     "pt": "Nenhum animal passou sede perto do lago naquele verão.",
+     "pause": null,
+     "startSec": 671.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Share what you have. Small water saves many lives.",
+     "pt": "Divida o que você tem. Um pouco de água salva muitas vidas.",
+     "pause": null,
+     "startSec": 675.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Share what you have. Small water saves many lives. Remember it every Tuesday, friend.",
+     "pt": "Divida o que você tem. Um pouco de água salva muitas vidas. Lembre-se disso toda terça-feira, meu amigo.",
+     "pause": "repeat",
+     "startSec": 680.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 694.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Share your umbrella today. Stop for one person in the rain. You can do it.",
+     "pt": "Divida o seu guarda-chuva hoje. Pare por uma pessoa na chuva. Você consegue.",
+     "pause": null,
+     "startSec": 706.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 711.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 718.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 728
+    }
+   ]
   }
  ]
 }

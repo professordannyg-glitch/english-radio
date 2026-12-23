@@ -20,7 +20,9 @@ import {
 } from "@/lib/transcript-import";
 import { readImportFiles, weekOfFileName } from "@/lib/transcript-store";
 
-const MONDAY_ADVANCED = JSON.parse(readFileSync("data/transcripts/monday-advanced.json", "utf8")) as ImportFile;
+const MONDAY_ADVANCED_FILE = JSON.parse(readFileSync("data/transcripts/monday-advanced.json", "utf8")) as ImportFile;
+/** The first 15 lessons (without the top-up of 23 Dec 2026), as the matching tests below expect. */
+const MONDAY_ADVANCED: ImportFile = { ...MONDAY_ADVANCED_FILE, lessons: MONDAY_ADVANCED_FILE.lessons.slice(0, 15) };
 const MON = dayBit("mon");
 const TUE = dayBit("tue");
 const SUN = dayBit("sun");
@@ -159,7 +161,21 @@ const SUNDAY_REAL = new Set(
 const sundayDecoy = (level: string, title: string) => !SUNDAY_REAL.has(`${level}|${title}`);
 
 /** One Library with every level's Monday lessons, other weekdays' copies of the same titles, and Advanced. */
+/** Week 1 Monday and Tuesday top-ups, titled after their MP3 files (23 Dec 2026). */
+const TOP_UP_TITLES: [day: number, title: string][] = [
+  [MON, "Beginner-Viral-A-Lemon-Tree-by-the-Bus-Stop"],
+  [MON, "Beginner-Viral-The-Yellow-Kite-Over-the-Rodeo-Fence"],
+  [MON, "Elementary-Viral-The-Kayak-That-Carried-the-Wedding-Cake"],
+  [MON, "Elementary-Viral-The-Umbrella-Library-at-Eastern-Market"],
+  [MON, "Intermediate-Viral-The-Doorman-Who-Memorized-a-Hundred-First-Names"],
+  [MON, "Intermediate-Viral-The-Rainwater-Engineer-Who-Divided-the-Last-Barrel"],
+  [MON, "Advanced-Viral-The-Stenographer-Who-Kept-the-Room-Honest"],
+  [TUE, "Beginner-Viral-A-Blue-Umbrella-for-Mrs-Carter"],
+  [TUE, "Elementary-Viral-The-Borrowed-Ladder-on-Maple-Street"],
+];
+
 const FULL_LIBRARY: LibraryLesson[] = [
+  ...TOP_UP_TITLES.map(([day, t], i) => lesson(`top-${i}`, t, day, t.split("-")[0]!.toLowerCase() as Level)),
   ...LIBRARY,
   ...Object.entries(MONDAY_TITLES).flatMap(([level, titles]) => [
     ...titles.map((t, i) => lesson(`${level}-mon-${i}`, t, MON, level as Level, 460 + i * 20)),
@@ -315,21 +331,40 @@ describe("the deploy import script", () => {
   });
 });
 
+/** Week 1 lessons per file: 15, plus the top-ups of 23 Dec 2026 (added at the end). */
+const WEEK_1_TOP_UPS: Record<string, number> = {
+  "monday-beginner.json": 2, "monday-elementary.json": 2, "monday-intermediate.json": 2, "monday-advanced.json": 1,
+  "tuesday-beginner.json": 1, "tuesday-elementary.json": 1, "friday-elementary.json": 1,
+};
+const lessonsIn = (name: string) => 15 + (WEEK_1_TOP_UPS[name] ?? 0);
+
 describe("every import file in data/transcripts", () => {
-  it("has the four levels of every weekday: 28 files, 420 lessons, no title twice in a day and level", () => {
+  it("Week 1 top-ups are proven in sync on their own audio, and their days and levels reach 180 minutes", () => {
+    for (const [name, n] of Object.entries(WEEK_1_TOP_UPS)) {
+      const { file } = ALL_FILES.find((f) => f.name === name)!;
+      expect(file.lessons.reduce((t, l) => t + l.audioDurationSec!, 0), name).toBeGreaterThanOrEqual(180 * 60);
+      for (const l of file.lessons.slice(-n)) {
+        expect(l.syncProof!.checkedLines).toBe(l.lines.length);
+        expect(syncProven(l, l.syncProof!.sha256), l.pdfTitle).toBe(true);
+        expect(syncProven(l, "0".repeat(64))).toBe(false);
+      }
+    }
+  });
+
+  it("has the four levels of every weekday: 28 files, 430 lessons, no title twice in a day and level", () => {
     const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
     const levels = ["advanced", "beginner", "elementary", "intermediate"];
     expect(ALL_FILES.map((f) => f.name).sort()).toEqual(days.flatMap((d) => levels.map((l) => `${d}-${l}.json`)).sort());
-    expect(ALL_FILES.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(420);
-    for (const { file } of ALL_FILES) expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(15);
+    expect(ALL_FILES.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(430);
+    for (const { name, file } of ALL_FILES) expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(lessonsIn(name));
   });
 
   for (const { name, file } of ALL_FILES) {
     describe(name, () => {
-      it("is valid: its level and weekday, 15 lessons, every line with speaker, English and Portuguese", () => {
+      it("is valid: its level and weekday, all its lessons, every line with speaker, English and Portuguese", () => {
         expect(importFileErrors(file)).toEqual([]);
         expect(name).toBe(`${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
-        expect(file.lessons).toHaveLength(15);
+        expect(file.lessons).toHaveLength(lessonsIn(name));
         for (const l of file.lessons) {
           expect(l.lines.length).toBeGreaterThan(40);
           for (const line of l.lines) {
@@ -358,15 +393,15 @@ describe("every import file in data/transcripts", () => {
       });
 
       it("keeps the repeat and quiz pauses from the PDF", () => {
-        for (const l of file.lessons) {
+        for (const [i, l] of file.lessons.entries()) {
           expect(l.lines.filter((x) => x.pause === "repeat").length).toBeGreaterThanOrEqual(10);
-          expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(3);
+          expect(l.lines.filter((x) => x.pause === "answer").length).toBeGreaterThanOrEqual(i < 15 ? 3 : 1); // the top-ups have one quiz
         }
       });
 
-      it("matches all 15 exactly to its own level's lessons of that weekday, and times each one inside its audio", () => {
+      it("matches every script exactly to its own level's lessons of that weekday, and times each one inside its audio", () => {
         const results = matchLessons(file, FULL_LIBRARY);
-        expect(results.map((r) => r.status)).toEqual(Array(15).fill("matched"));
+        expect(results.map((r) => r.status)).toEqual(Array(lessonsIn(name)).fill("matched"));
         const ids = new Set<string>();
         for (const r of results) {
           if (r.status !== "matched") continue;
@@ -384,7 +419,7 @@ describe("every import file in data/transcripts", () => {
           expect(t.lines.every((x) => x.pt && x.endSec > x.startSec && x.endSec <= duration + 0.01)).toBe(true); // ends are rounded to 0.01 s
           expect(t.lines.at(-1)!.endSec).toBeCloseTo(duration, 1);
         }
-        expect(ids.size).toBe(15);
+        expect(ids.size).toBe(lessonsIn(name));
       });
     });
   }

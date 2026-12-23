@@ -9796,6 +9796,677 @@
     }
    ],
    "audioDurationSec": 765.648
+  },
+  {
+   "pdfTitle": "Viral The Stenographer Who Kept the Room Honest",
+   "audio": "Advanced-Viral-The-Stenographer-Who-Kept-the-Room-Honest.mp3",
+   "audioDurationSec": 771.26,
+   "syncProof": {
+    "sha256": "9079b9314431a76500148e4c4ecd09705666a42abb708e563e2c5cd97fe25863",
+    "checkedLines": 94,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "She transcribed power for twenty-six years, including the pauses everyone else edited out. Then someone asked her why.",
+     "pt": "Ela transcreveu o poder por vinte e seis anos, inclusive as pausas que todos os outros cortavam. Então alguém lhe perguntou por quê.",
+     "pause": null,
+     "startSec": 0.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Advanced hour, C one, C two, Week 1 top-up, Monday viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Stenographer Who Kept the Room Honest, from Washington DC.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Avançado, C1 e C2, Semana 1, radionovela viral extra de segunda-feira. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"A estenógrafa que manteve a sala honesta\", de Washington, D.C.",
+     "pause": null,
+     "startSec": 8.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 25.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, a stenographer's faithful pauses change how an entire inquiry is read.",
+     "pt": "Em Washington, D.C., as pausas fiéis de uma estenógrafa mudam a leitura de um inquérito inteiro.",
+     "pause": null,
+     "startSec": 32.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Primeiro, ouça a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 38.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "On a Monday in Washington DC, Margaret, a court stenographer, arrived at the hearing room carrying the particular exhaustion of people whom systems have quietly decided to overlook.",
+     "pt": "Numa segunda-feira em Washington, D.C., Margaret, uma estenógrafa judicial, chegou à sala de audiências carregando o cansaço particular das pessoas que os sistemas decidiram, em silêncio, ignorar.",
+     "pause": null,
+     "startSec": 43.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For twenty-six years Margaret had transcribed power in Washington DC, capturing every evasion, interruption, and carefully engineered ambiguity that crossed the hearing room.",
+     "pt": "Por vinte e seis anos, Margaret tinha transcrito o poder em Washington, D.C., registrando cada evasiva, cada interrupção e cada ambiguidade cuidadosamente construída que passava pela sala de audiências.",
+     "pause": null,
+     "startSec": 55.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The steno machine, that unremarkable object, had become the repository of everything Margaret could not articulate about dignity, memory, and institutional indifference.",
+     "pt": "A máquina de estenotipia, aquele objeto sem nada de notável, tinha se tornado o depósito de tudo o que Margaret não conseguia expressar sobre dignidade, memória e indiferença institucional.",
+     "pause": null,
+     "startSec": 67.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It was then that A young clerk named Yusuf, preparing the official record of a contentious inquiry, intervened, with the rare combination of practical competence and moral imagination that actually alters trajectories.",
+     "pt": "Foi então que um jovem escrivão chamado Yusuf, que preparava o registro oficial de um inquérito polêmico, interveio, com a rara combinação de competência prática e imaginação moral que de fato altera trajetórias.",
+     "pause": null,
+     "startSec": 79.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "\"Tell me precisely what happened,\" the helper said, and the precision itself was a form of respect Margaret had not expected. Music, three notes and then silence, drifted from somewhere above the street, and the silence, notably, did most of the work.",
+     "pt": "\"Me diga exatamente o que aconteceu\", disse a pessoa que ajudava, e a própria precisão era uma forma de respeito que Margaret não esperava. A música, três notas e depois silêncio, vinha de algum lugar acima da rua, e o silêncio, vale notar, fazia a maior parte do trabalho.",
+     "pause": null,
+     "startSec": 94.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret knew that defending the pauses would invite scrutiny of every transcript she had ever certified. Pity, Margaret reflected, is merely admiration that has lost its nerve, and what was needed here was not pity but partnership.",
+     "pt": "Margaret sabia que defender as pausas atrairia um exame minucioso de cada transcrição que ela já tinha certificado. A pena, refletiu Margaret, é apenas admiração que perdeu a coragem, e o que era preciso ali não era pena, mas parceria.",
+     "pause": null,
+     "startSec": 111.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He noticed that Margaret's transcripts preserved the pauses other records silently edited out, and asked her why. The crowd's murmur rose and settled, that tidal sound by which communities announce, without voting, what they have decided to believe.",
+     "pt": "Ele notou que as transcrições de Margaret preservavam as pausas que outros registros cortavam em silêncio, e lhe perguntou por quê. O murmúrio da multidão subiu e se acalmou, aquele som de maré com que as comunidades anunciam, sem votar, no que decidiram acreditar.",
+     "pause": null,
+     "startSec": 127.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The initial success was modest to the point of invisibility, which is characteristic of genuine turning points and precisely why they are so often misreported.",
+     "pt": "O sucesso inicial foi modesto a ponto de ser invisível, o que é típico das viradas genuínas e exatamente o motivo de serem tantas vezes mal contadas.",
+     "pause": null,
+     "startSec": 143.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Doubt, that most articulate of saboteurs, returned by midday, arguing persuasively that accepting help would confirm every diminished narrative Margaret had spent years refuting.",
+     "pt": "A dúvida, a mais eloquente das sabotadoras, voltou ao meio-dia, argumentando de modo convincente que aceitar ajuda confirmaria cada narrativa diminuída que Margaret tinha passado anos refutando.",
+     "pause": null,
+     "startSec": 154
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She decided that a record which flattered the powerful was not a record at all, but a collaboration. Applause, when it eventually came, would matter less than the preceding silence, in which several people privately revised their opinion of themselves.",
+     "pt": "Ela decidiu que um registro que bajulava os poderosos não era registro nenhum, mas uma colaboração. Os aplausos, quando finalmente vieram, importariam menos do que o silêncio anterior, em que várias pessoas, no íntimo, revisaram a opinião que tinham de si mesmas.",
+     "pause": null,
+     "startSec": 166.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What ensued was labor of the least photogenic kind: repetitive, public, and essential, performed where the entire community could revise its assumptions in real time.",
+     "pt": "O que se seguiu foi trabalho do tipo menos fotogênico: repetitivo, público e essencial, feito onde a comunidade inteira podia rever as suas suposições em tempo real.",
+     "pause": null,
+     "startSec": 181.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Other stenographers began quietly defending their own commas, hesitations, and unedited silences.",
+     "pt": "Outros estenógrafos começaram, em silêncio, a defender as próprias vírgulas, hesitações e silêncios sem cortes.",
+     "pause": null,
+     "startSec": 193.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The decisive obstacle, when it arrived, was not logistical but existential, a final referendum on whether the whole enterprise had been courage or merely vanity.",
+     "pt": "O obstáculo decisivo, quando chegou, não era logístico, mas existencial, um último referendo sobre se todo o empreendimento tinha sido coragem ou apenas vaidade.",
+     "pause": null,
+     "startSec": 200.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Her annotated pauses, restored to the public transcript, changed how journalists and historians read the entire inquiry.",
+     "pt": "As pausas anotadas dela, devolvidas à transcrição pública, mudaram a forma como jornalistas e historiadores leem o inquérito inteiro.",
+     "pause": null,
+     "startSec": 212.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In the aftermath, Margaret understood that the steno machine had never been the subject of the story; the subject was who is permitted to be witnessed, and on what terms.",
+     "pt": "Depois de tudo, Margaret entendeu que a máquina de estenotipia nunca tinha sido o tema da história; o tema era quem tem permissão para ser testemunhado, e em que termos.",
+     "pause": null,
+     "startSec": 221.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Witnesses became participants with the inevitability of a chemical reaction, and the hearing room acquired, almost overnight, a new account of its own character.",
+     "pt": "Testemunhas viraram participantes com a inevitabilidade de uma reação química, e a sala de audiências ganhou, quase da noite para o dia, um novo relato do próprio caráter.",
+     "pause": null,
+     "startSec": 232.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Margaret retired with the steno machine she had used for two decades, its keys worn smooth as river stones.",
+     "pt": "Margaret se aposentou com a máquina de estenotipia que tinha usado por duas décadas, com as teclas gastas e lisas como pedras de rio.",
+     "pause": null,
+     "startSec": 243.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Gratitude, attempted in the conventional manner, was gracefully redirected toward some future stranger, transforming a private debt into public infrastructure.",
+     "pt": "A gratidão, tentada da maneira convencional, foi redirecionada com elegância para algum desconhecido do futuro, transformando uma dívida particular em infraestrutura pública.",
+     "pause": null,
+     "startSec": 250.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That evening, narrating events at home, Margaret heard the story already assuming parabolic shape, though at the time it had felt indistinguishable from mere endurance.",
+     "pt": "Naquela noite, narrando os acontecimentos em casa, Margaret ouviu a história já tomando forma de parábola, embora na hora ela tivesse parecido idêntica à simples resistência.",
+     "pause": null,
+     "startSec": 261.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Her final transcript, framed in the clerk's office, ends mid-sentence, exactly as the witness left it. Pity, Margaret reflected, is merely admiration that has lost its nerve, and what was needed here was not pity but partnership.",
+     "pt": "A última transcrição dela, emoldurada na sala do escrivão, termina no meio de uma frase, exatamente como a testemunha a deixou. A pena, refletiu Margaret, é apenas admiração que perdeu a coragem, e o que era preciso ali não era pena, mas parceria.",
+     "pause": null,
+     "startSec": 273.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Institutions arrived eventually, bearing forms, funding, and the belated enthusiasm of systems that prefer their revolutions pre-validated by communities.",
+     "pt": "As instituições acabaram chegando, trazendo formulários, verbas e o entusiasmo tardio de sistemas que preferem as suas revoluções já validadas pelas comunidades.",
+     "pause": null,
+     "startSec": 288.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Margaret now articulates the lesson without ornament: dignity is not conferred but practiced, and practice, unlike permission, requires no one's approval to commence.",
+     "pt": "Margaret agora expressa a lição sem enfeites: a dignidade não é concedida, mas praticada, e a prática, ao contrário da permissão, não precisa da aprovação de ninguém para começar.",
+     "pause": null,
+     "startSec": 298.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Washington DC will generate ten thousand comparable Mondays this year, the overwhelming majority unwitnessed. This one was witnessed, and witnessing, it turns out, is a technology of change.",
+     "pt": "Washington, D.C. vai gerar dez mil segundas-feiras comparáveis este ano, a esmagadora maioria sem testemunhas. Esta teve testemunhas, e testemunhar, no fim das contas, é uma tecnologia de mudança.",
+     "pause": null,
+     "startSec": 309.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 323
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: stenographer. A person who records speech in shorthand.",
+     "pt": "Palavra 1: stenographer (estenógrafo). Uma pessoa que registra a fala em taquigrafia.",
+     "pause": null,
+     "startSec": 330.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The stenographer captured every pause. You can say it.",
+     "pt": "A estenógrafa registrou cada pausa. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 335.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: evasion. Avoiding a direct answer.",
+     "pt": "Palavra 2: evasion (evasiva). Que evita uma resposta direta.",
+     "pause": null,
+     "startSec": 342.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She transcribed every evasion faithfully. Keep speaking, friend.",
+     "pt": "Ela transcreveu cada evasiva com fidelidade. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 346.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: ambiguity. Meaning that can be understood in several ways.",
+     "pt": "Palavra 3: ambiguity (ambiguidade). Significado que pode ser entendido de várias maneiras.",
+     "pause": null,
+     "startSec": 353.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Engineered ambiguity filled the room. English grows daily.",
+     "pt": "Uma ambiguidade calculada enchia a sala. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 358.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: contentious. Causing disagreement or argument.",
+     "pt": "Palavra 4: contentious (polêmico). Que causa desacordo ou discussão.",
+     "pause": null,
+     "startSec": 365.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It was a contentious inquiry. Say it proudly.",
+     "pt": "Era um inquérito polêmico. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 370.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: scrutiny. Close, careful examination.",
+     "pt": "Palavra 5: scrutiny (exame minucioso). Exame atento e cuidadoso.",
+     "pause": null,
+     "startSec": 375.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She invited scrutiny of her work. Your voice matters.",
+     "pt": "Ela convidou ao exame minucioso do seu trabalho. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 380.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: certify. To formally confirm something is true.",
+     "pt": "Palavra 6: certify (certificar). Confirmar formalmente que algo é verdade.",
+     "pause": null,
+     "startSec": 386.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She certified each transcript. Practice makes progress.",
+     "pt": "Ela certificou cada transcrição. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 391.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: hesitation. A pause before speaking or acting.",
+     "pt": "Palavra 7: hesitation (hesitação). Uma pausa antes de falar ou agir.",
+     "pause": null,
+     "startSec": 397.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Hesitations belong in the record. Monday is yours.",
+     "pt": "As hesitações fazem parte do registro. A segunda-feira é sua.",
+     "pause": "repeat",
+     "startSec": 402.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Washington DC. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia de Washington, D.C. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 408.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: the Potomac. It is the big river next to Washington DC. Use it when you talk about the river in DC. Do not use it for a kitchen sink.",
+     "pt": "Em Washington, D.C., as pessoas dizem: the Potomac. É o grande rio ao lado de Washington, D.C. Use quando falar do rio em D.C. Não use para uma pia de cozinha.",
+     "pause": null,
+     "startSec": 415.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Boats move on the Potomac. You can say it.",
+     "pt": "Os barcos se movem no Potomac. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 427.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: the Metro. It is the train system in Washington DC. Use it when you ride trains in DC. Do not use it for a boat on the river.",
+     "pt": "Em Washington, D.C., as pessoas dizem: the Metro. É o sistema de trens de Washington, D.C. Use quando andar de trem em D.C. Não use para um barco no rio.",
+     "pause": null,
+     "startSec": 432.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "We take the Metro to work. Keep speaking, friend.",
+     "pt": "Nós vamos de metrô para o trabalho. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 444.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: the Mall. In DC, it is the big green park with monuments. Use it when you talk about monuments in DC. Do not use it for buying shoes.",
+     "pt": "Em Washington, D.C., as pessoas dizem: the Mall. Em Washington, é o grande parque verde com os monumentos. Use quando falar dos monumentos de D.C. Não use para comprar sapatos.",
+     "pause": null,
+     "startSec": 449.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Families walk on the Mall. English grows daily.",
+     "pt": "As famílias passeiam no Mall. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 462.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: Capitol Hill. It is the neighborhood around the Capitol building. Use it when you visit that part of DC. Do not use it for a farm far away.",
+     "pt": "Em Washington, D.C., as pessoas dizem: Capitol Hill. É o bairro em volta do prédio do Capitólio. Use quando visitar essa parte de D.C. Não use para uma fazenda distante.",
+     "pause": null,
+     "startSec": 466.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "My friend lives on Capitol Hill. Say it proudly.",
+     "pt": "O meu amigo mora em Capitol Hill. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 479.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: inside the Beltway. It means DC government and politics culture. Use it when you talk about DC politics. Do not use it for a belt on your pants.",
+     "pt": "Em Washington, D.C., as pessoas dizem: inside the Beltway. Significa a cultura do governo e da política de Washington. Use quando falar da política de D.C. Não use para um cinto na sua calça.",
+     "pause": null,
+     "startSec": 484.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "News moves fast inside the Beltway. Your voice matters.",
+     "pt": "As notícias correm rápido dentro do Beltway. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 498
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: Nominalisation in formal English. Nominalisation turns verbs into nouns for formal density: decide becomes decision, generous becomes generosity. It suits speeches, reports and editorials.",
+     "pt": "Gramática rápida: nominalização no inglês formal. A nominalização transforma verbos em substantivos para dar densidade formal: \"decide\" vira \"decision\", \"generous\" vira \"generosity\". Combina com discursos, relatórios e editoriais.",
+     "pause": null,
+     "startSec": 505
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Her decision reshaped the whole district. You can say it.",
+     "pt": "A decisão dela transformou o distrito inteiro. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 520.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The generosity of strangers sustained the project. Keep speaking, friend.",
+     "pt": "A generosidade de desconhecidos sustentou o projeto. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 526.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "His refusal to compromise defined his career. English grows daily.",
+     "pt": "A recusa dele a ceder definiu a sua carreira. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 533.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Choose the noun: They decided quickly. Their blank surprised everyone. Decide or decision?",
+     "pt": "Sua vez. Escolha o substantivo: \"They decided quickly\". \"Their ___ surprised everyone\". \"Decide\" ou \"decision\"?",
+     "pause": "answer",
+     "startSec": 541.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: Their decision surprised everyone.",
+     "pt": "A resposta é: \"Their decision surprised everyone.\" (A decisão deles surpreendeu a todos.)",
+     "pause": null,
+     "startSec": 554.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 557.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Margaret, your story resists every sentimental summary people attempt to impose on it. Why do you think that is?",
+     "pt": "Margaret, a sua história resiste a todo resumo sentimental que as pessoas tentam impor a ela. Por que você acha que é assim?",
+     "pause": null,
+     "startSec": 565
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Because sentimentality is what we substitute for attention, and attention, sustained and specific, was the entire intervention.",
+     "pt": "Porque o sentimentalismo é o que colocamos no lugar da atenção, e a atenção, sustentada e específica, foi toda a intervenção.",
+     "pause": null,
+     "startSec": 572.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Attention as infrastructure, then.",
+     "pt": "A atenção como infraestrutura, então.",
+     "pause": null,
+     "startSec": 581.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Precisely. The cheapest infrastructure a city can build, and the most chronically underfunded.",
+     "pt": "Exatamente. A infraestrutura mais barata que uma cidade pode construir, e a que mais sofre com falta crônica de verba.",
+     "pause": null,
+     "startSec": 584.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Underfunded, but apparently not unbuildable.",
+     "pt": "Sem verba, mas, pelo visto, não impossível de construir.",
+     "pause": null,
+     "startSec": 590.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Has the hearing room changed, or have you simply learned to see it differently?",
+     "pt": "A sala de audiências mudou, ou você simplesmente aprendeu a vê-la de outro jeito?",
+     "pause": null,
+     "startSec": 594.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Both, I suspect, and the distinction matters less than people imagine; perception, repeated publicly, becomes policy.",
+     "pt": "As duas coisas, desconfio, e a distinção importa menos do que as pessoas imaginam; a percepção, repetida em público, vira política.",
+     "pause": null,
+     "startSec": 599.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Washington DC has always run on that mechanism.",
+     "pt": "Washington, D.C. sempre funcionou com esse mecanismo.",
+     "pause": null,
+     "startSec": 607.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It has. We merely pretend otherwise, for the comfort of believing systems change themselves.",
+     "pt": "Sempre. Nós apenas fingimos que não, pelo conforto de acreditar que os sistemas mudam sozinhos.",
+     "pause": null,
+     "startSec": 611.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Systems, notably, have never once changed themselves.",
+     "pt": "Os sistemas, vale notar, nunca mudaram sozinhos.",
+     "pause": null,
+     "startSec": 618
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What would you say to the listener who feels ceremonially obsolete this Monday?",
+     "pt": "O que você diria ao ouvinte que se sente cerimonialmente obsoleto nesta segunda-feira?",
+     "pause": null,
+     "startSec": 622.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "That obsolescence is frequently a failure of other people's imagination, and one is under no obligation to collaborate with it.",
+     "pt": "Que a obsolescência é muitas vezes uma falha da imaginação dos outros, e que ninguém tem obrigação de colaborar com ela.",
+     "pause": null,
+     "startSec": 628.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Refuse the premise, then.",
+     "pt": "Recuse a premissa, então.",
+     "pause": null,
+     "startSec": 636.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Refuse the premise, keep the brass key, and find the work that still requires your judgment.",
+     "pt": "Recuse a premissa, guarde a chave de latão e encontre o trabalho que ainda exige o seu discernimento.",
+     "pause": null,
+     "startSec": 638.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep the key. That may be the whole sermon.",
+     "pt": "Guarde a chave. Talvez esse seja o sermão inteiro.",
+     "pause": null,
+     "startSec": 645.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 648.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "An archivist preserved not only the letters of the famous, but the drafts they crossed out.",
+     "pt": "Uma arquivista preservava não só as cartas dos famosos, mas também os rascunhos que eles riscavam.",
+     "pause": null,
+     "startSec": 654.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Historians initially mocked the crossings-out as clutter, unworthy of the vault.",
+     "pt": "No começo, os historiadores zombavam dos riscos como entulho, indignos do cofre.",
+     "pause": null,
+     "startSec": 660.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Decades later, those deletions revealed what an era had been afraid to say aloud.",
+     "pt": "Décadas depois, aqueles trechos riscados revelaram o que uma época teve medo de dizer em voz alta.",
+     "pause": null,
+     "startSec": 665.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The archivist, long retired, received a letter of thanks from a scholar not yet born when she filed them.",
+     "pt": "A arquivista, aposentada havia muito tempo, recebeu uma carta de agradecimento de um estudioso que ainda não tinha nascido quando ela os arquivou.",
+     "pause": null,
+     "startSec": 671.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Truth rarely resides in the polished sentence alone.",
+     "pt": "A verdade raramente mora só na frase polida.",
+     "pause": null,
+     "startSec": 679.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It lives also in the hesitation before it.",
+     "pt": "Ela vive também na hesitação antes dela.",
+     "pause": null,
+     "startSec": 683.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Honor the pause. It is trying to tell you something.",
+     "pt": "Honre a pausa. Ela está tentando lhe dizer alguma coisa.",
+     "pause": null,
+     "startSec": 686.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For a life, finally, is measured not by the territory it defended but by the number of other lives that became more possible because it existed.",
+     "pt": "Porque uma vida, afinal, não se mede pelo território que defendeu, mas pelo número de outras vidas que se tornaram mais possíveis porque ela existiu.",
+     "pause": null,
+     "startSec": 690.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "No anthem accompanied the beginning, because the most consequential transformations typically commence beneath the threshold of public attention.",
+     "pt": "Nenhum hino acompanhou o começo, porque as transformações mais importantes costumam começar abaixo do limiar da atenção pública.",
+     "pause": null,
+     "startSec": 700.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "There were, inevitably, reversals, and the particular despair that attends any project whose success depends on the sustained goodwill of strangers.",
+     "pt": "Houve, inevitavelmente, reveses, e o desespero particular que acompanha qualquer projeto cujo sucesso depende da boa vontade constante de desconhecidos.",
+     "pause": null,
+     "startSec": 708.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Yet each reversal summoned its own unglamorous remedy: an hour volunteered, a debt forgiven, a door held open a moment longer than efficiency required.",
+     "pt": "Mas cada revés chamou o seu próprio remédio sem glamour: uma hora de voluntariado, uma dívida perdoada, uma porta segurada aberta por um momento a mais do que a eficiência exigia.",
+     "pause": null,
+     "startSec": 718.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Remember: the pauses are part of the testimony. Carry it into your Monday, friend.",
+     "pt": "Lembre-se: as pausas fazem parte do testemunho. Leve isso para a sua segunda-feira, meu amigo.",
+     "pause": "repeat",
+     "startSec": 727.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 737.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep the record honest today, pauses and all.",
+     "pt": "Mantenha o registro honesto hoje, com pausas e tudo.",
+     "pause": null,
+     "startSec": 748.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 751.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 757.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 766.4
+    }
+   ]
   }
  ]
 }

@@ -9530,6 +9530,1348 @@
     }
    ],
    "audioDurationSec": 710.568
+  },
+  {
+   "pdfTitle": "Viral The Kayak That Carried the Wedding Cake",
+   "audio": "Elementary-Viral-The-Kayak-That-Carried-the-Wedding-Cake.mp3",
+   "audioDurationSec": 767.66,
+   "syncProof": {
+    "sha256": "78eee94eeca6834220d4c7bd3721b85e659543570c40a8ac020dee80835bff9d",
+    "checkedLines": 94,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "The bridge closed, the wedding cake was on the wrong side of the water, and only a kayak could save the day.",
+     "pt": "A ponte fechou, o bolo de casamento estava do lado errado da água, e só um caiaque podia salvar o dia.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Elementary hour, A two, Week 1 top-up, Monday viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Kayak That Carried the Wedding Cake, from Florida.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Elementar, A2, Semana 1, radionovela viral extra de segunda-feira. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"O caiaque que levou o bolo de casamento\", da Flórida.",
+     "pause": null,
+     "startSec": 7.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 24.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Florida, a kayak guide and an eighty-year-old captain float a wedding cake through the mangroves.",
+     "pt": "Na Flórida, um guia de caiaque e uma capitã de oitenta anos levam um bolo de casamento pela água, entre os manguezais.",
+     "pause": null,
+     "startSec": 30.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Primeiro, ouça a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 38.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Monday began badly for Diego, a kayak guide in Florida, and by eight o'clock the whole week already felt lost. From the kitchen came the sound of dishes and low laughter, the ordinary music of people taking care of each other.",
+     "pt": "A segunda-feira começou mal para Diego, um guia de caiaque na Flórida, e às oito horas a semana inteira já parecia perdida. Da cozinha vinha o som de louça e risadas baixas, a música comum de pessoas cuidando umas das outras.",
+     "pause": null,
+     "startSec": 43.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Diego's sister was getting married on a small Florida island, but the bridge closed on Monday morning and the wedding cake was stuck on the mainland.",
+     "pt": "A irmã de Diego ia se casar numa pequena ilha da Flórida, mas a ponte fechou na segunda-feira de manhã, e o bolo de casamento ficou preso no continente.",
+     "pause": null,
+     "startSec": 58.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "At the mangrove channel, Diego stared at the wedding cake and tried not to cry in front of strangers hurrying to work. Wind moved through the trees above the mangrove channel, carrying the distant sound of traffic and a single hopeful song.",
+     "pt": "No canal do manguezal, Diego olhava fixo para o bolo de casamento e tentava não chorar na frente de desconhecidos que corriam para o trabalho. O vento passava pelas árvores acima do canal do manguezal, trazendo o som distante do trânsito e uma única canção cheia de esperança.",
+     "pause": null,
+     "startSec": 67.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "That was when Captain June, an eighty-year-old fisherwoman who knew every mangrove channel, appeared, noticed everything, and chose not to walk past.",
+     "pt": "Foi então que a capitã June, uma pescadora de oitenta anos que conhecia todos os canais do manguezal, apareceu, percebeu tudo e escolheu não passar direto.",
+     "pause": null,
+     "startSec": 82.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "\"Tell me what happened,\" the helper said, in the calm voice of someone who had survived worse Mondays. Keys jingled, a shop bell rang, and a new day officially began whether anyone felt ready or not.",
+     "pt": "\"Me conte o que aconteceu\", disse a pessoa que ajudava, com a voz calma de quem já sobreviveu a segundas-feiras piores. Chaves tilintaram, o sino de uma loja tocou, e um novo dia começou oficialmente, estivesse alguém pronto ou não.",
+     "pause": null,
+     "startSec": 93.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Diego feared one wave would turn the cake into fish food. What Diego wanted was simple to say and difficult to do, which is true of most things worth doing.",
+     "pt": "Diego temia que uma onda transformasse o bolo em comida de peixe. O que Diego queria era simples de dizer e difícil de fazer, o que é verdade para a maioria das coisas que valem a pena.",
+     "pause": null,
+     "startSec": 107.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She offered her longest kayak and a plan to float the cake across at slack tide. The morning light fell across the mangrove channel, and for the first time in weeks, Diego did not feel alone with the problem.",
+     "pt": "Ela ofereceu o seu caiaque mais comprido e um plano para atravessar o bolo na maré parada. A luz da manhã caía sobre o canal do manguezal e, pela primeira vez em semanas, Diego não se sentiu sozinho com o problema.",
+     "pause": null,
+     "startSec": 118.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For the first time that morning, Diego laughed, surprised by how quickly despair can turn into a plan. Somewhere nearby, a door closed, footsteps hurried past, and ordinary Monday life continued around an extraordinary decision.",
+     "pt": "Pela primeira vez naquela manhã, Diego riu, surpreso com a rapidez com que o desespero pode virar um plano. Em algum lugar por perto, uma porta se fechou, passos passaram apressados, e a vida comum de segunda-feira continuou em volta de uma decisão extraordinária.",
+     "pause": null,
+     "startSec": 131.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Then the plan met reality: delays, doubts, and the old fear that asking for help makes you a burden. Diego remembered every small failure, but also every person who had once believed without being asked.",
+     "pt": "Então o plano encontrou a realidade: atrasos, dúvidas e o velho medo de que pedir ajuda faz de você um peso. Diego se lembrou de cada pequeno fracasso, mas também de cada pessoa que um dia acreditou sem que ninguém pedisse.",
+     "pause": null,
+     "startSec": 147.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "He decided to paddle slowly, breathe deeply, and trust Captain June's reading of the water. The smell of coffee and warm bread drifted through the air while Diego tried to decide what courage required.",
+     "pt": "Ele decidiu remar devagar, respirar fundo e confiar na leitura que a capitã June fazia da água. O cheiro de café e pão quente pairava no ar enquanto Diego tentava decidir o que a coragem exigia.",
+     "pause": null,
+     "startSec": 162.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "They worked through the morning together, step by step, while the city rushed around the mangrove channel like a river around a stone.",
+     "pt": "Eles trabalharam juntos a manhã toda, passo a passo, enquanto a cidade corria em volta do canal do manguezal como um rio em volta de uma pedra.",
+     "pause": null,
+     "startSec": 175.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Guests on the island cheered from the dock and helped carry the cake ashore. Diego looked at the wedding cake and understood that objects carry memories, but people decide what those memories mean.",
+     "pt": "Os convidados na ilha comemoraram no cais e ajudaram a levar o bolo para a terra. Diego olhou para o bolo de casamento e entendeu que os objetos carregam memórias, mas são as pessoas que decidem o que essas memórias significam.",
+     "pause": null,
+     "startSec": 184.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Just when success seemed certain, one last obstacle appeared, the kind that tests whether hope was real or merely convenient. A phone buzzed in a pocket, a bicycle bell rang, and the city seemed to be asking for an answer.",
+     "pt": "Bem quando o sucesso parecia certo, surgiu um último obstáculo, do tipo que testa se a esperança era real ou apenas conveniente. Um celular vibrou num bolso, a campainha de uma bicicleta tocou, e a cidade parecia pedir uma resposta.",
+     "pause": null,
+     "startSec": 197.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "They crossed between the mangroves in golden light, and the cake arrived perfect, with only one shell on the frosting. Rain had washed the pavement clean, and reflections of shop lights trembled in every shallow puddle.",
+     "pt": "Eles atravessaram entre os manguezais sob uma luz dourada, e o bolo chegou perfeito, com apenas uma concha na cobertura. A chuva tinha lavado a calçada, e os reflexos das luzes das lojas tremiam em cada poça rasa.",
+     "pause": null,
+     "startSec": 212.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Diego stood in the sudden quiet afterward, understanding that the day had changed something permanent inside. Diego thought about quitting, honestly and completely, and then thought about who would be hurt if that happened.",
+     "pt": "Diego ficou parado no silêncio repentino depois de tudo, entendendo que o dia tinha mudado algo permanente por dentro. Diego pensou em desistir, com honestidade e por completo, e então pensou em quem se magoaria se isso acontecesse.",
+     "pause": null,
+     "startSec": 226.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Strangers who had witnessed everything began sharing their own stories, and the mangrove channel felt briefly like a village.",
+     "pt": "Desconhecidos que tinham visto tudo começaram a contar as próprias histórias, e o canal do manguezal pareceu, por um instante, uma aldeia.",
+     "pause": null,
+     "startSec": 240.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The wedding began on time, and the shell stayed on the cake for luck. The crowd at the market moved around Diego like a river, and each face carried a story nobody else could see.",
+     "pt": "O casamento começou na hora, e a concha ficou no bolo para dar sorte. A multidão no mercado passava em volta de Diego como um rio, e cada rosto carregava uma história que ninguém mais podia ver.",
+     "pause": null,
+     "startSec": 247.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "\"Thank me by helping someone else,\" the helper said, refusing every attempt at repayment except that one. Wind moved through the trees above the mangrove channel, carrying the distant sound of traffic and a single hopeful song.",
+     "pt": "\"Me agradeça ajudando outra pessoa\", disse a pessoa que ajudava, recusando qualquer tentativa de pagamento, menos essa. O vento passava pelas árvores acima do canal do manguezal, trazendo o som distante do trânsito e uma única canção cheia de esperança.",
+     "pause": null,
+     "startSec": 259.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That evening, Diego told the story at the kitchen table, and nobody reached for a phone until it was finished. Diego had practiced being invisible for years, but invisibility, it turns out, is also a kind of hunger.",
+     "pt": "Naquela noite, Diego contou a história à mesa da cozinha, e ninguém pegou o celular até ele terminar. Diego tinha praticado ser invisível por anos, mas a invisibilidade, no fim das contas, também é um tipo de fome.",
+     "pause": null,
+     "startSec": 275.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Now Diego runs a free Monday kayak ride for anyone whose big day needs saving. Keys jingled, a shop bell rang, and a new day officially began whether anyone felt ready or not.",
+     "pt": "Agora Diego oferece um passeio de caiaque grátis às segundas-feiras para qualquer pessoa cujo grande dia precise ser salvo. Chaves tilintaram, o sino de uma loja tocou, e um novo dia começou oficialmente, estivesse alguém pronto ou não.",
+     "pause": null,
+     "startSec": 290
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word traveled the way good news travels in Florida: slowly at first, then everywhere at once. What Diego wanted was simple to say and difficult to do, which is true of most things worth doing.",
+     "pt": "A notícia correu do jeito que as boas notícias correm na Flórida: devagar no começo, depois por toda parte ao mesmo tempo. O que Diego queria era simples de dizer e difícil de fazer, o que é verdade para a maioria das coisas que valem a pena.",
+     "pause": null,
+     "startSec": 301.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Now Diego tells newcomers the same thing the helper once said: tell me what happened, and do not carry it alone. The morning light fell across the mangrove channel, and for the first time in weeks, Diego did not feel alone with the problem.",
+     "pt": "Agora Diego diz aos recém-chegados o mesmo que ouviu um dia de quem ajudou: \"Conte o que aconteceu, e não carregue isso sozinho\". A luz da manhã caía sobre o canal do manguezal e, pela primeira vez em semanas, Diego não se sentiu sozinho com o problema.",
+     "pause": null,
+     "startSec": 316.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, thousands of people passed the mangrove channel that Monday. One stopped. That was the whole difference.",
+     "pt": "Na Flórida, milhares de pessoas passaram pelo canal do manguezal naquela segunda-feira. Uma pessoa parou. Essa foi toda a diferença.",
+     "pause": null,
+     "startSec": 332
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 339.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: kayak. A narrow boat moved with a double paddle.",
+     "pt": "Palavra 1: kayak (caiaque). Um barco estreito movido com um remo de duas pás.",
+     "pause": null,
+     "startSec": 347.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The kayak crossed the channel. You can say it.",
+     "pt": "O caiaque atravessou o canal. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 352.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: mangrove. A tree that grows in salty coastal water.",
+     "pt": "Palavra 2: mangrove (mangue). Uma árvore que cresce na água salgada da costa.",
+     "pause": null,
+     "startSec": 359
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Mangroves lined the quiet channel. Keep speaking, friend.",
+     "pt": "Os mangues margeavam o canal tranquilo. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 364.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: mainland. The large land, not an island.",
+     "pt": "Palavra 3: mainland (continente). A terra grande, não uma ilha.",
+     "pause": null,
+     "startSec": 373.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The cake waited on the mainland. English grows daily.",
+     "pt": "O bolo esperava no continente. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 378.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: tide. The rise and fall of the sea.",
+     "pt": "Palavra 4: tide (maré). A subida e a descida do mar.",
+     "pause": null,
+     "startSec": 388
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "They crossed at slack tide. Say it proudly.",
+     "pt": "Eles atravessaram na maré parada. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 392.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: paddle. To move a small boat with a paddle.",
+     "pt": "Palavra 5: paddle (remar). Mover um barco pequeno com um remo.",
+     "pause": null,
+     "startSec": 399.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Diego paddled slowly and carefully. Your voice matters.",
+     "pt": "Diego remou devagar e com cuidado. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 404.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: frosting. Sweet cream on top of a cake.",
+     "pt": "Palavra 6: frosting (cobertura). Creme doce em cima de um bolo.",
+     "pause": null,
+     "startSec": 415.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "A shell sat on the frosting. Practice makes progress.",
+     "pt": "Havia uma concha na cobertura. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 420.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: dock. A platform where boats stop.",
+     "pt": "Palavra 7: dock (cais). Uma plataforma onde os barcos param.",
+     "pause": null,
+     "startSec": 428.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Guests cheered from the dock. Monday is yours.",
+     "pt": "Os convidados comemoraram no cais. A segunda-feira é sua.",
+     "pause": "repeat",
+     "startSec": 433.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Florida. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia da Flórida. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 441.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: the Gulf side. It is the west coast of Florida. Use it when you talk about west Florida beaches. Do not use it for the Atlantic side.",
+     "pt": "Na Flórida, as pessoas dizem: the Gulf side. É a costa oeste da Flórida. Use quando falar das praias do oeste da Flórida. Não use para o lado do Atlântico.",
+     "pause": null,
+     "startSec": 448.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We swim on the Gulf side. You can say it.",
+     "pt": "Nós nadamos do lado do Golfo. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 459.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Florida, people say: cafecito. It is strong sweet Cuban coffee in tiny cups. Use it when you drink coffee in Miami. Do not use it for a glass of milk.",
+     "pt": "Na Flórida, as pessoas dizem: cafecito. É café cubano forte e doce em xícaras pequeninas. Use quando beber café em Miami. Não use para um copo de leite.",
+     "pause": null,
+     "startSec": 465.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Abuela makes cafecito for us. Keep speaking, friend.",
+     "pt": "A abuela faz cafecito para nós. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 476.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: the Keys. They are islands south of Florida. Use it when you talk about south Florida islands. Do not use it for keys to your door.",
+     "pt": "Na Flórida, as pessoas dizem: the Keys. São ilhas ao sul da Flórida. Use quando falar das ilhas do sul da Flórida. Não use para as chaves da sua porta.",
+     "pause": null,
+     "startSec": 484.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We drive to the Keys. English grows daily.",
+     "pt": "Nós vamos de carro até as Keys. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 495.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Florida, people say: the Everglades. It is the huge wetland in southern Florida. Use it when you talk about wild Florida. Do not use it for a city park.",
+     "pt": "Na Flórida, as pessoas dizem: the Everglades. É a enorme área alagada do sul da Flórida. Use quando falar da Flórida selvagem. Não use para um parque da cidade.",
+     "pause": null,
+     "startSec": 503.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Birds fly over the Everglades. Say it proudly.",
+     "pt": "Os pássaros voam sobre os Everglades. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 515.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Florida, people say: the Sunshine State. It is a loving nickname for Florida. Use it when you talk about Florida happily. Do not use it for a snowy state.",
+     "pt": "Na Flórida, as pessoas dizem: the Sunshine State. É um apelido carinhoso da Flórida. Use quando falar da Flórida com alegria. Não use para um estado com neve.",
+     "pause": null,
+     "startSec": 523.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "We live in the Sunshine State. Your voice matters.",
+     "pt": "Nós moramos no \"Sunshine State\", o estado do sol. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 535.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: Must and have to. Must and have to show obligation. You must listen carefully. She has to leave early. They do not mean the same in every situation, but both show necessity.",
+     "pt": "Gramática rápida: \"must\" e \"have to\". \"Must\" e \"have to\" mostram obrigação. Você precisa ouvir com atenção. Ela tem que sair cedo. Eles não significam a mesma coisa em todas as situações, mas os dois mostram necessidade.",
+     "pause": null,
+     "startSec": 543
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You must believe in yourself. You can say it.",
+     "pt": "Você precisa acreditar em si mesmo. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 556.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She has to work on Monday. Keep speaking, friend.",
+     "pt": "Ela tem que trabalhar na segunda-feira. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 563.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "We must take care of each other. English grows daily.",
+     "pt": "Nós precisamos cuidar uns dos outros. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 570.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Say it: She blank to leave now. Has or have?",
+     "pt": "Sua vez. Diga: \"She blank to leave now\". \"Has\" ou \"have\"?",
+     "pause": "answer",
+     "startSec": 578.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: She has to leave now.",
+     "pt": "A resposta é: \"She has to leave now.\" (Ela tem que sair agora.)",
+     "pause": null,
+     "startSec": 588.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 592.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Morning, Diego. You look like Monday already tested you.",
+     "pt": "Bom dia, Diego. Parece que a segunda-feira já testou você.",
+     "pause": null,
+     "startSec": 599.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It did, but somebody stopped to help me.",
+     "pt": "Testou, mas alguém parou para me ajudar.",
+     "pause": null,
+     "startSec": 604
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That can change a whole week, can't it?",
+     "pt": "Isso pode mudar uma semana inteira, não é?",
+     "pause": null,
+     "startSec": 607.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It changed more than my week, honestly.",
+     "pt": "Mudou mais do que a minha semana, sinceramente.",
+     "pause": null,
+     "startSec": 610.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Then pass it on when you can.",
+     "pt": "Então passe adiante quando puder.",
+     "pause": null,
+     "startSec": 613.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "How long have you been coming to the mangrove channel?",
+     "pt": "Há quanto tempo você vem ao canal do manguezal?",
+     "pause": null,
+     "startSec": 616.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For years, but today felt completely different.",
+     "pt": "Há anos, mas hoje foi completamente diferente.",
+     "pause": null,
+     "startSec": 619.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Florida surprises you when you least expect it.",
+     "pt": "A Flórida surpreende você quando menos se espera.",
+     "pause": null,
+     "startSec": 624
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Especially on Mondays, apparently.",
+     "pt": "Principalmente às segundas-feiras, pelo visto.",
+     "pause": null,
+     "startSec": 627.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Especially on Mondays.",
+     "pt": "Principalmente às segundas-feiras.",
+     "pause": null,
+     "startSec": 630.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What will you do differently next week?",
+     "pt": "O que você vai fazer de diferente na próxima semana?",
+     "pause": null,
+     "startSec": 633.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "I am going to help someone before they ask.",
+     "pt": "Vou ajudar alguém antes que a pessoa peça.",
+     "pause": null,
+     "startSec": 636.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a serious Monday resolution.",
+     "pt": "Essa é uma resolução de segunda-feira bem séria.",
+     "pause": null,
+     "startSec": 640.5
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Small, but serious. Like today was.",
+     "pt": "Pequena, mas séria. Como hoje foi.",
+     "pause": null,
+     "startSec": 644.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Small and serious wins every time.",
+     "pt": "Pequeno e sério vence sempre.",
+     "pause": null,
+     "startSec": 647.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 651.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A glass bird wanted to cross the river to sing at a wedding.",
+     "pt": "Um pássaro de vidro queria atravessar o rio para cantar num casamento.",
+     "pause": null,
+     "startSec": 657.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Every boat seemed too rough for its thin wings.",
+     "pt": "Todo barco parecia bruto demais para as suas asas finas.",
+     "pause": null,
+     "startSec": 662.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "An old turtle said, climb on my shell, and we will go slowly.",
+     "pt": "Uma velha tartaruga disse: \"Suba no meu casco, e nós vamos devagar\".",
+     "pause": null,
+     "startSec": 666.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The river was wide, but the turtle never hurried.",
+     "pt": "O rio era largo, mas a tartaruga nunca teve pressa.",
+     "pause": null,
+     "startSec": 671.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "At sunset, the glass bird sang, unbroken.",
+     "pt": "Ao pôr do sol, o pássaro de vidro cantou, inteiro.",
+     "pause": null,
+     "startSec": 675.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Fragile things survive when someone goes slowly.",
+     "pt": "As coisas frágeis sobrevivem quando alguém vai devagar.",
+     "pause": null,
+     "startSec": 679.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Calm is also a kind of strength.",
+     "pt": "A calma também é um tipo de força.",
+     "pause": null,
+     "startSec": 683.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Friends arrived with food, with time, with the simple gift of staying when leaving would have been simpler.",
+     "pt": "Amigos chegaram com comida, com tempo, com o simples presente de ficar quando ir embora teria sido mais fácil.",
+     "pause": null,
+     "startSec": 687
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Slowly, the way dawn arrives, what had been private endurance became public encouragement for everyone watching.",
+     "pt": "Aos poucos, do jeito que o amanhecer chega, o que era resistência particular virou encorajamento público para todos que assistiam.",
+     "pause": null,
+     "startSec": 693.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The lesson was never that suffering is good; the lesson was that nobody should have to carry it alone.",
+     "pt": "A lição nunca foi que sofrer é bom; a lição foi que ninguém deveria ter que carregar isso sozinho.",
+     "pause": null,
+     "startSec": 702.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "And so the smallest act, done on an ordinary Monday, outlived every grand speech made that year.",
+     "pt": "E assim o menor dos gestos, feito numa segunda-feira comum, durou mais do que todos os grandes discursos daquele ano.",
+     "pause": null,
+     "startSec": 709
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Remember: slow paddles and calm hearts can carry fragile things. Carry it into your Monday, friend.",
+     "pt": "Lembre-se: remadas lentas e corações calmos conseguem levar coisas frágeis. Leve isso para a sua segunda-feira, meu amigo.",
+     "pause": "repeat",
+     "startSec": 716.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 732.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Go slowly with fragile things today, including people.",
+     "pt": "Vá devagar com as coisas frágeis hoje, inclusive com as pessoas.",
+     "pause": null,
+     "startSec": 742.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 747.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 753.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 764.3
+    }
+   ]
+  },
+  {
+   "pdfTitle": "Viral The Umbrella Library at Eastern Market",
+   "audio": "Elementary-Viral-The-Umbrella-Library-at-Eastern-Market.mp3",
+   "audioDurationSec": 771.17,
+   "syncProof": {
+    "sha256": "c9fc69d19340d851232f33f68f4065d98f60f251d65b6ef0d7bd4d7057beb455",
+    "checkedLines": 94,
+    "earliestSec": 0,
+    "latestSec": 0.09000000000003183
+   },
+   "lines": [
+    {
+     "speaker": "Professor Denny",
+     "en": "It rained every Monday in Washington, and her customers arrived soaked. So a baker started lending umbrellas like books.",
+     "pt": "Chovia toda segunda-feira em Washington, e os clientes dela chegavam encharcados. Então uma padeira começou a emprestar guarda-chuvas como se fossem livros.",
+     "pause": null,
+     "startSec": 0.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You are listening to Professor Denny English Radio. This is the Elementary hour, A two, Week 1 top-up, Monday viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Umbrella Library at Eastern Market, from Washington DC.",
+     "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Elementar, A2, Semana 1, radionovela viral extra de segunda-feira. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"A biblioteca de guarda-chuvas do Eastern Market\", de Washington, D.C.",
+     "pause": null,
+     "startSec": 8.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 27.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, an umbrella library at Eastern Market proves that trust usually comes back.",
+     "pt": "Em Washington, D.C., uma biblioteca de guarda-chuvas no Eastern Market prova que a confiança geralmente volta.",
+     "pause": null,
+     "startSec": 33.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Listen to the story first. Feel it. Then we learn the words together.",
+     "pt": "Primeiro, ouça a história. Sinta a história. Depois aprendemos as palavras juntos.",
+     "pause": null,
+     "startSec": 40.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Monday began badly for Priya, a market baker in Washington DC, and by eight o'clock the whole week already felt lost. A phone buzzed in a pocket, a bicycle bell rang, and the city seemed to be asking for an answer.",
+     "pt": "A segunda-feira começou mal para Priya, uma padeira do mercado em Washington, D.C., e às oito horas a semana inteira já parecia perdida. Um celular vibrou num bolso, a campainha de uma bicicleta tocou, e a cidade parecia pedir uma resposta.",
+     "pause": null,
+     "startSec": 45.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Every rainy Monday, Priya watched customers arrive at Eastern Market soaked, late, and close to tears, because the Metro exit offered no shelter at all.",
+     "pt": "Toda segunda-feira de chuva, Priya via os clientes chegarem ao Eastern Market encharcados, atrasados e quase chorando, porque a saída do metrô não oferecia nenhum abrigo.",
+     "pause": null,
+     "startSec": 61.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "At Eastern Market, Priya stared at the blue umbrella and tried not to cry in front of strangers hurrying to work. Priya thought about quitting, honestly and completely, and then thought about who would be hurt if that happened.",
+     "pt": "No Eastern Market, Priya olhava fixo para o guarda-chuva azul e tentava não chorar na frente de desconhecidos que corriam para o trabalho. Priya pensou em desistir, com honestidade e por completo, e então pensou em quem se magoaria se isso acontecesse.",
+     "pause": null,
+     "startSec": 71.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "That was when Mr. Alvarez, a retired librarian who bought bread from her every week, appeared, noticed everything, and chose not to walk past.",
+     "pt": "Foi então que o Sr. Alvarez, um bibliotecário aposentado que comprava pão dela toda semana, apareceu, percebeu tudo e escolheu não passar direto.",
+     "pause": null,
+     "startSec": 85.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "\"Tell me what happened,\" the helper said, in the calm voice of someone who had survived worse Mondays. The crowd at the market moved around Priya like a river, and each face carried a story nobody else could see.",
+     "pt": "\"Me conte o que aconteceu\", disse a pessoa que ajudava, com a voz calma de quem já sobreviveu a segundas-feiras piores. A multidão no mercado passava em volta de Priya como um rio, e cada rosto carregava uma história que ninguém mais podia ver.",
+     "pause": null,
+     "startSec": 96.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Priya worried that nobody would return an umbrella when the rain kept falling. Wind moved through the trees above Eastern Market, carrying the distant sound of traffic and a single hopeful song.",
+     "pt": "Priya temia que ninguém devolvesse um guarda-chuva enquanto a chuva continuasse caindo. O vento passava pelas árvores acima do Eastern Market, trazendo o som distante do trânsito e uma única canção cheia de esperança.",
+     "pause": null,
+     "startSec": 109.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "He suggested lending umbrellas the way libraries lend books, with a name card tied to every handle. Priya had practiced being invisible for years, but invisibility, it turns out, is also a kind of hunger.",
+     "pt": "Ele sugeriu emprestar guarda-chuvas do jeito que as bibliotecas emprestam livros, com um cartão de nome amarrado em cada cabo. Priya tinha praticado ser invisível por anos, mas a invisibilidade, no fim das contas, também é um tipo de fome.",
+     "pause": null,
+     "startSec": 122
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For the first time that morning, Priya laughed, surprised by how quickly despair can turn into a plan. Keys jingled, a shop bell rang, and a new day officially began whether anyone felt ready or not.",
+     "pt": "Pela primeira vez naquela manhã, Priya riu, surpresa com a rapidez com que o desespero pode virar um plano. Chaves tilintaram, o sino de uma loja tocou, e um novo dia começou oficialmente, estivesse alguém pronto ou não.",
+     "pause": null,
+     "startSec": 136.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Then the plan met reality: delays, doubts, and the old fear that asking for help makes you a burden. What Priya wanted was simple to say and difficult to do, which is true of most things worth doing.",
+     "pt": "Então o plano encontrou a realidade: atrasos, dúvidas e o velho medo de que pedir ajuda faz de você um peso. O que Priya queria era simples de dizer e difícil de fazer, o que é verdade para a maioria das coisas que valem a pena.",
+     "pause": null,
+     "startSec": 149.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She decided to trust strangers first and count the umbrellas later. The morning light fell across Eastern Market, and for the first time in weeks, Priya did not feel alone with the problem.",
+     "pt": "Ela decidiu confiar nos desconhecidos primeiro e contar os guarda-chuvas depois. A luz da manhã caía sobre o Eastern Market e, pela primeira vez em semanas, Priya não se sentiu sozinha com o problema.",
+     "pause": null,
+     "startSec": 164.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "They worked through the morning together, step by step, while the city rushed around Eastern Market like a river around a stone.",
+     "pt": "Eles trabalharam juntos a manhã toda, passo a passo, enquanto a cidade corria em volta do Eastern Market como um rio em volta de uma pedra.",
+     "pause": null,
+     "startSec": 176.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Other stall owners added gloves, scarves, and a kettle of free tea for rainy Mondays. Priya remembered every small failure, but also every person who had once believed without being asked.",
+     "pt": "Os donos das outras barracas acrescentaram luvas, cachecóis e uma chaleira de chá grátis para as segundas-feiras de chuva. Priya se lembrou de cada pequeno fracasso, mas também de cada pessoa que um dia acreditou sem que ninguém pedisse.",
+     "pause": null,
+     "startSec": 184.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Just when success seemed certain, one last obstacle appeared, the kind that tests whether hope was real or merely convenient.",
+     "pt": "Bem quando o sucesso parecia certo, surgiu um último obstáculo, do tipo que testa se a esperança era real ou apenas conveniente.",
+     "pause": null,
+     "startSec": 197.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Within a month, forty umbrellas circulated through the market, and almost every single one came back, sometimes with a thank-you note.",
+     "pt": "Em um mês, quarenta guarda-chuvas circulavam pelo mercado, e quase todos voltavam, às vezes com um bilhete de agradecimento.",
+     "pause": null,
+     "startSec": 207
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Priya stood in the sudden quiet afterward, understanding that the day had changed something permanent inside. Priya looked at the blue umbrella and understood that objects carry memories, but people decide what those memories mean.",
+     "pt": "Priya ficou parada no silêncio repentino depois de tudo, entendendo que o dia tinha mudado algo permanente por dentro. Priya olhou para o guarda-chuva azul e entendeu que os objetos carregam memórias, mas são as pessoas que decidem o que essas memórias significam.",
+     "pause": null,
+     "startSec": 215.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Strangers who had witnessed everything began sharing their own stories, and Eastern Market felt briefly like a village. A phone buzzed in a pocket, a bicycle bell rang, and the city seemed to be asking for an answer.",
+     "pt": "Desconhecidos que tinham visto tudo começaram a contar as próprias histórias, e o Eastern Market pareceu, por um instante, uma aldeia. Um celular vibrou num bolso, a campainha de uma bicicleta tocou, e a cidade parecia pedir uma resposta.",
+     "pause": null,
+     "startSec": 230.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Priya's stall became the market's unofficial lost-and-found for kindness. Rain had washed the pavement clean, and reflections of shop lights trembled in every shallow puddle.",
+     "pt": "A barraca de Priya virou o \"achados e perdidos\" não oficial da gentileza no mercado. A chuva tinha lavado a calçada, e os reflexos das luzes das lojas tremiam em cada poça rasa.",
+     "pause": null,
+     "startSec": 243.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "\"Thank me by helping someone else,\" the helper said, refusing every attempt at repayment except that one. Priya thought about quitting, honestly and completely, and then thought about who would be hurt if that happened.",
+     "pt": "\"Me agradeça ajudando outra pessoa\", disse a pessoa que ajudava, recusando qualquer tentativa de pagamento, menos essa. Priya pensou em desistir, com honestidade e por completo, e então pensou em quem se magoaria se isso acontecesse.",
+     "pause": null,
+     "startSec": 255.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That evening, Priya told the story at the kitchen table, and nobody reached for a phone until it was finished. From the kitchen came the sound of dishes and low laughter, the ordinary music of people taking care of each other.",
+     "pt": "Naquela noite, Priya contou a história à mesa da cozinha, e ninguém pegou o celular até ela terminar. Da cozinha vinha o som de louça e risadas baixas, a música comum de pessoas cuidando umas das outras.",
+     "pause": null,
+     "startSec": 269.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Now every Monday, rain or shine, the umbrella library opens before the bread does. The crowd at the market moved around Priya like a river, and each face carried a story nobody else could see.",
+     "pt": "Agora, toda segunda-feira, com chuva ou com sol, a biblioteca de guarda-chuvas abre antes do pão. A multidão no mercado passava em volta de Priya como um rio, e cada rosto carregava uma história que ninguém mais podia ver.",
+     "pause": null,
+     "startSec": 284.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word traveled the way good news travels in Washington DC: slowly at first, then everywhere at once. Wind moved through the trees above Eastern Market, carrying the distant sound of traffic and a single hopeful song.",
+     "pt": "A notícia correu do jeito que as boas notícias correm em Washington, D.C.: devagar no começo, depois por toda parte ao mesmo tempo. O vento passava pelas árvores acima do Eastern Market, trazendo o som distante do trânsito e uma única canção cheia de esperança.",
+     "pause": null,
+     "startSec": 296.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Now Priya tells newcomers the same thing the helper once said: tell me what happened, and do not carry it alone. Priya had practiced being invisible for years, but invisibility, it turns out, is also a kind of hunger.",
+     "pt": "Agora Priya diz aos recém-chegados o mesmo que ouviu um dia de quem ajudou: \"Conte o que aconteceu, e não carregue isso sozinho\". Priya tinha praticado ser invisível por anos, mas a invisibilidade, no fim das contas, também é um tipo de fome.",
+     "pause": null,
+     "startSec": 310.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, thousands of people passed Eastern Market that Monday. One stopped. That was the whole difference. Keys jingled, a shop bell rang, and a new day officially began whether anyone felt ready or not.",
+     "pt": "Em Washington, D.C., milhares de pessoas passaram pelo Eastern Market naquela segunda-feira. Uma pessoa parou. Essa foi toda a diferença. Chaves tilintaram, o sino de uma loja tocou, e um novo dia começou oficialmente, estivesse alguém pronto ou não.",
+     "pause": null,
+     "startSec": 325.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+     "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+     "pause": null,
+     "startSec": 340.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 1: soaked. Completely wet from rain.",
+     "pt": "Palavra 1: soaked (encharcado). Completamente molhado de chuva.",
+     "pause": null,
+     "startSec": 348
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Customers arrived soaked and cold. You can say it.",
+     "pt": "Os clientes chegaram encharcados e com frio. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 352.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 2: shelter. A place that protects you from weather.",
+     "pt": "Palavra 2: shelter (abrigo). Um lugar que protege você do tempo.",
+     "pause": null,
+     "startSec": 359.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The exit offered no shelter. Keep speaking, friend.",
+     "pt": "A saída não oferecia abrigo. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 364.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 3: lend. To give something for a short time.",
+     "pt": "Palavra 3: lend (emprestar). Dar uma coisa por pouco tempo.",
+     "pause": null,
+     "startSec": 371.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Libraries lend books to readers. English grows daily.",
+     "pt": "As bibliotecas emprestam livros aos leitores. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 376.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 4: handle. The part you hold in your hand.",
+     "pt": "Palavra 4: handle (cabo). A parte que você segura com a mão.",
+     "pause": null,
+     "startSec": 384.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "A card hung from the handle. Say it proudly.",
+     "pt": "Um cartão pendia do cabo. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 388.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 5: trust. To believe someone will do the right thing.",
+     "pt": "Palavra 5: trust (confiar). Acreditar que alguém vai fazer a coisa certa.",
+     "pause": null,
+     "startSec": 395.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "She decided to trust strangers. Your voice matters.",
+     "pt": "Ela decidiu confiar em desconhecidos. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 400.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Word 6: circulate. To move around among many people.",
+     "pt": "Palavra 6: circulate (circular). Passar de uma pessoa para outra, entre muitas pessoas.",
+     "pause": null,
+     "startSec": 408.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Umbrellas circulated through the market. Practice makes progress.",
+     "pt": "Os guarda-chuvas circulavam pelo mercado. A prática traz progresso.",
+     "pause": "repeat",
+     "startSec": 413.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Word 7: unofficial. Not formal, but real in practice.",
+     "pt": "Palavra 7: unofficial (não oficial). Que não é formal, mas é real na prática.",
+     "pause": null,
+     "startSec": 421.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "It became an unofficial library. Monday is yours.",
+     "pt": "Virou uma biblioteca não oficial. A segunda-feira é sua.",
+     "pause": "repeat",
+     "startSec": 427
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, daily common expressions from Washington DC. Real expressions, explained, with when to use them.",
+     "pt": "Agora, expressões comuns do dia a dia de Washington, D.C. Expressões de verdade, explicadas, e quando usá-las.",
+     "pause": null,
+     "startSec": 436.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: Capitol Hill. It is the neighborhood around the Capitol building. Use it when you visit that part of DC. Do not use it for a farm far away.",
+     "pt": "Em Washington, D.C., as pessoas dizem: Capitol Hill. É o bairro em volta do prédio do Capitólio. Use quando visitar essa parte de D.C. Não use para uma fazenda distante.",
+     "pause": null,
+     "startSec": 444
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "My friend lives on Capitol Hill. You can say it.",
+     "pt": "O meu amigo mora em Capitol Hill. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 456.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: inside the Beltway. It means DC government and politics culture. Use it when you talk about DC politics. Do not use it for a belt on your pants.",
+     "pt": "Em Washington, D.C., as pessoas dizem: inside the Beltway. Significa a cultura do governo e da política de Washington. Use quando falar da política de D.C. Não use para um cinto na sua calça.",
+     "pause": null,
+     "startSec": 463.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "News moves fast inside the Beltway. Keep speaking, friend.",
+     "pt": "As notícias correm rápido dentro do Beltway. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 476.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: U Street. It is a famous DC street with music and food. Use it when you visit that part of DC. Do not use it for a quiet beach road.",
+     "pt": "Em Washington, D.C., as pessoas dizem: U Street. É uma rua famosa de Washington com música e comida. Use quando visitar essa parte de D.C. Não use para uma estrada de praia tranquila.",
+     "pause": null,
+     "startSec": 485.3
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Music plays on U Street. English grows daily.",
+     "pt": "A música toca na U Street. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 498.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "In Washington DC, people say: Eastern Market. It is a famous old food market in DC. Use it when you shop for food in DC. Do not use it for a train station.",
+     "pt": "Em Washington, D.C., as pessoas dizem: Eastern Market. É um antigo e famoso mercado de comida em Washington. Use quando comprar comida em D.C. Não use para uma estação de trem.",
+     "pause": null,
+     "startSec": 506.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "We buy bread at Eastern Market. Say it proudly.",
+     "pt": "Nós compramos pão no Eastern Market. Diga com orgulho.",
+     "pause": "repeat",
+     "startSec": 517.9
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "In Washington DC, people say: the Potomac. It is the big river next to Washington DC. Use it when you talk about the river in DC. Do not use it for a kitchen sink.",
+     "pt": "Em Washington, D.C., as pessoas dizem: the Potomac. É o grande rio ao lado de Washington, D.C. Use quando falar do rio em D.C. Não use para uma pia de cozinha.",
+     "pause": null,
+     "startSec": 525.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Boats move on the Potomac. Your voice matters.",
+     "pt": "Os barcos se movem no Potomac. A sua voz importa.",
+     "pause": "repeat",
+     "startSec": 538
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Brief grammar: Going to for plans. Going to shows a future plan. I am going to practice. She is going to help. We are going to start on Monday.",
+     "pt": "Gramática rápida: \"going to\" para planos. \"Going to\" mostra um plano futuro. Eu vou praticar. Ela vai ajudar. Nós vamos começar na segunda-feira.",
+     "pause": null,
+     "startSec": 546.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "I am going to practice tonight. You can say it.",
+     "pt": "Eu vou praticar hoje à noite. Você consegue dizer.",
+     "pause": "repeat",
+     "startSec": 557.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "She is going to help tomorrow. Keep speaking, friend.",
+     "pt": "Ela vai ajudar amanhã. Continue falando, meu amigo.",
+     "pause": "repeat",
+     "startSec": 564.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "We are going to begin again. English grows daily.",
+     "pt": "Nós vamos recomeçar. O inglês cresce todo dia.",
+     "pause": "repeat",
+     "startSec": 571.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Your turn. Say it: He blank going to study. Is or are?",
+     "pt": "Sua vez. Diga: \"He blank going to study\". \"Is\" ou \"are\"?",
+     "pause": "answer",
+     "startSec": 581.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "The answer is: He is going to study.",
+     "pt": "A resposta é: \"He is going to study.\" (Ele vai estudar.)",
+     "pause": null,
+     "startSec": 592.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+     "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+     "pause": null,
+     "startSec": 595.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Morning, Priya. You look like Monday already tested you.",
+     "pt": "Bom dia, Priya. Parece que a segunda-feira já testou você.",
+     "pause": null,
+     "startSec": 603.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It did, but somebody stopped to help me.",
+     "pt": "Testou, mas alguém parou para me ajudar.",
+     "pause": null,
+     "startSec": 607.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That can change a whole week, can't it?",
+     "pt": "Isso pode mudar uma semana inteira, não é?",
+     "pause": null,
+     "startSec": 611
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "It changed more than my week, honestly.",
+     "pt": "Mudou mais do que a minha semana, sinceramente.",
+     "pause": null,
+     "startSec": 614.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Then pass it on when you can.",
+     "pt": "Então passe adiante quando puder.",
+     "pause": null,
+     "startSec": 617.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "How long have you been coming to Eastern Market?",
+     "pt": "Há quanto tempo você vem ao Eastern Market?",
+     "pause": null,
+     "startSec": 620
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "For years, but today felt completely different.",
+     "pt": "Há anos, mas hoje foi completamente diferente.",
+     "pause": null,
+     "startSec": 623.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Washington DC surprises you when you least expect it.",
+     "pt": "Washington, D.C. surpreende você quando menos se espera.",
+     "pause": null,
+     "startSec": 627.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Especially on Mondays, apparently.",
+     "pt": "Principalmente às segundas-feiras, pelo visto.",
+     "pause": null,
+     "startSec": 632.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Especially on Mondays.",
+     "pt": "Principalmente às segundas-feiras.",
+     "pause": null,
+     "startSec": 635.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "What will you do differently next week?",
+     "pt": "O que você vai fazer de diferente na próxima semana?",
+     "pause": null,
+     "startSec": 637.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "I am going to help someone before they ask.",
+     "pt": "Vou ajudar alguém antes que a pessoa peça.",
+     "pause": null,
+     "startSec": 641
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "That is a serious Monday resolution.",
+     "pt": "Essa é uma resolução de segunda-feira bem séria.",
+     "pause": null,
+     "startSec": 644.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Small, but serious. Like today was.",
+     "pt": "Pequena, mas séria. Como hoje foi.",
+     "pause": null,
+     "startSec": 648.4
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Small and serious wins every time.",
+     "pt": "Pequeno e sério vence sempre.",
+     "pause": null,
+     "startSec": 652.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+     "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+     "pause": null,
+     "startSec": 655.7
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "A lighthouse lent its light to every ship, asking nothing in return.",
+     "pt": "Um farol emprestava a sua luz a todos os navios, sem pedir nada em troca.",
+     "pause": null,
+     "startSec": 661.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Some ships never thanked it; a few never even looked up.",
+     "pt": "Alguns navios nunca agradeceram; uns poucos nem olharam para cima.",
+     "pause": null,
+     "startSec": 667
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Still, every night, the light went out across the water.",
+     "pt": "Mesmo assim, toda noite, a luz se espalhava sobre a água.",
+     "pause": null,
+     "startSec": 671.6
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "One stormy evening, a small boat guided a lost ship home by that same light.",
+     "pt": "Numa noite de tempestade, um barquinho guiou um navio perdido para casa com essa mesma luz.",
+     "pause": null,
+     "startSec": 676.1
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The keeper smiled and trimmed the lamp.",
+     "pt": "O faroleiro sorriu e ajustou a lâmpada.",
+     "pause": null,
+     "startSec": 682.2
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "What we lend to the world has a way of returning.",
+     "pt": "O que emprestamos ao mundo tem um jeito de voltar.",
+     "pause": null,
+     "startSec": 685.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Trust is a library with no late fees.",
+     "pt": "A confiança é uma biblioteca sem multa por atraso.",
+     "pause": null,
+     "startSec": 689.7
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "There were days of doubt, of course, when giving up seemed not only easier but more reasonable.",
+     "pt": "Houve dias de dúvida, é claro, em que desistir parecia não só mais fácil, mas mais sensato.",
+     "pause": null,
+     "startSec": 693.5
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Friends arrived with food, with time, with the simple gift of staying when leaving would have been simpler.",
+     "pt": "Amigos chegaram com comida, com tempo, com o simples presente de ficar quando ir embora teria sido mais fácil.",
+     "pause": null,
+     "startSec": 699.8
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Slowly, the way dawn arrives, what had been private endurance became public encouragement for everyone watching.",
+     "pt": "Aos poucos, do jeito que o amanhecer chega, o que era resistência particular virou encorajamento público para todos que assistiam.",
+     "pause": null,
+     "startSec": 707.2
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "The lesson was never that suffering is good; the lesson was that nobody should have to carry it alone.",
+     "pt": "A lição nunca foi que sofrer é bom; a lição foi que ninguém deveria ter que carregar isso sozinho.",
+     "pause": null,
+     "startSec": 715.1
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Remember: trust, lent freely, usually comes back with interest. Carry it into your Monday, friend.",
+     "pt": "Lembre-se: a confiança, emprestada de graça, geralmente volta com juros. Leve isso para a sua segunda-feira, meu amigo.",
+     "pause": "repeat",
+     "startSec": 721.9
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+     "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+     "pause": null,
+     "startSec": 736.6
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Lend your trust first today. Count later.",
+     "pt": "Empreste primeiro a sua confiança hoje. Conte depois.",
+     "pause": null,
+     "startSec": 747.3
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+     "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+     "pause": null,
+     "startSec": 750.8
+    },
+    {
+     "speaker": "Professor Denny",
+     "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+     "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+     "pause": null,
+     "startSec": 757.4
+    },
+    {
+     "speaker": "Teacher Anna",
+     "en": "Bye-bye, everyone. Keep speaking English every day!",
+     "pt": "Tchau, pessoal. Continuem falando inglês todos os dias!",
+     "pause": null,
+     "startSec": 767.8
+    }
+   ]
   }
  ]
 }

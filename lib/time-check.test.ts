@@ -40,7 +40,7 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
   const week = [0, 1, 2, 3, 4, 5, 6].map((d) => airedDay(lib, MON + d));
 
   it("airs exactly at every :00 and :30, 48 times a day, all week with the real lesson lengths", () => {
-    expect(LESSONS).toHaveLength(420);
+    expect(LESSONS).toHaveLength(430);
     for (const day of week) {
       const checks = day.filter((s) => s.kind === "time");
       expect(checks.map((s) => s.startSec)).toEqual(Array.from({ length: 48 }, (_, i) => i * HALF_HOUR_SEC));
