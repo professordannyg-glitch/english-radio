@@ -56,6 +56,11 @@ async function main() {
     if (mine.length) for (const d of WEEKDAYS) log(`  ${WEEKDAY_SHORT[d]} minutes: ${LEVELS.map((l) => `${l} ${totalMinutes(r.cells.find((c) => c.weekday === d && c.level === l)!.haveSec)}`).join(", ")}`);
     if (mine.length) for (const d of WEEKDAYS) log(`  ${WEEKDAY_SHORT[d]}: ${LEVELS.map((l) => `${l} ${mine.filter((a) => a.level === l && dayFits(a, d)).length}`).join(", ")}`);
   }
+  // Lessons that still need a transcript, by title and length, so their scripts can be prepared for exactly these files.
+  for (const w of WEEKS) for (const d of WEEKDAYS) for (const l of LEVELS) {
+    const waiting = lessons.filter((a) => a.week === w && a.level === l && dayFits(a, d) && !has.has(a.id));
+    if (waiting.length) log(`Week ${w} ${WEEKDAY_SHORT[d]} ${l} without a transcript: ${waiting.map((a) => `${a.title} (${a.durationSec} s)`).join("; ")}`);
+  }
   const parked = lessons.filter((a) => a.week === null);
   log(`No week (kept, never airs): ${parked.length} lessons`);
   const misfiled = lessons.filter((a) => a.week !== null && LEVELS.some((l) => a.level !== l && a.title.toLowerCase().startsWith(`${l}-`)));
