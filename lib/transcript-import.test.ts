@@ -222,23 +222,25 @@ describe("script files per week (CLAUDE.md §19)", () => {
   });
 });
 
-/** Week 2's files: imported before the week starts (22 Dec 2026), top-ups added 23 Dec 2026. */
-const WEEK_2 = readdirSync("data/transcripts")
-  .filter((f) => f.startsWith("week-2-"))
-  .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
+/** Later weeks' files, imported before the week starts. Top-ups: extra lessons per day (Beginner, Elementary, Intermediate, Advanced) that bring it to 180 minutes. */
+const PREPARED: { week: 2 | 3; lessons: number; topUps: Record<string, number[]> }[] = [
+  { week: 2, lessons: 563, topUps: { mon: [5, 4, 4, 4], tue: [6, 5, 5, 5], wed: [6, 5, 5, 4], thu: [6, 5, 5, 5], fri: [6, 5, 5, 5], sat: [6, 5, 5, 4], sun: [7, 6, 5, 5] } },
+  { week: 3, lessons: 420, topUps: {} },
+];
 
-describe("Week 2's scripts, prepared in advance", () => {
-  /** The first 15 of each day and level, plus the top-ups that bring every one to 180 minutes: Beginner, Elementary, Intermediate, Advanced. */
-  const TOP_UPS: Record<string, number[]> = { mon: [5, 4, 4, 4], tue: [6, 5, 5, 5], wed: [6, 5, 5, 4], thu: [6, 5, 5, 5], fri: [6, 5, 5, 5], sat: [6, 5, 5, 4], sun: [7, 6, 5, 5] };
+describe.each(PREPARED)("Week $week's scripts, prepared in advance", ({ week: WEEK, lessons: TOTAL, topUps: TOP_UPS }) => {
+  const files = readdirSync("data/transcripts")
+    .filter((f) => f.startsWith(`week-${WEEK}-`))
+    .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
 
-  it("has 28 files and 563 lessons (15 per day and level + 143 top-ups), no title twice", () => {
-    expect(WEEK_2.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(563);
-    expect(WEEK_2.map((f) => f.name).sort()).toEqual(Object.values(WEEKDAY_NAMES).flatMap((d) => LEVELS.map((l) => `week-2-${d}-${l}.json`)).sort());
-    for (const { name, file } of WEEK_2) {
+  it("has 28 files, at least 15 lessons per day and level, no title twice", () => {
+    expect(files.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(TOTAL);
+    expect(files.map((f) => f.name).sort()).toEqual(Object.values(WEEKDAY_NAMES).flatMap((d) => LEVELS.map((l) => `week-${WEEK}-${d}-${l}.json`)).sort());
+    for (const { name, file } of files) {
       expect(importFileErrors(file)).toEqual([]);
-      expect(name).toBe(`week-2-${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
-      expect(file.week).toBe(2);
-      const n = 15 + TOP_UPS[file.weekday]![LEVELS.indexOf(file.level)]!;
+      expect(name).toBe(`week-${WEEK}-${WEEKDAY_NAMES[file.weekday]}-${file.level}.json`);
+      expect(file.week).toBe(WEEK);
+      const n = 15 + (TOP_UPS[file.weekday]?.[LEVELS.indexOf(file.level)] ?? 0);
       expect(file.lessons).toHaveLength(n);
       expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(n);
       expect(new Set(file.lessons.map((l) => l.audio)).size).toBe(n);
@@ -246,16 +248,16 @@ describe("Week 2's scripts, prepared in advance", () => {
   });
 
   it("every day and level has at least 180 minutes, and every lesson's sync is proven", () => {
-    for (const { name, file } of WEEK_2) {
+    for (const { name, file } of files) {
       expect(file.lessons.reduce((n, l) => n + l.audioDurationSec!, 0), name).toBeGreaterThanOrEqual(180 * 60);
       for (const l of file.lessons) expect(syncProven(l, l.syncProof!.sha256), l.pdfTitle).toBe(true);
     }
   });
 
   it("every line is translated, and starts in order inside its audio", () => {
-    // One assertion for all 39 000 lines: an expect() per check takes longer than the test limit.
+    // One assertion for all 40 000 lines: an expect() per check takes longer than the test limit.
     const problems: string[] = [];
-    for (const l of WEEK_2.flatMap((f) => f.file.lessons)) {
+    for (const l of files.flatMap((f) => f.file.lessons)) {
       expect(l.lines.length).toBeGreaterThan(40);
       for (const [i, line] of l.lines.entries()) {
         const bad =
@@ -271,18 +273,18 @@ describe("Week 2's scripts, prepared in advance", () => {
     expect(problems).toEqual([]);
   });
 
-  it("matches each script to one Week 2 lesson only, keeps the measured times, and proves only the checked audio", () => {
-    const library: LibraryLesson[] = WEEK_2.flatMap(({ file }) =>
+  it("matches each script to one lesson of its week only, keeps the measured times, and proves only the checked audio", () => {
+    const library: LibraryLesson[] = files.flatMap(({ file }) =>
       file.lessons.flatMap((l, i) =>
-        ([1, 2] as const).map((week) => ({ ...lesson(`w${week}-${file.weekday}-${file.level}-${i}`, l.audio!.replace(/\.mp3$/, ""), dayBit(file.weekday), file.level), week })),
+        ([1, WEEK] as const).map((week) => ({ ...lesson(`w${week}-${file.weekday}-${file.level}-${i}`, l.audio!.replace(/\.mp3$/, ""), dayBit(file.weekday), file.level), week })),
       ),
     );
     const used = new Set<string>();
-    for (const { file } of WEEK_2) {
+    for (const { file } of files) {
       for (const r of matchLessons(file, library)) {
         if (r.status !== "matched") throw new Error(`${r.lesson.pdfTitle}: ${r.status}`);
         expect(r.method).toBe("exact");
-        expect(r.asset.week).toBe(2);
+        expect(r.asset.week).toBe(WEEK);
         used.add(r.asset.id);
         const t = importedTranscript(file, r.lesson, r.lesson.audioDurationSec!);
         if (!t.ok) throw new Error(`${r.lesson.pdfTitle}: ${t.error}`);
@@ -292,7 +294,7 @@ describe("Week 2's scripts, prepared in advance", () => {
         if (r.lesson.syncProof) expect(syncProven(r.lesson, r.lesson.syncProof.sha256)).toBe(true);
       }
     }
-    expect(used.size).toBe(563);
+    expect(used.size).toBe(TOTAL);
   });
 });
 

@@ -305,7 +305,7 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
       }
     }
     // Offered for an uploaded lesson whatever week and day it is filed under, but never part of a week's own import.
-    expect(readImportFiles({ week: 3, level: "beginner", days: ["mon"], specials: true }).map((f) => f.name)).toEqual(["christmas-day-beginner.json", "christmas-eve-beginner.json"]);
+    expect(readImportFiles({ week: 4, level: "beginner", days: ["mon"], specials: true }).map((f) => f.name)).toEqual(["christmas-day-beginner.json", "christmas-eve-beginner.json"]);
     expect(readImportFiles({ week: 1 }).some((f) => f.file.special)).toBe(false);
     expect(FILES.every((f) => weekOfFile(f.file) === 0 && weekOfFileName(f.name) === 0)).toBe(true);
   });
