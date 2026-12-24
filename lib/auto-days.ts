@@ -48,12 +48,10 @@ async function loadLibrary(): Promise<Library | null> {
 
 /** Raised when the programming rules change: a stored day with an older number is programmed again from the next hour.
  * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20),
- * 2 = special days (§22), 3 = a special never plays a lesson twice in one hour (only days from 25 December 2026 on
- * are programmed again for it; 24 December stays as it was). */
+ * 2 = special days (§22), 3 = a special never plays a lesson twice in one hour, 4 = strict rotation on special days and
+ * no quick repeat when a new round begins (§17, §22). Days before 24 December 2026 are never touched. */
 const RULES_KEY = "_rules";
-const RULES_VERSION = 3;
-const RULES_3_FROM_DAY = 358;
-const rulesNeeded = (dayIndex: number) => (dayIndex < RULES_3_FROM_DAY ? 2 : RULES_VERSION);
+const RULES_VERSION = 4;
 const withRules = (rotation: RotationState): RotationState => ({ ...rotation, [RULES_KEY]: { cycle: RULES_VERSION, played: [] } });
 const rulesOf = (rotation: unknown) => (rotation as RotationState | null)?.[RULES_KEY]?.cycle ?? 0;
 
@@ -116,7 +114,7 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
     .where(eq(schema.stationDays.dayIndex, dayIndex))
     .limit(1);
   const clock = dayClock(nowUTCms, serverEnv.station().epochUTCms);
-  if (existing && (rulesOf(existing.rotation) >= rulesNeeded(dayIndex) || dayIndex < clock.dayIndex)) return existing.templateId;
+  if (existing && (rulesOf(existing.rotation) >= RULES_VERSION || dayIndex < clock.dayIndex)) return existing.templateId;
   if (existing && dayIndex === clock.dayIndex) {
     // Today was programmed with older rules: the rest of it (from the next :00 or :30) follows the new ones.
     await replanAutoDays(nowUTCms, HALF_HOUR_SEC);

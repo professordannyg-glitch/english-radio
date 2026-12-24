@@ -526,6 +526,11 @@ export function cycleOrder(key: string, cycle: number, ids: readonly string[]): 
   return order;
 }
 
+/** Music instead of a lesson is accepted up to this long, to keep a lesson from coming back too soon. */
+const FILL_LOSS_SEC = 300;
+/** A new round should not open with lessons heard less than this long ago: first 11 hours (three of the level's hours), then 7 (two). */
+const REPEAT_GAPS_SEC = [11 * 3600, 7 * 3600] as const;
+
 /** A shuffle bag over one pool. Nothing repeats until the whole pool has played; then a new shuffled cycle. */
 export class ShuffleBag {
   private cycle: number;
@@ -586,20 +591,31 @@ export class ShuffleBag {
   }
 
   /** Unplayed items that together fill maxSec best (in cycle order), so a lesson ends as close as possible to :30 or the hour.
-   * Never starts a new cycle early: an empty list means nothing unplayed fits. */
-  takeBest(maxSec: number, avoid: string | null | ReadonlySet<string> = null): AssetInfo[] {
+   * Never starts a new cycle early: an empty list means nothing unplayed fits. `avoid` = sets of ids to leave out, the
+   * strictest first: a looser set is used only when the stricter one would leave FILL_LOSS_SEC more of the time empty. */
+  takeBest(maxSec: number, avoid: readonly ReadonlySet<string>[] = []): AssetInfo[] {
+    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
+    let best: AssetInfo[] = [];
+    for (const [i, leaveOut] of (avoid.length ? avoid : [new Set<string>()]).entries()) {
+      const fit = this.bestFit(maxSec, leaveOut);
+      if (i === 0 || (fit.length > 0 && best.length === 0) || (i < avoid.length - 1 && length(fit) > length(best) + FILL_LOSS_SEC)) best = fit;
+      if (best.length > 0 && maxSec - length(best) <= FILL_LOSS_SEC) break; // nothing looser could fill it much better
+    }
+    for (const item of best) this.mark(item.id);
+    return best;
+  }
+
+  private bestFit(maxSec: number, leaveOut: ReadonlySet<string>): AssetInfo[] {
     const room = Math.floor(maxSec + EPS);
     const sums = new Map<number, AssetInfo[]>([[0, []]]);
     for (const item of this.unplayed()) {
-      if (typeof avoid === "object" ? avoid?.has(item.id) : item.id === avoid) continue;
+      if (leaveOut.has(item.id)) continue;
       for (const [sum, list] of [...sums]) {
         const total = sum + Math.ceil(item.durationSec - EPS);
         if (total <= room && !sums.has(total)) sums.set(total, [...list, item]);
       }
     }
-    const best = sums.get(Math.max(...sums.keys())) ?? [];
-    for (const item of best) this.mark(item.id);
-    return best;
+    return sums.get(Math.max(...sums.keys())) ?? [];
   }
 
   /** Records an item that aired (used to replay kept slots when re-planning a day). */
@@ -612,6 +628,66 @@ export class ShuffleBag {
   state(): BagState {
     return { cycle: this.cycle, played: [...this.played].sort() };
   }
+}
+
+export interface HalfHour {
+  startSec: number;
+  /** Time for lessons in this half hour. */
+  roomSec: number;
+}
+
+/** Orders tried when planning a special day; the one that fills the half hours best wins. */
+const ROTATION_TRIES = 1000;
+
+/**
+ * STRICT ROTATION for special days (CLAUDE.md §22): one queue per level. The next lesson is always the one that aired the
+ * fewest times today, and among those the one that aired longest ago. So nothing repeats before every lesson of the level
+ * has aired, what already aired today (`aired`, in order) counts, and on a day planned from midnight every repeat has ALL
+ * the other lessons before it. Only the order of lessons not yet aired is free: the seeded order that fills the half hours
+ * best is used, the same for every listener.
+ */
+export function planStrictRotation(key: string, pool: readonly AssetInfo[], aired: readonly string[], halves: readonly HalfHour[]): Map<number, AssetInfo[]> {
+  const plan = new Map<number, AssetInfo[]>();
+  const widest = Math.max(0, ...halves.map((h) => h.roomSec));
+  const byId = new Map(pool.filter((a) => a.durationSec <= widest + EPS).map((a) => [a.id, a]));
+  if (byId.size === 0) return plan;
+  const history = aired.filter((id) => byId.has(id));
+  const plays = new Map<string, number>();
+  for (const id of history) plays.set(id, (plays.get(id) ?? 0) + 1);
+  const fresh = [...byId.keys()].filter((id) => !plays.has(id));
+  const heard = [...plays.keys()].sort((a, b) => plays.get(a)! - plays.get(b)! || history.lastIndexOf(a) - history.lastIndexOf(b));
+
+  let best = -1;
+  for (let t = 0; t < (fresh.length > 1 ? ROTATION_TRIES : 1); t++) {
+    // A lesson behind on plays goes first; once all are level, the queue simply goes round.
+    const queue = [...cycleOrder(key, t, fresh), ...heard].map((id) => ({ item: byId.get(id)!, plays: plays.get(id) ?? 0 }));
+    const back = (q: { item: AssetInfo; plays: number }) => {
+      q.plays += 1;
+      let at = queue.length;
+      while (at > 0 && queue[at - 1]!.plays > q.plays) at--;
+      queue.splice(at, 0, q);
+    };
+    const tried = new Map<number, AssetInfo[]>();
+    let total = 0;
+    for (const half of halves) {
+      let room = half.roomSec;
+      const list: AssetInfo[] = [];
+      while (queue[0]!.item.durationSec <= room + EPS) {
+        const q = queue.shift()!;
+        list.push(q.item);
+        room -= q.item.durationSec;
+        total += q.item.durationSec;
+        back(q);
+      }
+      tried.set(half.startSec, list);
+    }
+    if (total > best + EPS) {
+      best = total;
+      plan.clear();
+      for (const [at, list] of tried) plan.set(at, list);
+    }
+  }
+  return plan;
 }
 
 export interface AutoProgramInput {
@@ -732,8 +808,24 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
 
   let cursor = fromSec;
   let fillerTurn = 0;
-  /** A special's pool is small: its last lesson never opens the next cycle, not even after a time announcement. */
-  const lastLesson = new Map(slots.filter((s) => s.kind === "lesson").map((s) => [levelAt(s.startSec), s.assetId]));
+  /** Special days: the level's lessons for every half hour left today (§22), planned once. What aired this morning counts. */
+  const specialPlans = new Map<Level, Map<number, AssetInfo[]>>();
+  const specialPlan = (level: Level): Map<number, AssetInfo[]> => {
+    let plan = specialPlans.get(level);
+    if (plan) return plan;
+    const longest = (items: readonly AssetInfo[]) => Math.max(0, ...items.map((a) => a.durationSec));
+    const halves: HalfHour[] = [];
+    for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
+      if (levelAt(at) !== level) continue;
+      const opening = at % 3600 === 0 ? longest(stationIdItems) + longest(phraseItems) : 0;
+      halves.push({ startSec: at, roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening });
+    }
+    const pool = levelLessons(level);
+    const aired = slots.filter((s) => s.kind === "lesson" && s.assetId && levelAt(s.startSec) === level).map((s) => s.assetId!);
+    plan = planStrictRotation(`${lessonDayKey(level, weekday, input.dayIndex)}:${special?.id}`, pool, aired, halves);
+    specialPlans.set(level, plan);
+    return plan;
+  };
   const prev = () => slots[slots.length - 1]?.assetId ?? null;
   const place = (asset: AssetInfo, durationSec = asset.durationSec) => {
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
@@ -771,6 +863,12 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     const filler = first.next(latestEnd - cursor, prev()) ?? second.next(latestEnd - cursor, prev());
     if (filler) place(filler);
   };
+  /** Lessons a new round must not open with (§17): heard in the last 11 hours, else 7 hours, else only the last item. */
+  const avoidRecent = (): ReadonlySet<string>[] => {
+    const since = (gap: number) => new Set(slots.filter((s) => s.kind === "lesson" && s.assetId && s.startSec > cursor - gap).map((s) => s.assetId!));
+    const last = prev();
+    return [...REPEAT_GAPS_SEC.map(since), new Set(last ? [last] : [])];
+  };
   const programTimedHour = (level: Level, hourStart: number) => {
     const hourEnd = hourStart + 3600;
     for (const half of [0, 1]) {
@@ -785,22 +883,19 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
       }
       const pool = lessonsOf(level);
       let placed = 0;
-      while (pool.size > 0) {
-        let fit: AssetInfo[] = [];
-        if (special) {
-          // When a cycle ends inside an hour, the next one opens with lessons this hour has not played yet.
-          const last = lastLesson.get(level) ?? null;
-          const heard = new Set(slots.filter((s) => s.kind === "lesson" && s.assetId && s.startSec >= hourStart - EPS).map((s) => s.assetId!));
-          if (last) heard.add(last);
-          fit = pool.takeBest(end - cursor, heard);
-          if (fit.length === 0) fit = pool.takeBest(end - cursor, last); // a pool too small for an hour repeats, never silence
-        } else fit = pool.takeBest(end - cursor, prev());
-        if (fit.length === 0) break;
-        for (const [i, lesson] of fit.entries()) {
-          if (special && placed + i > 0) placeBetween(end - fit.slice(i).reduce((n, l) => n + l.durationSec, 0));
+      if (special) {
+        const planned = specialPlan(level).get(hourStart + half * HALF_HOUR_SEC) ?? [];
+        for (const [i, lesson] of planned.entries()) {
+          if (i > 0) placeBetween(end - planned.slice(i).reduce((n, l) => n + l.durationSec, 0));
+          if (cursor + lesson.durationSec > end + EPS) break;
           place(lesson);
-          lastLesson.set(level, lesson.id);
+          placed++;
         }
+      }
+      while (!special && pool.size > 0) {
+        const fit = pool.takeBest(end - cursor, avoidRecent());
+        if (fit.length === 0) break;
+        for (const lesson of fit) place(lesson);
         placed += fit.length;
       }
       if (half === 0 && placed === 0 && pool.size > 0) {
@@ -862,6 +957,37 @@ export function advanceRotation(
   let state = rotation;
   for (let d = fromDayIndex; d < toDayIndexExclusive; d++) state = autoProgramDayWithState({ ...library, dayIndex: d, rotation: state }).rotation;
   return state;
+}
+
+export interface RepeatAudit {
+  level: Level;
+  /** Different lessons that air this day, and how many times lessons air in all. */
+  lessons: number;
+  airings: number;
+  /** Repeats that came while another lesson of the level had aired fewer times: must be 0. */
+  early: number;
+  /** Shortest time from one start of a lesson to its next start; null = nothing repeats. */
+  closestSec: number | null;
+}
+
+/** Checks a day's lesson rotation, level by level: no lesson may repeat before all the others of its level have aired (§17, §22). */
+export function auditRepeats(slots: readonly Pick<PlannedSlot, "kind" | "assetId" | "startSec">[]): RepeatAudit[] {
+  return LEVELS.map((level) => {
+    const aired = slots.filter((s) => s.kind === "lesson" && s.assetId && levelAt(s.startSec) === level).sort((a, b) => a.startSec - b.startSec);
+    const plays = new Map(aired.map((s) => [s.assetId!, 0]));
+    const last = new Map<string, number>();
+    let early = 0;
+    let closestSec: number | null = null;
+    for (const { assetId, startSec } of aired) {
+      const id = assetId!;
+      if (plays.get(id)! > Math.min(...plays.values())) early++;
+      const before = last.get(id);
+      if (before !== undefined) closestSec = Math.min(closestSec ?? Infinity, startSec - before);
+      plays.set(id, plays.get(id)! + 1);
+      last.set(id, startSec);
+    }
+    return { level, lessons: plays.size, airings: aired.length, early, closestSec };
+  });
 }
 
 export interface DayViolation {

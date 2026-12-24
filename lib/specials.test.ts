@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
-  ALL_DAYS, DAY_SEC, LEVELS, TIME_CHECK_SEC, WEEKS, buildDay, dayBit, dayClock, levelAt, validateDay, weekdayOf,
+  ALL_DAYS, DAY_SEC, LEVELS, TIME_CHECK_SEC, WEEKS, auditRepeats, buildDay, dayBit, dayClock, levelAt, validateDay, weekdayOf,
   type AssetInfo, type DayWeeks, type Level, type PlannedSlot, type RotationState, type SegmentKind,
 } from "@/lib/scheduler";
 import { SPECIALS, specialOfDay, specialOfTitle } from "@/lib/specials";
@@ -121,6 +121,42 @@ describe("CHRISTMAS SPECIAL: what plays", () => {
         for (let i = 0; i < order.length; i += n) expect(new Set(order.slice(i, i + n)).size).toBe(order.slice(i, i + n).length);
         expect(new Set(order).size).toBe(n); // every lesson of the level airs
         for (let i = 1; i < order.length; i++) expect(order[i]).not.toBe(order[i - 1]);
+      }
+    }
+  });
+
+  it("24 hours, every level, both days: a lesson comes back only after ALL 14 others of its level have aired", () => {
+    for (const slots of [eve.slots, day.slots]) {
+      for (const level of LEVELS) {
+        const order = slots.filter((s) => isLesson(s) && levelAt(s.startSec) === level).map((s) => s.assetId!);
+        for (let i = 0; i < order.length; i++) {
+          const next = order.indexOf(order[i]!, i + 1);
+          if (next > 0) expect(new Set(order.slice(i + 1, next)).size, `${level} ${order[i]}`).toBe(PER_LEVEL - 1);
+        }
+      }
+      for (const r of auditRepeats(slots)) {
+        expect(r).toMatchObject({ lessons: PER_LEVEL, early: 0 });
+        expect(r.closestSec!, r.level).toBeGreaterThan(8 * 3600); // never in the level's next hour either
+      }
+    }
+  });
+
+  it("24 December as it really went: 4 lessons per level until 11:30, then 15; what played this morning waits until all the others have played", () => {
+    const morning = program(EVE, ALL.filter((a) => !isTopUp(a.title))).slots;
+    const kept = program(EVE, ALL, { keep: morning, fromSec: 11.5 * 3600 }).slots;
+    for (const fromSec of [11.5 * 3600, 15 * 3600, 15.5 * 3600, 16 * 3600]) {
+      const { slots } = program(EVE, ALL, { keep: kept, fromSec });
+      expect(slots.filter((s) => s.startSec < fromSec)).toEqual(kept.filter((s) => s.startSec < fromSec));
+      expect(problems(EVE, slots).filter((v) => v.kind !== "back-to-back")).toEqual([]);
+      for (const level of LEVELS) {
+        const pool = CHRISTMAS.filter((a) => a.kind === "lesson" && a.level === level && specialOfTitle(a.title)?.id === "christmas-eve").map((a) => a.id);
+        const plays = new Map(pool.map((id) => [id, 0]));
+        for (const s of slots.filter((x) => isLesson(x) && levelAt(x.startSec) === level)) {
+          // Whatever airs from now on is always one of the lessons heard the fewest times today.
+          if (s.startSec >= fromSec) expect(plays.get(s.assetId!), `${level} ${s.assetId}`).toBe(Math.min(...plays.values()));
+          plays.set(s.assetId!, plays.get(s.assetId!)! + 1);
+        }
+        expect(Math.min(...plays.values()), level).toBeGreaterThanOrEqual(1); // all 15 air today
       }
     }
   });
@@ -312,4 +348,28 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
     }
     expect(bad).toEqual([]);
   });
+});
+
+describe("REPEATS IN THE NORMAL WEEKS (CLAUDE.md §17): every week with scripts, every day, every level, real lesson lengths", () => {
+  const files = readImportFiles().filter((f) => !f.file.special);
+  const library = [
+    ...files.flatMap(({ name, file }) => file.lessons.map((l) => make(`${name}/${l.pdfTitle}`, "lesson", (l.audio ?? l.pdfTitle).replace(/\.mp3$/, ""), l.audioDurationSec!, { level: file.level, days: dayBit(file.weekday), week: weekOfFile(file) }))),
+    ...WEEKS.flatMap((week) => [
+      ...Array.from({ length: 8 }, (_, i) => make(`id-w${week}-${i}`, "station_id", `Station-ID-${i}`, 18 + i, { week })),
+      ...Array.from({ length: 8 }, (_, i) => make(`ph-w${week}-${i}`, "phrase", `Phrase-${i}`, 26 + i, { week })),
+      ...Array.from({ length: 3 }, (_, i) => make(`mb-w${week}-${i}`, "music_bed", `Bed-${i}`, 180, { week })),
+    ]),
+  ];
+  const of = (k: SegmentKind) => library.filter((a) => a.kind === k);
+  it.each([...new Set(files.map((f) => weekOfFile(f.file)))].sort())("Week %i: no repeat before all others aired, and at least 7 hours between two plays", (week) => {
+    for (let d = DAY + 1; d < DAY + 8; d++) {
+      const { slots } = programDay({ dayIndex: d, epochUTCms: EPOCH, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed }, [{ fromSec: 0, week: week as 1 }]);
+      const weekday = weekdayOf(d, EPOCH);
+      for (const r of auditRepeats(slots)) {
+        const pool = library.filter((a) => a.kind === "lesson" && a.level === r.level && a.week === week && a.days === dayBit(weekday));
+        expect(r, `${weekday} ${r.level}`).toMatchObject({ lessons: pool.length, early: 0 });
+        expect(r.closestSec!, `${weekday} ${r.level}`).toBeGreaterThanOrEqual(7 * 3600);
+      }
+    }
+  }, 60_000);
 });

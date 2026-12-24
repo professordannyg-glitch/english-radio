@@ -8,7 +8,7 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
-import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
+import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
 import { SPECIALS, specialOfDay, specialOfTitle } from "../lib/specials.ts";
 import { isWeek, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
@@ -71,6 +71,16 @@ async function main() {
       const wrong = validateDay(day, byId, weekdayOf(d, station), active, special).filter((v) => v.kind !== "back-to-back").length;
       log(`Rehearsal of day ${d} (${special?.label ?? `normal, Week ${active[0]!.week}`}): ${aired.length} lessons air, ${aired.filter((x) => specialOfTitle(x.title)).length} of them special; ${wrong} rule problems`);
     }
+    // Every week, day and level of the live Library: does any lesson repeat before the others of its level (§17)?
+    const audit = (name: string, slots: Parameters<typeof auditRepeats>[0]) => {
+      const r = auditRepeats(slots);
+      const closest = Math.min(...r.map((x) => x.closestSec ?? Infinity)) / 3600;
+      log(`Repeats, ${name}: ${r.map((x) => `${x.level} ${x.lessons} lessons ${x.airings} airings ${x.early} early`).join(", ")}; closest repeat ${closest.toFixed(1)} h`);
+    };
+    const plan = (d: number, week: (typeof WEEKS)[number]) =>
+      programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed }, [{ fromSec: 0, week }]).slots;
+    for (const s of SPECIALS) for (let d = now; d < now + 7; d++) if (specialOfDay(d, station)?.id === s.id) audit(s.label, plan(d, 1));
+    for (const w of WEEKS) if (lessons.some((x) => x.week === w)) for (let d = now + 7; d < now + 14; d++) audit(`Week ${w} ${WEEKDAY_SHORT[weekdayOf(d, station)]}`, plan(d, w));
   }
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
