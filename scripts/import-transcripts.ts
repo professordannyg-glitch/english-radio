@@ -39,7 +39,7 @@ async function main() {
   // What each week holds (the only way to check it from the build log).
   const { assets: a, lessonTranscripts: t } = schema;
   const [assets, scripts, weeks, settings] = await Promise.all([
-    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight }).from(a).where(eq(a.isStationBed, false)),
+    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight, sizeBytes: a.sizeBytes, createdAt: a.createdAt }).from(a).where(eq(a.isStationBed, false)),
     db.select({ assetId: t.assetId, estimated: t.estimatedLines, version: t.version, proven: t.syncProvenVersion, portuguese: t.hasPortuguese }).from(t),
     db.select().from(schema.stationWeeks),
     db.select({ on: schema.stationSettings.autoDaily }).from(schema.stationSettings).limit(1),
@@ -61,6 +61,10 @@ async function main() {
   for (const x of assets.filter((y) => /choir/i.test(y.title) || songOfTitle(y.title))) {
     const song = songOfTitle(x.title);
     log(`Song: ${x.title} [${x.durationSec} s, days ${x.days}, ${x.kind}] ${song ? `airs on ${song.special.date}` : "NOT RECOGNIZED"}`);
+  }
+  // Songs, beds and quotes, one line each: the log cuts long lines.
+  for (const x of assets.filter((y) => y.kind === "music_bed" || /quote/i.test(y.title)).sort((x, y) => x.title.localeCompare(y.title))) {
+    log(`Item: ${x.title} | ${x.artist ?? "-"} | ${x.kind} | week ${x.week ?? "-"} | days ${x.days} | level ${x.level ?? "-"} | ${x.durationSec} s | ${x.sizeBytes} bytes | ${x.createdAt.toISOString()} | ${x.id}`);
   }
   if (bed) {
     const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
