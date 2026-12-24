@@ -2,6 +2,8 @@
 // "Christmas Eve — Beginner — Texas — Away in a Manger". Pure and display only: matching, transcripts, scheduling and
 // specials keep using the stored title, so never save what this returns and never compare with it.
 
+import { songOfTitle } from "./specials.ts";
+
 const SEPARATOR = " — ";
 
 const LEVEL_WORDS = new Set(["beginner", "elementary", "intermediate", "advanced"]);
@@ -68,6 +70,8 @@ const isViral = (w: string | undefined) => w?.toLowerCase() === "viral";
 /** The clean title of any audio, for listeners. Works on every upload by its file name; an unknown pattern simply gets
  * spaces and title case. Running it on its own result changes nothing. */
 export function displayTitle(title: string): string {
+  const song = songOfTitle(title);
+  if (song) return song.title; // a choir song: exactly the owner's title, never "Music Bed" (§22)
   let words = wordsOf(title);
   if (words.length === 0) return title;
   // A name written entirely in capitals or small letters says nothing about its capitals.

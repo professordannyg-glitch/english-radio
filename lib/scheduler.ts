@@ -1,7 +1,7 @@
 // Station scheduler: the ONLY place with scheduling and date math.
 // Pure functions: no DB, no network, no Date.now(). The current time is always passed in.
 
-import { specialOfTitle, type Special } from "./specials.ts";
+import { songOfTitle, specialOfTitle, type Special } from "./specials.ts";
 
 export const DAY_SEC = 86_400;
 export const DAY_MS = DAY_SEC * 1000;
@@ -413,7 +413,7 @@ export function buildDay(
       push(bedSegment(slot.id, start, "week"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
     } else if (isLoopingKind(slot.kind)) {
       push(
-        { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: true, healed: shifted ? "shifted" : null, level: null },
+        { id: slot.id, kind: slot.kind, assetId: asset.id, title: asset.title, artist: null, startSec: start, loop: !songOfTitle(asset.title), healed: shifted ? "shifted" : null, level: null },
         slot.durationSec,
       );
     } else {
@@ -769,7 +769,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   };
   const ids = fillerBag("station_id", stationIdItems);
   const phrases = fillerBag("phrase", phraseItems);
-  const music = fillerBag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && booked(b)));
+  const musicItems = (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && booked(b));
+  /** Special days: the choir's full songs replace the music beds (§22). A song filed twice counts once. */
+  const songItems = special
+    ? [...new Map([...musicItems].sort((a, b) => (a.id < b.id ? 1 : -1)).flatMap((b) => { const s = songOfTitle(b.title); return s ? [[s.title, b] as const] : []; })).values()]
+    : [];
+  const music = fillerBag("music_bed", songItems.length ? [] : musicItems);
+  const songs = bag(`song:${special?.id ?? ""}`, songItems);
   // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
   const levelLessons = (level: Level) =>
     input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS);
@@ -803,7 +809,10 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     }
     else if (k.kind === "station_id") ids.mark(k.assetId);
     else if (k.kind === "phrase") phrases.mark(k.assetId);
-    else if (k.kind === "music_bed") music.mark(k.assetId);
+    else if (k.kind === "music_bed") {
+      music.mark(k.assetId);
+      songs.mark(k.assetId);
+    }
   }
 
   let cursor = fromSec;
@@ -818,7 +827,9 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
       if (levelAt(at) !== level) continue;
       const opening = at % 3600 === 0 ? longest(stationIdItems) + longest(phraseItems) : 0;
-      halves.push({ startSec: at, roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening });
+      // Every hour has room for a full song between its first lessons.
+      const song = at % 3600 === 0 ? longest(songItems) : 0;
+      halves.push({ startSec: at, roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening - song });
     }
     const pool = levelLessons(level);
     const aired = slots.filter((s) => s.kind === "lesson" && s.assetId && levelAt(s.startSec) === level).map((s) => s.assetId!);
@@ -831,7 +842,32 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
     cursor = Math.round((cursor + durationSec) * 1000) / 1000;
   };
+  /** Full songs that fit `room` best, each of the day's songs once before any repeats; when a round ends here, the next
+   * one opens with songs not heard in the last hour and a half. */
+  const takeSongs = (room: number): AssetInfo[] => {
+    const taken: AssetInfo[] = [];
+    while (songs.size > 0) {
+      const heard = (sec: number) => new Set([...slots.filter((s) => s.kind === "music_bed" && s.startSec > cursor - sec).map((s) => s.assetId ?? ""), ...taken.map((a) => a.id)]);
+      const fit = songs.takeBest(room - taken.reduce((n, a) => n + a.durationSec, 0), [heard(3 * HALF_HOUR_SEC), heard(HALF_HOUR_SEC)]);
+      if (fit.length === 0) break;
+      taken.push(...fit);
+    }
+    return taken;
+  };
+  /** After full songs nothing loops: the station IDs and phrases that together end closest to the announcement. */
+  const fillAfterSongs = (end: number) => {
+    for (;;) {
+      const fit = new ShuffleBag("fill", [...ids.unplayed(), ...phrases.unplayed()].filter((a) => a.id !== prev())).takeBest(end - cursor);
+      if (fit.length === 0) break;
+      for (const filler of fit) {
+        (filler.kind === "phrase" ? phrases : ids).mark(filler.id);
+        place(filler);
+      }
+    }
+    if (end - cursor > EPS) place(input.bed, end - cursor);
+  };
   const fillRest = (hourEnd: number) => {
+    if (songs.size > 0) return fillAfterSongs(hourEnd);
     const sting = ids.next(hourEnd - cursor, prev());
     if (sting) place(sting);
     if (music.size > 0 && hourEnd - cursor > EPS) {
@@ -885,11 +921,19 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
       let placed = 0;
       if (special) {
         const planned = specialPlan(level).get(hourStart + half * HALF_HOUR_SEC) ?? [];
+        const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
+        const sung = takeSongs(end - cursor - length(planned));
+        // The songs are shared out after the lessons, in their own order: lesson, song, song, lesson, song …
+        const share = (i: number) => Math.ceil((i * sung.length) / Math.max(1, planned.length));
+        const after = (i: number) => sung.slice(share(i), share(i + 1));
         for (const [i, lesson] of planned.entries()) {
-          if (i > 0) placeBetween(end - planned.slice(i).reduce((n, l) => n + l.durationSec, 0));
+          if (i > 0 && after(i - 1).length === 0) {
+            placeBetween(end - length(planned.slice(i)) - planned.slice(i).reduce((n, _, k) => n + length(after(i + k)), 0));
+          }
           if (cursor + lesson.durationSec > end + EPS) break;
           place(lesson);
           placed++;
+          for (const song of after(i)) place(song);
         }
       }
       while (!special && pool.size > 0) {

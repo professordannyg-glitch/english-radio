@@ -5,7 +5,7 @@ import {
   ALL_DAYS, DAY_SEC, LEVELS, TIME_CHECK_SEC, WEEKS, auditRepeats, buildDay, dayBit, dayClock, levelAt, validateDay, weekdayOf,
   type AssetInfo, type DayWeeks, type Level, type PlannedSlot, type RotationState, type SegmentKind,
 } from "@/lib/scheduler";
-import { SPECIALS, specialOfDay, specialOfTitle } from "@/lib/specials";
+import { SPECIALS, SPECIAL_SONGS, songOfTitle, specialOfDay, specialOfTitle } from "@/lib/specials";
 import { importFileErrors, importedTranscript, matchLessons, syncProven, weekOfFile, type ImportFile, type LibraryLesson } from "@/lib/transcript-import";
 import { readImportFiles, weekOfFileName } from "@/lib/transcript-store";
 import { programDay, specialOnAir, weekReadiness } from "@/lib/weeks";
@@ -372,4 +372,89 @@ describe("REPEATS IN THE NORMAL WEEKS (CLAUDE.md §17): every week with scripts,
       }
     }
   }, 60_000);
+});
+
+describe("CHRISTMAS SONGS: the choir's full songs replace the music beds, 24 and 25 December only (CLAUDE.md §22)", () => {
+  const CHOIR = "Professor Denny English Radio Choir";
+  const LENGTHS = [179.352, 170.976, 145.32, 176.544, 177.432, 164.904, 175.512, 165.36];
+  /** As the owner filed them: Music bed, Week 1; some songs were uploaded for both days. */
+  const SONGS = [dayBit("thu"), dayBit("fri")].flatMap((days) =>
+    SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-${i}-${days}`, "music_bed", `${t} ${CHOIR}`, LENGTHS[i]!, { days, artist: CHOIR }))),
+  );
+  const withSongs = [...ALL, ...SONGS];
+  const byId = new Map([...withSongs, bed].map((a) => [a.id, a]));
+  const eve = program(EVE, withSongs);
+  const day = program(DAY, withSongs, { rotation: eve.rotation });
+  const DAYS = [[EVE, "christmas-eve", eve.slots], [DAY, "christmas-day", day.slots]] as const;
+  const songsOf = (slots: readonly PlannedSlot[]) => slots.filter((s) => s.kind === "music_bed");
+  const titleOf = (s: PlannedSlot) => songOfTitle(byId.get(s.assetId!)!.title)?.title;
+
+  it("knows all 16 songs by name, however the file name is written, and the day each belongs to", () => {
+    for (const { id } of SPECIALS) {
+      expect(SPECIAL_SONGS[id]).toHaveLength(8);
+      for (const song of SPECIAL_SONGS[id]) {
+        const clean = `${song} ${CHOIR}`;
+        for (const stored of [clean, `${clean}.mp3`, clean.replace(/ /g, "-"), `Music-Bed-${clean.replace(/[ ()]+/g, "-")}`, `Music-Bed-Christmas-ChristmasEve-${clean}`]) {
+          expect(songOfTitle(stored)?.title, stored).toBe(clean);
+          expect(songOfTitle(stored)?.special.id, stored).toBe(id);
+          expect(specialOfTitle(stored)?.id, stored).toBe(id);
+        }
+      }
+    }
+    // Only the choir's own recordings: lessons about the same carols stay lessons.
+    for (const t of ["Silent Night (Peace)", "Christmas-ChristmasEve-Beginner-WashingtonDC-Silent-Night", "Music-Bed-Christmas-ChristmasEve-Christmas-Warm-Home"]) expect(songOfTitle(t)).toBeNull();
+  });
+
+  it.each(DAYS)("day %i plays only the 8 songs of %s, every one before any repeats, and no old music bed", (_, id, slots) => {
+    const order = songsOf(slots).map(titleOf);
+    expect(new Set(order)).toEqual(new Set(SPECIAL_SONGS[id].map((t) => `${t} ${CHOIR}`)));
+    expect(order.length).toBeGreaterThanOrEqual(48);
+    for (let i = 0; i < order.length; i += 8) expect(new Set(order.slice(i, i + 8)).size).toBe(order.slice(i, i + 8).length);
+    for (let i = 1; i < order.length; i++) expect(order[i]).not.toBe(order[i - 1]);
+  });
+
+  it.each(DAYS)("day %i (%s): full songs, never cut or looped, between the lessons of every hour; lessons and announcements as before", (d, _, slots) => {
+    const built = build(d, slots, withSongs);
+    expect(validateDay(built, byId, weekdayOf(d, EPOCH), WEEK_1, specialOfDay(d, EPOCH)).filter((v) => v.kind !== "back-to-back")).toEqual([]);
+    expect(built.filter((s) => s.kind === "time").map((s) => s.startSec)).toEqual(Array.from({ length: 48 }, (_, i) => i * 1800));
+    for (const s of built.filter((x) => x.kind === "music_bed")) {
+      expect(s.loop).toBe(false);
+      expect(s.durationSec).toBeCloseTo(byId.get(s.assetId)!.durationSec, 2);
+    }
+    for (let h = 0; h < 24; h++) {
+      const kinds = slots.filter((s) => Math.floor(s.startSec / 3600) === h && (isLesson(s) || s.kind === "music_bed")).map((s) => s.kind[0]).join("");
+      expect(kinds, `${h}:00`).toMatch(/lm+l/); // a song between two lessons
+      expect(kinds.match(/l/g)!.length, `${h}:00`).toBeGreaterThanOrEqual(4);
+    }
+    // Silence only for a remainder no station ID or phrase fits.
+    for (const s of built.filter((x) => x.kind === "bed")) expect(s.durationSec).toBeLessThan(35);
+    for (const r of auditRepeats(slots)) {
+      expect(r).toMatchObject({ lessons: PER_LEVEL, early: 0 });
+      expect(r.closestSec!, r.level).toBeGreaterThan(8 * 3600);
+    }
+  });
+
+  it("joining in the middle of today keeps what aired and starts the songs; removing the old beds changes nothing after that", () => {
+    const fromSec = 16 * 3600;
+    const { slots } = program(EVE, withSongs, { keep: program(EVE, ALL).slots, fromSec });
+    const later = songsOf(slots).filter((s) => s.startSec >= fromSec);
+    expect(new Set(later.slice(0, 8).map(titleOf)).size).toBe(8);
+    expect(later.every((s) => songOfTitle(byId.get(s.assetId!)!.title)?.special.id === "christmas-eve")).toBe(true);
+    const noBeds = withSongs.filter((a) => !/^Music-Bed-Christmas-/.test(a.title));
+    expect(withSongs.length - noBeds.length).toBe(6);
+    for (const d of [EVE, DAY]) expect(program(d, noBeds).slots).toEqual(program(d, withSongs).slots);
+  });
+
+  it("26 December 00:00 and every other day are exactly the same with and without the songs", () => {
+    const rotation = { "station_id:w1": { cycle: 2, played: ["id-1"] }, "music_bed:w1": { cycle: 1, played: ["mb-0"] } };
+    for (const d of [EVE - 7, EVE - 1, DAY + 1, DAY + 7, DAY + 365]) {
+      expect(program(d, withSongs, { rotation })).toEqual(program(d, ALL, { rotation }));
+      const song = SONGS[0]!;
+      expect(build(d, [{ id: "x", kind: "music_bed", assetId: song.id, startSec: 60, durationSec: song.durationSec }], withSongs).find((s) => s.id === "x")?.kind).toBe("bed");
+    }
+    const after = program(DAY + 1, withSongs, { rotation: day.rotation });
+    expect(after.slots).toEqual(program(DAY + 1, NORMAL).slots);
+    const facts = new Map(ALL.map((a) => [a.id, { portuguese: true, proven: true }]));
+    for (const w of WEEKS) expect(weekReadiness(w, withSongs, facts)).toEqual(weekReadiness(w, ALL, facts));
+  });
 });

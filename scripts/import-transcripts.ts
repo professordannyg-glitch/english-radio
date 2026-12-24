@@ -9,7 +9,7 @@ import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
 import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
-import { SPECIALS, specialOfDay, specialOfTitle } from "../lib/specials.ts";
+import { SPECIALS, songOfTitle, specialOfDay, specialOfTitle } from "../lib/specials.ts";
 import { isWeek, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
 
@@ -57,8 +57,11 @@ async function main() {
     const own = mine.filter((x) => x.kind === "lesson");
     log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("music_bed")} music beds`);
   }
-  // Music, as filed: names, lengths, weeks and days (never a link).
-  log(`Music files: ${assets.filter((x) => x.kind === "music_bed").map((x) => `${x.title} [${x.durationSec} s, week ${x.week}, days ${x.days}${x.artist ? `, ${x.artist}` : ""}]`).join("; ")}`);
+  // Choir songs (§22), one line each: the log cuts long lines.
+  for (const x of assets.filter((y) => /choir/i.test(y.title) || songOfTitle(y.title))) {
+    const song = songOfTitle(x.title);
+    log(`Song: ${x.title} [${x.durationSec} s, days ${x.days}, ${x.kind}] ${song ? `airs on ${song.special.date}` : "NOT RECOGNIZED"}`);
+  }
   if (bed) {
     const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
     const byId = new Map([...assets, bed].map((x) => [x.id, x]));

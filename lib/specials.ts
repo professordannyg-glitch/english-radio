@@ -32,10 +32,37 @@ export function specialOfDay(dayIndex: number, epochUTCms: number): Special | nu
   return SPECIALS.find((s) => s.date === date) ?? null;
 }
 
+const CHOIR = "Professor Denny English Radio Choir";
+/** The station's own gospel carols (owner request, 24 Dec 2026): full songs, original arrangements of traditional
+ * public-domain carols. Uploaded as Music bed under these names; each list airs only on its own day. */
+export const SPECIAL_SONGS: Readonly<Record<Special["id"], readonly string[]>> = {
+  "christmas-eve": [
+    "God Rest Ye Merry Gentlemen (Joy)", "Silent Night (Peace)", "Joy to the World (Joy)", "Hark The Herald Angels Sing (Glory)",
+    "O Come All Ye Faithful (Worship)", "Angels We Have Heard on High (Gloria)", "Away in a Manger (Peace)", "O Holy Night (Hope)",
+  ],
+  "christmas-day": [
+    "Go Tell It on the Mountain (Good News)", "The First Noel (Good News)", "We Three Kings (Worship)", "O Little Town of Bethlehem (Peace)",
+    "What Child Is This (Wonder)", "It Came Upon the Midnight Clear (Peace)", "Come Thou Long Expected Jesus (Hope)", "Mary Had a Baby (Joy)",
+  ],
+};
+const letters = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+const SONGS = new Map(
+  SPECIALS.flatMap((special) => SPECIAL_SONGS[special.id].map((name) => [letters(name + CHOIR), { special, title: `${name} ${CHOIR}` }] as const)),
+);
+
+/** The choir song a file holds, with the exact title listeners see; null for everything else. The day comes from the song
+ * itself, so a copy filed under another day still airs only on its own. */
+export function songOfTitle(title: string): { special: Special; title: string } | null {
+  const key = letters(title.replace(/\.(mp3|m4a|wav|ogg|aac)$/i, "")).replace(/^musicbed/, "").replace(/^(?:christmas)?christmas(?:eve|day)/, "");
+  return SONGS.get(key) ?? null;
+}
+
 /** The special an item was made for, from its file name: "Christmas-ChristmasEve-…", "Phrase-Christmas-ChristmasDay-…".
  * Such an item airs only on that date, and never counts for a normal week. */
 export function specialOfTitle(title: string): Special | null {
-  const name = title.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const song = songOfTitle(title);
+  if (song) return song.special;
+  const name = letters(title);
   const found = /^(?:stationid|phrase|musicbed)?christmaschristmas(eve|day)/.exec(name);
   return found ? (SPECIALS.find((s) => s.id === `christmas-${found[1]}`) ?? null) : null;
 }

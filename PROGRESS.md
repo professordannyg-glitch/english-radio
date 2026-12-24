@@ -79,3 +79,4 @@
 - [x] 6.16 Clean lesson titles for listeners, display only (CLAUDE.md §23)
 - [x] 6.17 Christmas Day top-ups: 44 lessons (15 per level on the 25th), EN + PT, timed and proven; no lesson twice in one hour (CLAUDE.md §22)
 - [x] 6.18 Repeats audit, every week, day and level: strict rotation on 24–25 Dec, at least 7 hours (now 11+) between two plays in the normal weeks (CLAUDE.md §17, §22)
+- [x] 6.19 Christmas songs: 8 full gospel carols a day instead of music beds, 24–25 Dec only (CLAUDE.md §22)

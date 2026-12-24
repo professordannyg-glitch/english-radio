@@ -1,4 +1,5 @@
 // Titles listeners see (CLAUDE.md §23): display only.
+import { SPECIAL_SONGS } from "@/lib/specials";
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { displayTitle } from "@/lib/display-title";
@@ -76,5 +77,17 @@ describe("DISPLAY TITLES", () => {
     const player = readFileSync("components/player/station-player.tsx", "utf8");
     expect(player).not.toMatch(/truncate|line-clamp|text-ellipsis/);
     expect(player.match(/break-words[^>]*>\{titleOf\(/g)).toHaveLength(3);
+  });
+});
+
+describe("Christmas songs (CLAUDE.md §22)", () => {
+  it("Now Playing shows the owner's exact title for all 16 songs, never the words Music Bed", () => {
+    expect(displayTitle("God Rest Ye Merry Gentlemen (Joy) Professor Denny English Radio Choir")).toBe("God Rest Ye Merry Gentlemen (Joy) Professor Denny English Radio Choir");
+    const songs = Object.values(SPECIAL_SONGS).flat();
+    expect(songs).toHaveLength(16);
+    for (const song of songs) {
+      const clean = `${song} Professor Denny English Radio Choir`;
+      for (const stored of [clean, `${clean}.mp3`, `Music-Bed-${clean.replace(/[ ()]+/g, "-")}`, `Music-Bed-Christmas-ChristmasEve-${clean}`]) expect(displayTitle(stored), stored).toBe(clean);
+    }
   });
 });
