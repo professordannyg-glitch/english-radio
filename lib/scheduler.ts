@@ -587,11 +587,11 @@ export class ShuffleBag {
 
   /** Unplayed items that together fill maxSec best (in cycle order), so a lesson ends as close as possible to :30 or the hour.
    * Never starts a new cycle early: an empty list means nothing unplayed fits. */
-  takeBest(maxSec: number, avoid: string | null = null): AssetInfo[] {
+  takeBest(maxSec: number, avoid: string | null | ReadonlySet<string> = null): AssetInfo[] {
     const room = Math.floor(maxSec + EPS);
     const sums = new Map<number, AssetInfo[]>([[0, []]]);
     for (const item of this.unplayed()) {
-      if (item.id === avoid) continue;
+      if (typeof avoid === "object" ? avoid?.has(item.id) : item.id === avoid) continue;
       for (const [sum, list] of [...sums]) {
         const total = sum + Math.ceil(item.durationSec - EPS);
         if (total <= room && !sums.has(total)) sums.set(total, [...list, item]);
@@ -786,7 +786,15 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
       const pool = lessonsOf(level);
       let placed = 0;
       while (pool.size > 0) {
-        const fit = pool.takeBest(end - cursor, special ? (lastLesson.get(level) ?? null) : prev());
+        let fit: AssetInfo[] = [];
+        if (special) {
+          // When a cycle ends inside an hour, the next one opens with lessons this hour has not played yet.
+          const last = lastLesson.get(level) ?? null;
+          const heard = new Set(slots.filter((s) => s.kind === "lesson" && s.assetId && s.startSec >= hourStart - EPS).map((s) => s.assetId!));
+          if (last) heard.add(last);
+          fit = pool.takeBest(end - cursor, heard);
+          if (fit.length === 0) fit = pool.takeBest(end - cursor, last); // a pool too small for an hour repeats, never silence
+        } else fit = pool.takeBest(end - cursor, prev());
         if (fit.length === 0) break;
         for (const [i, lesson] of fit.entries()) {
           if (special && placed + i > 0) placeBetween(end - fit.slice(i).reduce((n, l) => n + l.durationSec, 0));

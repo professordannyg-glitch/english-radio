@@ -56,10 +56,16 @@ const build = (dayIndex: number, slots: PlannedSlot[], assets: AssetInfo[] = ALL
 const problems = (dayIndex: number, slots: PlannedSlot[]) =>
   validateDay(build(dayIndex, slots), new Map([...ALL, bed].map((a) => [a.id, a])), weekdayOf(dayIndex, EPOCH), WEEK_1, specialOfDay(dayIndex, EPOCH));
 const isLesson = (s: { kind: string }) => s.kind === "lesson";
-/** Lessons per level: 15 on Christmas Eve (4 + the 11 top-ups the owner added on the day itself), 4 on Christmas Day. */
-const PER_LEVEL = { "christmas-eve": 15, "christmas-day": 4 } as const;
-/** The 11 extra lessons per level of Christmas Eve: the songs that are not among the first four. */
-const isTopUp = (title: string) => specialOfTitle(title)?.id === "christmas-eve" && !/(Silent-Night|O-Holy-Night|Joy-to-the-World|Away-in-a-Manger)$/.test(title.replace(/\.mp3$/, ""));
+/** Lessons per level on both days: the first 4 + the 11 top-ups the owner added on 24 December. */
+const PER_LEVEL = 15;
+/** The first lessons of each special, four per level; every other Christmas lesson is a top-up. */
+const FIRST = {
+  "christmas-eve": /(Silent-Night|O-Holy-Night|Joy-to-the-World|Away-in-a-Manger)$/,
+  "christmas-day": /-(Hark|God-Rest-Ye-Merry-Gentlemen|O-Come-All-Ye-Faithful|The-First-Noel)$/,
+} as const;
+const isTopUpOf = (id: keyof typeof FIRST, title: string) => title.startsWith("Christmas-") && specialOfTitle(title)?.id === id && !FIRST[id].test(title.replace(/\.mp3$/, ""));
+const isTopUp = (title: string) => isTopUpOf("christmas-eve", title);
+const isDayTopUp = (title: string) => isTopUpOf("christmas-day", title);
 
 describe("CHRISTMAS SPECIAL: the dates", () => {
   it("is on only on 24 and 25 December 2026, station time, and off again on 26 December at 00:00", () => {
@@ -94,10 +100,9 @@ describe("CHRISTMAS SPECIAL: what plays", () => {
     for (const s of built) if (s.kind !== "time" && s.kind !== "bed") expect(specialOfTitle(s.title)?.id, s.title).toBe(id);
     for (let h = 0; h < 24; h++) {
       const lessons = built.filter((s) => isLesson(s) && Math.floor(s.startSec / 3600) === h);
-      // Christmas Day: all four lessons of the level every hour. Christmas Eve: never the same lesson twice in one hour.
+      // Never the same lesson twice in one hour.
       const different = new Set(lessons.map((s) => s.assetId)).size;
-      if (id === "christmas-day") expect(different, `${h}:00`).toBe(4);
-      else expect(different, `${h}:00`).toBe(lessons.length);
+      expect(different, `${h}:00`).toBe(lessons.length);
       expect(different, `${h}:00`).toBeGreaterThanOrEqual(4);
       for (const s of lessons) {
         expect(s.level).toBe(levelAt(h * 3600));
@@ -106,8 +111,9 @@ describe("CHRISTMAS SPECIAL: what plays", () => {
     }
   });
 
-  it("no lesson repeats before all the others of its level have aired, all day long: 15 on the 24th, 4 on the 25th", () => {
-    for (const [slots, n] of [[eve.slots, PER_LEVEL["christmas-eve"]], [day.slots, PER_LEVEL["christmas-day"]]] as const) {
+  it("no lesson repeats before all the others of its level have aired, all day long: 15 on the 24th and 15 on the 25th", () => {
+    const n = PER_LEVEL;
+    for (const slots of [eve.slots, day.slots]) {
       const byId = new Map(CHRISTMAS.map((a) => [a.id, a]));
       for (const level of LEVELS) {
         const order = slots.filter((s) => isLesson(s) && byId.get(s.assetId!)!.level === level).map((s) => s.assetId);
@@ -165,6 +171,19 @@ describe("CHRISTMAS SPECIAL: what plays", () => {
     expect(program(DAY, ALL, { rotation })).toEqual(program(DAY, first, { rotation }));
     expect(program(DAY + 1, ALL, { rotation })).toEqual(program(DAY + 1, first, { rotation }));
     expect(program(DAY, ALL).slots.some((s) => s.assetId && isTopUp(s.assetId))).toBe(false);
+  });
+
+  it("the Christmas Day top-ups change nothing on 24 and 26 December", () => {
+    const first = ALL.filter((a) => !isDayTopUp(a.title));
+    expect(ALL.length - first.length).toBe(44);
+    const rotation = { "station_id:w1": { cycle: 2, played: ["id-1"] } };
+    for (const d of [EVE, DAY + 1]) expect(program(d, ALL, { rotation })).toEqual(program(d, first, { rotation }));
+    // On the 25th all eleven air at every level, and they are the only change to which lessons are used.
+    for (const level of LEVELS) {
+      const topUps = CHRISTMAS.filter((a) => a.level === level && isDayTopUp(a.title)).map((a) => a.id);
+      expect(topUps).toHaveLength(11);
+      expect(topUps.every((id) => day.slots.some((s) => s.assetId === id)), level).toBe(true);
+    }
   });
 
   it("is the same for every listener, whatever order the Library comes in", () => {
@@ -236,14 +255,14 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
   /** The Library as the owner may have filed it: any week, any day. */
   const library: LibraryLesson[] = CHRISTMAS.filter(isLesson).map((a, i) => ({ id: a.id, title: a.title, kind: a.kind, level: a.level as Level, days: 1 << i % 7, week: (i % 4) + 1, durationSec: a.durationSec }));
 
-  it("has 8 files: 15 lessons per level on Christmas Eve, 4 on Christmas Day, 76 in all", () => {
+  it("has 8 files: 15 lessons per level on Christmas Eve and on Christmas Day, 120 in all", () => {
     expect(FILES.map((f) => f.name).sort()).toEqual(SPECIALS.flatMap((s) => LEVELS.map((l) => `${s.id}-${l}.json`)).sort());
     for (const { name, file } of FILES) {
       expect(importFileErrors(file)).toEqual([]);
       expect(name).toBe(`${file.special}-${file.level}.json`);
       expect(file.weekday).toBe(file.special === "christmas-eve" ? "thu" : "fri");
-      expect(file.lessons).toHaveLength(PER_LEVEL[file.special!]);
-      expect(file.lessons.filter((l) => isTopUp(l.audio!))).toHaveLength(file.special === "christmas-eve" ? 11 : 0);
+      expect(file.lessons).toHaveLength(PER_LEVEL);
+      expect(file.lessons.filter((l) => isTopUp(l.audio!) || isDayTopUp(l.audio!))).toHaveLength(11);
       for (const l of file.lessons) {
         expect(specialOfTitle(l.audio!)?.id).toBe(file.special);
         expect(l.audio!.toLowerCase()).toContain(`-${file.level}-`);
@@ -266,7 +285,7 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
         used.add(r.asset.id);
       }
     }
-    expect(used.size).toBe(76);
+    expect(used.size).toBe(120);
   });
 
   it("never guesses: a missing title stays unmatched, two copies are ambiguous, and a week's scripts never take a Christmas lesson", () => {

@@ -77,3 +77,4 @@
 - [x] 6.14 Christmas special, 24–25 Dec 2026 only (CLAUDE.md §22): programming, player and Studio labels, 32 transcripts with proven sync; 26 Dec returns to normal by date
 - [x] 6.15 Christmas Eve top-ups: 44 lessons (15 per level), transcripts with proven sync, 24 Dec only
 - [x] 6.16 Clean lesson titles for listeners, display only (CLAUDE.md §23)
+- [x] 6.17 Christmas Day top-ups: 44 lessons (15 per level on the 25th), EN + PT, timed and proven; no lesson twice in one hour (CLAUDE.md §22)
