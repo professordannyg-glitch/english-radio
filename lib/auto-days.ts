@@ -49,9 +49,9 @@ async function loadLibrary(): Promise<Library | null> {
 /** Raised when the programming rules change: a stored day with an older number is programmed again from the next hour.
  * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20),
  * 2 = special days (§22), 3 = a special never plays a lesson twice in one hour, 4 = strict rotation on special days and
- * no quick repeat when a new round begins (§17, §22), 5 = choir songs instead of music beds on special days (§22). Days before 24 December 2026 are never touched. */
+ * no quick repeat when a new round begins (§17, §22), 5 = choir songs instead of music beds on special days (§22), 6 = the four levels planned together on special days, the same carol kept apart (§22). Days before 24 December 2026 are never touched. */
 const RULES_KEY = "_rules";
-const RULES_VERSION = 5;
+const RULES_VERSION = 6;
 const withRules = (rotation: RotationState): RotationState => ({ ...rotation, [RULES_KEY]: { cycle: RULES_VERSION, played: [] } });
 const rulesOf = (rotation: unknown) => (rotation as RotationState | null)?.[RULES_KEY]?.cycle ?? 0;
 

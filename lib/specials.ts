@@ -72,3 +72,9 @@ export function specialFits(title: string, special: Special | null): boolean {
   const own = specialOfTitle(title);
   return own === null || own.id === special?.id;
 }
+
+/** The carol of a special's lesson without its level: the same city and carol exist at all four levels, and sound alike to
+ * someone who listens through the hours (§22). */
+export function storyOfTitle(title: string): string {
+  return letters(title.replace(/\.(mp3|m4a|wav|ogg|aac)$/i, "")).replace(/^christmaschristmas(?:eve|day)(?:beginner|elementary|intermediate|advanced)/, "");
+}
