@@ -8,7 +8,7 @@ export const DAY_MS = DAY_SEC * 1000;
 const EPS = 1e-6;
 
 /** lesson = teaching audio; station_id = jingle/sting; phrase = Phrase of the Hour; promo = legacy (old "ad" rows, never auto-programmed);
- * quote = Quote of the Hour, for its own level only (§24); music_bed = the choir's Christmas songs (§22; before 24 Dec 2026 any song); bed = the silent station bed; time = the live time announcement (§20), spoken
+ * quote = Quote of the Hour, for its own level only (§24); music_bed = songs (none air since quotes replaced them, 24 Dec 2026); bed = the silent station bed; time = the live time announcement (§20), spoken
  * by the player when it airs, so it has no audio in the Library. */
 export type SegmentKind = "lesson" | "station_id" | "phrase" | "promo" | "music_bed" | "bed" | "time" | "quote";
 
@@ -810,16 +810,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   };
   const ids = fillerBag("station_id", stationIdItems);
   const phrases = fillerBag("phrase", phraseItems);
-  const quoteItems = (input.quotes ?? []).filter((q) => usable(q) && q.kind === "quote" && q.level !== null);
+  // A special day plays the active week's quotes, like any other day (§22, §24).
+  const quoteItems = (input.quotes ?? []).filter((q) => q.kind === "quote" && q.level !== null && q.weight > 0 && q.durationSec > 0 && weekFits(q, week) && dayFits(q, weekday));
   /** Each level's quotes rotate on their own (and per week): all play once before any repeats, also over midnight. */
   const quotesOf = (level: Level) => fillerBag("quote", quoteItems.filter((q) => q.level === level), level);
-  const musicItems = quoteItems.length ? [] : (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && booked(b));
-  /** Special days: the choir's full songs replace the music beds (§22). A song filed twice counts once. */
-  const songItems = special
-    ? [...new Map([...musicItems].sort((a, b) => (a.id < b.id ? 1 : -1)).flatMap((b) => { const s = songOfTitle(b.title); return s ? [[s.title, b] as const] : []; })).values()]
-    : [];
-  const music = fillerBag("music_bed", songItems.length ? [] : musicItems);
-  const songs = bag(`song:${special?.id ?? ""}`, songItems);
+  // No music on special days either (owner's rule, 24 Dec 2026): the Christmas songs never air.
+  const musicItems = special || quoteItems.length ? [] : (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && booked(b));
+  const music = fillerBag("music_bed", musicItems);
   // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
   const levelLessons = (level: Level) =>
     input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS);
@@ -854,10 +851,7 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     else if (k.kind === "station_id") ids.mark(k.assetId);
     else if (k.kind === "phrase") phrases.mark(k.assetId);
     else if (k.kind === "quote") for (const level of LEVELS) quotesOf(level).mark(k.assetId);
-    else if (k.kind === "music_bed") {
-      music.mark(k.assetId);
-      songs.mark(k.assetId);
-    }
+    else if (k.kind === "music_bed") music.mark(k.assetId);
   }
 
   let cursor = fromSec;
@@ -870,9 +864,9 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     const halves: HalfHour[] = [];
     for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
       const opening = at % 3600 === 0 ? longest(stationIdItems) + longest(phraseItems) : 0;
-      // Every hour has room for a full song between its first lessons.
-      const song = at % 3600 === 0 ? longest(songItems) : 0;
-      halves.push({ startSec: at, level: levelAt(at), roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening - song });
+      // Every hour has room for a full quote between its first lessons.
+      const quote = at % 3600 === 0 ? longest(quoteItems.filter((q) => q.level === levelAt(at))) : 0;
+      halves.push({ startSec: at, level: levelAt(at), roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening - quote });
     }
     const aired = slots.flatMap((s) => (s.kind === "lesson" && s.assetId ? [{ assetId: s.assetId, startSec: s.startSec }] : []));
     specialPlans = planStrictRotation(`${input.dayIndex}:${special?.id}`, new Map(LEVELS.map((l) => [l, levelLessons(l)])), aired, halves);
@@ -883,9 +877,7 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
     cursor = Math.round((cursor + durationSec) * 1000) / 1000;
   };
-  /** Full songs that fit `room` best, each of the day's songs once before any repeats; when a round ends here, the next
-   * one opens with songs not heard in the last hour and a half. */
-  const takeSongs = (room: number) => takeFull(songs, "music_bed", room, [3 * HALF_HOUR_SEC, HALF_HOUR_SEC]);
+  /** Full quotes that fit `room` best: each of the pool once before any repeats, a new round opening with ones not heard lately. */
   const takeFull = (pool: ShuffleBag, kind: SegmentKind, room: number, apartSec: readonly number[]): AssetInfo[] => {
     const taken: AssetInfo[] = [];
     while (pool.size > 0) {
@@ -896,8 +888,8 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     }
     return taken;
   };
-  /** After full songs nothing loops: the station IDs and phrases that together end closest to the announcement. */
-  const fillAfterSongs = (end: number) => {
+  /** After quotes nothing loops: the station IDs and phrases that together end closest to the announcement. */
+  const fillAfterQuotes = (end: number) => {
     for (;;) {
       const fit = new ShuffleBag("fill", [...ids.unplayed(), ...phrases.unplayed()].filter((a) => a.id !== prev())).takeBest(end - cursor);
       if (fit.length === 0) break;
@@ -909,7 +901,7 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     if (end - cursor > EPS) place(input.bed, end - cursor);
   };
   const fillRest = (hourEnd: number) => {
-    if (songs.size > 0 || quoteItems.length > 0) return fillAfterSongs(hourEnd);
+    if (special || quoteItems.length > 0) return fillAfterQuotes(hourEnd);
     const sting = ids.next(hourEnd - cursor, prev());
     if (sting) place(sting);
     if (music.size > 0 && hourEnd - cursor > EPS) {
@@ -980,14 +972,15 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
         if (phrase) place(phrase);
       }
       const pool = lessonsDue(level);
+      const quotes = quotesOf(level);
       let placed = 0;
       if (special) {
         const planned = specialPlan().get(hourStart + half * HALF_HOUR_SEC) ?? [];
         const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
-        const sung = takeSongs(end - cursor - length(planned));
-        // The songs are shared out after the lessons, in their own order: lesson, song, song, lesson, song …
-        const share = (i: number) => Math.ceil((i * sung.length) / Math.max(1, planned.length));
-        const after = (i: number) => sung.slice(share(i), share(i + 1));
+        const said = takeFull(quotes, "quote", end - cursor - length(planned), QUOTE_APART_SEC);
+        // The quotes are shared out after the lessons, in their own order: lesson, quote, quote, lesson, quote …
+        const share = (i: number) => Math.ceil((i * said.length) / Math.max(1, planned.length));
+        const after = (i: number) => said.slice(share(i), share(i + 1));
         for (const [i, lesson] of planned.entries()) {
           if (i > 0 && after(i - 1).length === 0) {
             placeBetween(end - length(planned.slice(i)) - planned.slice(i).reduce((n, _, k) => n + length(after(i + k)), 0));
@@ -995,10 +988,9 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
           if (cursor + lesson.durationSec > end + EPS) break;
           place(lesson);
           placed++;
-          for (const song of after(i)) place(song);
+          for (const quote of after(i)) place(quote);
         }
       }
-      const quotes = quotesOf(level);
       // Every hour has a quote (§24): when the first half had no time for one, the second half keeps some free.
       const quoted = slots.some((s) => s.kind === "quote" && s.startSec >= hourStart - EPS);
       const keepFree = half === 1 && !quoted && quotes.size > 0 ? Math.min(...quotes.unplayed().map((q) => q.durationSec)) : 0;

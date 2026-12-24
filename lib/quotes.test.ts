@@ -140,11 +140,6 @@ describe("fair rotation per week and level", () => {
     expect(at(0, "q-1-beginner-0", 2)).toMatchObject({ kind: "bed", healed: "week" });
   });
 
-  it("24 and 25 December play no quotes", () => {
-    const christmas = readImportFiles().filter((f) => f.file.special).flatMap(({ file }) => file.lessons.map((l) => make(l.audio!, "lesson", l.audio!.replace(/\.mp3$/, ""), l.audioDurationSec!, { level: file.level, days: dayBit(file.weekday) })));
-    for (const d of [357, 358]) expect(program(d, 1, {}, [...LIBRARY, ...christmas]).slots.filter((s) => s.kind === "quote")).toEqual([]);
-  }, 60_000);
-
   it("quotes never count for lesson minutes or Ready", () => {
     const facts = new Map();
     const strip = (lib: AssetInfo[]) => {

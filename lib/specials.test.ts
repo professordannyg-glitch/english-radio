@@ -49,7 +49,7 @@ const ALL = [...CHRISTMAS, ...NORMAL];
 
 const program = (dayIndex: number, assets: AssetInfo[], extra: { rotation?: RotationState; keep?: PlannedSlot[]; fromSec?: number } = {}) => {
   const of = (k: SegmentKind) => assets.filter((a) => a.kind === k);
-  return programDay({ dayIndex, epochUTCms: EPOCH, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed, ...extra }, WEEK_1);
+  return programDay({ dayIndex, epochUTCms: EPOCH, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), quotes: of("quote"), bed, ...extra }, WEEK_1);
 };
 const build = (dayIndex: number, slots: PlannedSlot[], assets: AssetInfo[] = ALL) =>
   buildDay(slots, new Map([...assets, bed].map((a) => [a.id, a])), bed, weekdayOf(dayIndex, EPOCH), WEEK_1, specialOfDay(dayIndex, EPOCH));
@@ -161,9 +161,9 @@ describe("CHRISTMAS SPECIAL: what plays", () => {
     }
   });
 
-  it("station IDs, phrases and music beds rotate: every one airs before any repeats, also over midnight", () => {
+  it("station IDs and phrases rotate: every one airs before any repeats, also over midnight", () => {
     for (const slots of [eve.slots, day.slots]) {
-      for (const [kind, size] of [["station_id", 8], ["phrase", 8], ["music_bed", 3]] as const) {
+      for (const [kind, size] of [["station_id", 8], ["phrase", 8]] as const) {
         const order = slots.filter((s) => s.kind === kind).map((s) => s.assetId);
         expect(order.length).toBeGreaterThan(size);
         for (let i = 0; i < order.length; i += size) expect(new Set(order.slice(i, i + size)).size).toBe(order.slice(i, i + size).length);
@@ -374,20 +374,17 @@ describe("REPEATS IN THE NORMAL WEEKS (CLAUDE.md §17): every week with scripts,
   }, 60_000);
 });
 
-describe("CHRISTMAS SONGS: the choir's full songs replace the music beds, 24 and 25 December only (CLAUDE.md §22)", () => {
+describe("CHRISTMAS QUOTES: the week's quotes play on 24 and 25 December, never a song (CLAUDE.md §22, §24)", () => {
   const CHOIR = "Professor Denny English Radio Choir";
-  const LENGTHS = [179.352, 170.976, 145.32, 176.544, 177.432, 164.904, 175.512, 165.36];
-  /** As the owner filed them: Music bed, Week 1; some songs were uploaded for both days. */
-  const SONGS = [dayBit("thu"), dayBit("fri")].flatMap((days) =>
-    SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-${i}-${days}`, "music_bed", `${t} ${CHOIR}`, LENGTHS[i]!, { days, artist: CHOIR }))),
-  );
-  const withSongs = [...ALL, ...SONGS];
-  const byId = new Map([...withSongs, bed].map((a) => [a.id, a]));
-  const eve = program(EVE, withSongs);
-  const day = program(DAY, withSongs, { rotation: eve.rotation });
-  const DAYS = [[EVE, "christmas-eve", eve.slots], [DAY, "christmas-day", day.slots]] as const;
-  const songsOf = (slots: readonly PlannedSlot[]) => slots.filter((s) => s.kind === "music_bed");
-  const titleOf = (s: PlannedSlot) => songOfTitle(byId.get(s.assetId!)!.title)?.title;
+  /** The Library as it is: the active week's quotes, another week's, and songs that must never air. */
+  const QUOTES = ([1, 2] as const).flatMap((week) => LEVELS.flatMap((level, l) => Array.from({ length: 8 }, (_, i) => make(`q${week}-${level}-${i}`, "quote", `Quote ${i} — Author`, 87 + l * 7 + i * 2, { level, week }))));
+  const SONGS = SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-${i}`, "music_bed", `${t} ${CHOIR}`, 145 + i * 5)));
+  const live = [...ALL, ...QUOTES, ...SONGS];
+  const byId = new Map([...live, bed].map((a) => [a.id, a]));
+  const eve = program(EVE, live);
+  const day = program(DAY, live, { rotation: eve.rotation });
+  const DAYS = [[EVE, eve.slots], [DAY, day.slots]] as const;
+  const quotesOf = (slots: readonly PlannedSlot[], level: Level) => slots.filter((s) => s.kind === "quote" && levelAt(s.startSec) === level).map((s) => s.assetId!);
 
   it("knows all 16 songs by name, however the file name is written, and the day each belongs to", () => {
     for (const { id } of SPECIALS) {
@@ -405,56 +402,49 @@ describe("CHRISTMAS SONGS: the choir's full songs replace the music beds, 24 and
     for (const t of ["Silent Night (Peace)", "Christmas-ChristmasEve-Beginner-WashingtonDC-Silent-Night", "Music-Bed-Christmas-ChristmasEve-Christmas-Warm-Home"]) expect(songOfTitle(t)).toBeNull();
   });
 
-  it.each(DAYS)("day %i plays only the 8 songs of %s, every one before any repeats, and no old music bed", (_, id, slots) => {
-    const order = songsOf(slots).map(titleOf);
-    expect(new Set(order)).toEqual(new Set(SPECIAL_SONGS[id].map((t) => `${t} ${CHOIR}`)));
-    expect(order.length).toBeGreaterThanOrEqual(48);
-    for (let i = 0; i < order.length; i += 8) expect(new Set(order.slice(i, i + 8)).size).toBe(order.slice(i, i + 8).length);
-    for (let i = 1; i < order.length; i++) expect(order[i]).not.toBe(order[i - 1]);
-  });
-
-  it.each(DAYS)("day %i (%s): full songs, never cut or looped, between the lessons of every hour; lessons and announcements as before", (d, _, slots) => {
-    const built = build(d, slots, withSongs);
+  it.each(DAYS)("day %i: no song at all, a quote between the lessons of every hour, of its own level and week", (d, slots) => {
+    expect(slots.filter((s) => s.kind === "music_bed")).toEqual([]);
+    const built = build(d, slots, live);
     expect(validateDay(built, byId, weekdayOf(d, EPOCH), WEEK_1, specialOfDay(d, EPOCH)).filter((v) => v.kind !== "back-to-back")).toEqual([]);
     expect(built.filter((s) => s.kind === "time").map((s) => s.startSec)).toEqual(Array.from({ length: 48 }, (_, i) => i * 1800));
-    for (const s of built.filter((x) => x.kind === "music_bed")) {
-      expect(s.loop).toBe(false);
-      expect(s.durationSec).toBeCloseTo(byId.get(s.assetId)!.durationSec, 2);
+    for (const s of built.filter((x) => x.kind === "quote")) {
+      expect(byId.get(s.assetId)).toMatchObject({ level: levelAt(s.startSec), week: 1 });
+      expect(s.durationSec).toBeCloseTo(byId.get(s.assetId)!.durationSec, 2); // never cut
     }
     for (let h = 0; h < 24; h++) {
-      const kinds = slots.filter((s) => Math.floor(s.startSec / 3600) === h && (isLesson(s) || s.kind === "music_bed")).map((s) => s.kind[0]).join("");
-      expect(kinds, `${h}:00`).toMatch(/lm+l/); // a song between two lessons
+      const kinds = slots.filter((s) => Math.floor(s.startSec / 3600) === h && (isLesson(s) || s.kind === "quote")).map((s) => s.kind[0]).join("");
+      expect(kinds, `${h}:00`).toMatch(/lq+l/);
       expect(kinds.match(/l/g)!.length, `${h}:00`).toBeGreaterThanOrEqual(4);
     }
-    // Silence only for a remainder no station ID or phrase fits.
     for (const s of built.filter((x) => x.kind === "bed")) expect(s.durationSec).toBeLessThan(35);
-    for (const r of auditRepeats(slots)) {
-      expect(r).toMatchObject({ lessons: PER_LEVEL, early: 0 });
-      expect(r.closestSec!, r.level).toBeGreaterThan(8 * 3600);
+    for (const r of auditRepeats(slots)) expect(r).toMatchObject({ lessons: PER_LEVEL, early: 0 });
+  });
+
+  it.each(DAYS)("day %i: all 8 quotes of a level play before any repeats", (_, slots) => {
+    for (const level of LEVELS) {
+      const order = quotesOf(slots, level);
+      expect(order.length, level).toBeGreaterThanOrEqual(8);
+      for (let i = 0; i < order.length; i += 8) expect(new Set(order.slice(i, i + 8)).size).toBe(order.slice(i, i + 8).length);
     }
   });
 
-  it("joining in the middle of today keeps what aired and starts the songs; removing the old beds changes nothing after that", () => {
-    const fromSec = 16 * 3600;
-    const { slots } = program(EVE, withSongs, { keep: program(EVE, ALL).slots, fromSec });
-    const later = songsOf(slots).filter((s) => s.startSec >= fromSec);
-    expect(new Set(later.slice(0, 8).map(titleOf)).size).toBe(8);
-    expect(later.every((s) => songOfTitle(byId.get(s.assetId!)!.title)?.special.id === "christmas-eve")).toBe(true);
-    const noBeds = withSongs.filter((a) => !/^Music-Bed-Christmas-/.test(a.title));
-    expect(withSongs.length - noBeds.length).toBe(6);
-    for (const d of [EVE, DAY]) expect(program(d, noBeds).slots).toEqual(program(d, withSongs).slots);
+  it("switching this evening keeps what aired; from then on quotes play and no lesson repeats early", () => {
+    const aired = program(EVE, ALL).slots.map((s) => (s.kind === "phrase" ? { ...s, kind: "music_bed" as const, assetId: "christmas-eve-0" } : s));
+    const fromSec = 20 * 3600;
+    const { slots } = program(EVE, live, { keep: aired, fromSec });
+    expect(slots.filter((s) => s.startSec < fromSec)).toEqual(aired.filter((s) => s.startSec < fromSec));
+    const later = slots.filter((s) => s.startSec >= fromSec);
+    expect(later.some((s) => s.kind === "music_bed")).toBe(false);
+    for (let h = 20; h < 24; h++) expect(later.some((s) => s.kind === "quote" && Math.floor(s.startSec / 3600) === h)).toBe(true);
+    for (const r of auditRepeats(slots)) expect(r.early).toBe(0);
   });
 
-  it("26 December 00:00 and every other day are exactly the same with and without the songs", () => {
-    const rotation = { "station_id:w1": { cycle: 2, played: ["id-1"] }, "music_bed:w1": { cycle: 1, played: ["mb-0"] } };
-    for (const d of [EVE - 7, EVE - 1, DAY + 1, DAY + 7, DAY + 365]) {
-      expect(program(d, withSongs, { rotation })).toEqual(program(d, ALL, { rotation }));
-      const song = SONGS[0]!;
-      expect(build(d, [{ id: "x", kind: "music_bed", assetId: song.id, startSec: 60, durationSec: song.durationSec }], withSongs).find((s) => s.id === "x")?.kind).toBe("bed");
-    }
-    const after = program(DAY + 1, withSongs, { rotation: day.rotation });
-    expect(after.slots).toEqual(program(DAY + 1, NORMAL).slots);
+  it("the weeks don't notice: quote rotation passes through, and 26 December is as without a special", () => {
+    const rotation = { "quote:beginner:w1": { cycle: 3, played: ["q1-beginner-2"] } };
+    const through = program(DAY, live, { rotation }).rotation;
+    expect(through["quote:beginner:w1"]).toEqual(rotation["quote:beginner:w1"]);
+    expect(program(DAY + 1, live, { rotation: through }).slots).toEqual(program(DAY + 1, [...NORMAL, ...QUOTES], { rotation }).slots);
     const facts = new Map(ALL.map((a) => [a.id, { portuguese: true, proven: true }]));
-    for (const w of WEEKS) expect(weekReadiness(w, withSongs, facts)).toEqual(weekReadiness(w, ALL, facts));
+    for (const w of WEEKS) expect(weekReadiness(w, live, facts).blockers).toEqual(weekReadiness(w, ALL, facts).blockers);
   });
 });

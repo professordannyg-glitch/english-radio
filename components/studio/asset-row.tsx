@@ -112,7 +112,9 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
             ) : (
               <span className="truncate">{asset.artist ?? (asset.isStationBed ? "Heals gaps, any week" : "Plays in every level")}</span>
             )}
-            {asset.isStationBed ? null : special ? (
+            {asset.isStationBed ? null : special && asset.kind === "music_bed" ? (
+              <span className="rounded-full border border-border px-2 py-0.5 text-[11px] font-medium">Song · not used, quotes play instead</span>
+            ) : special ? (
               <span className="rounded-full border border-amber/60 bg-amber/10 px-2 py-0.5 text-[11px] font-semibold text-amber">🎄 {special.label} only</span>
             ) : asset.week === null ? (
               <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No week · never airs</span>

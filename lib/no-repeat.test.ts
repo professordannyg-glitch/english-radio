@@ -35,12 +35,14 @@ const LIBRARY: AssetInfo[] = [
     ...Array.from({ length: 8 }, (_, i) => make(`ph-${d}-${i}`, "phrase", `Phrase-Christmas-Christmas${d}-0${i}`, 27 + i)),
   ]),
 ];
+const QUOTES = WEEKS.flatMap((week) => LEVELS.flatMap((level, l) => Array.from({ length: 8 }, (_, i) => make(`q-${week}-${level}-${i}`, "quote", `Quote ${i} — Author`, 87 + l * 7 + i * 2, { level, week }))));
 const SONGS = SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-song-${i}`, "music_bed", `${t} Professor Denny English Radio Choir`, 145 + i * 5)));
-const WITH_SONGS = [...LIBRARY, ...SONGS];
+/** As the live Library is: quotes, and songs that must never air. */
+const WITH_QUOTES = [...LIBRARY, ...QUOTES, ...SONGS];
 
 const program = (dayIndex: number, week: Week, assets: AssetInfo[], extra: { keep?: PlannedSlot[]; fromSec?: number } = {}) => {
   const of = (k: SegmentKind) => assets.filter((a) => a.kind === k);
-  return programDay({ dayIndex, epochUTCms: EPOCH, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed, ...extra }, [{ fromSec: 0, week }]).slots;
+  return programDay({ dayIndex, epochUTCms: EPOCH, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), quotes: of("quote"), bed, ...extra }, [{ fromSec: 0, week }]).slots;
 };
 /** The lessons booked for that day and level. */
 const booked = (dayIndex: number, week: Week, level: Level, assets: AssetInfo[]) => {
@@ -64,10 +66,9 @@ const follow = (slots: readonly PlannedSlot[], level: Level, pool: AssetInfo[], 
   return { list, early, plays };
 };
 const DAYS: { name: string; day: number; week: Week; assets: AssetInfo[] }[] = [
-  { name: "24 December", day: EVE, week: 1, assets: WITH_SONGS },
-  { name: "25 December (with the songs)", day: DAY, week: 1, assets: WITH_SONGS },
-  { name: "25 December (songs not uploaded yet)", day: DAY, week: 1, assets: LIBRARY },
-  ...WEEKS.map((week) => ({ name: `Week ${week}, a normal Wednesday`, day: 363 + 7 * (week - 1), week, assets: LIBRARY })),
+  { name: "24 December", day: EVE, week: 1, assets: WITH_QUOTES },
+  { name: "25 December", day: DAY, week: 1, assets: WITH_QUOTES },
+  ...WEEKS.map((week) => ({ name: `Week ${week}, a normal Wednesday`, day: 363 + 7 * (week - 1), week, assets: WITH_QUOTES })),
 ];
 
 describe("NO REPEAT before every lesson of the day and level has played", () => {
@@ -88,7 +89,7 @@ describe("NO REPEAT before every lesson of the day and level has played", () => 
     if (process.env.SHOW_DAYS) console.info(report.join("\n"));
   }, 60_000);
 
-  it.each(DAYS.filter((d) => !d.name.includes("not uploaded")))("$name: planning the day again, hour after hour, never starts the list over", ({ name, day, week, assets }) => {
+  it.each(DAYS)("$name: planning the day again, hour after hour, never starts the list over", ({ name, day, week, assets }) => {
     let slots = program(day, week, assets);
     for (let hour = 1; hour < 24; hour += specialOfDay(day, EPOCH) ? 3 : 1) {
       slots = program(day, week, assets, { keep: slots, fromSec: hour * 3600 });
@@ -96,7 +97,7 @@ describe("NO REPEAT before every lesson of the day and level has played", () => 
     }
   }, 120_000);
 
-  it.each(DAYS.filter((d) => !d.name.includes("not uploaded")))("$name: lessons uploaded during the day all play before anything repeats", ({ name, day, week, assets }) => {
+  it.each(DAYS)("$name: lessons uploaded during the day all play before anything repeats", ({ name, day, week, assets }) => {
     const special = specialOfDay(day, EPOCH);
     // Per level, 5 lessons are not in the Library yet until 14:00.
     const late = new Set(LEVELS.flatMap((level) => booked(day, week, level, assets).slice(0, 5).map((a) => a.id)));
@@ -110,8 +111,8 @@ describe("NO REPEAT before every lesson of the day and level has played", () => 
   }, 60_000);
 
   it.each([EVE, DAY])("day %i: the same carol at another level stays apart", (day: number) => {
-    const slots = program(day, 1, WITH_SONGS).filter((s) => s.kind === "lesson");
-    const byId = new Map(WITH_SONGS.map((a) => [a.id, a]));
+    const slots = program(day, 1, WITH_QUOTES).filter((s) => s.kind === "lesson");
+    const byId = new Map(WITH_QUOTES.map((a) => [a.id, a]));
     const last = new Map<string, number>();
     const gaps: number[] = [];
     for (const s of slots) {
