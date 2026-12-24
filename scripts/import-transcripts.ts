@@ -40,7 +40,7 @@ async function main() {
   // What each week holds (the only way to check it from the build log).
   const { assets: a, lessonTranscripts: t } = schema;
   const [assets, scripts, weeks, settings] = await Promise.all([
-    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight, url: a.blobUrl }).from(a).where(eq(a.isStationBed, false)),
+    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight, url: a.blobUrl, sizeBytes: a.sizeBytes, createdAt: a.createdAt }).from(a).where(eq(a.isStationBed, false)),
     db.select({ assetId: t.assetId, estimated: t.estimatedLines, version: t.version, proven: t.syncProvenVersion, portuguese: t.hasPortuguese }).from(t),
     db.select().from(schema.stationWeeks),
     db.select({ on: schema.stationSettings.autoDaily }).from(schema.stationSettings).limit(1),
@@ -122,6 +122,10 @@ async function main() {
     }, 0);
     log(`  7 days rehearsed: ${LEVELS.map((l) => `${l} ${new Set(aired.get(l)).size} quotes ${aired.get(l)!.length} airings`).join(", ")}; ${wrong} at a wrong level or week, ${early} rounds with a repeat, ${emptyHours} hours without a quote, ${oldSongs} old songs`);
   }
+  // Every quote, song and Week 1 Friday Intermediate lesson, one line each: the log cuts long lines. Two items of the same length to the byte are copies.
+  const listed = assets.filter((x) => x.kind === "quote" || x.kind === "music_bed" || (x.kind === "lesson" && x.week === 1 && x.level === "intermediate" && dayFits(x, "fri") && !specialOfTitle(x.title)));
+  for (const x of listed) log(`Item: ${x.title} | ${x.kind} | week ${x.week ?? "-"} | days ${x.days} | level ${x.level ?? "-"} | ${x.durationSec} s | ${x.sizeBytes} bytes | ${x.createdAt.toISOString()}`);
+  log(`Newest in the Library: ${[...assets].sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime()).slice(0, 12).map((x) => `${x.createdAt.toISOString().slice(0, 16)} ${x.kind} w${x.week ?? "-"} ${x.title}`).join("; ")}`);
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
     const kinds = (["station_id", "phrase", "quote", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");
