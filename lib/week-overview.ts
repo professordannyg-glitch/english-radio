@@ -3,6 +3,7 @@ import { cache } from "react";
 import { autoDailyEnabled } from "@/lib/auto-days";
 import { serverEnv } from "@/lib/env";
 import { DAY_SEC, dayClock, formatStationDate, type Week } from "@/lib/scheduler";
+import { specialOfDay } from "@/lib/specials";
 import { ensureWeekChanges, loadReadiness } from "@/lib/week-state";
 import { changeAt, decideMonday, nextMonday, nextWeek, weekAt, type WeekReadiness } from "@/lib/weeks";
 
@@ -18,6 +19,8 @@ export interface WeekOverview {
   planned: Week;
   readiness: Record<Week, WeekReadiness>;
   autoDaily: boolean;
+  /** The special on air today (§22), and when the normal week is back. */
+  special: { label: string; greeting: string; backLabel: string } | null;
 }
 
 /** Shared by the banner and the page within one request. */
@@ -31,6 +34,9 @@ export const getWeekOverview = cache(async (): Promise<WeekOverview> => {
   const before = weekAt(changes, monday - 1, DAY_SEC);
   const chosen = changes.find((c) => c.dayIndex === monday && c.fromSec === 0 && c.source === "manual");
   const now = changeAt(changes, clock.dayIndex, clock.secondsOfDay);
+  const special = specialOfDay(clock.dayIndex, epochUTCms);
+  let back = clock.dayIndex + 1;
+  while (specialOfDay(back, epochUTCms)) back++;
   return {
     active,
     heldReason: now?.source === "held" ? (now.reason ?? null) : null,
@@ -40,5 +46,6 @@ export const getWeekOverview = cache(async (): Promise<WeekOverview> => {
     planned: chosen?.week ?? decideMonday(before, readiness[nextWeek(before)], autoDaily).week,
     readiness,
     autoDaily,
+    special: special && { label: special.label, greeting: special.greeting, backLabel: formatStationDate(back, epochUTCms, timeZone) },
   };
 });

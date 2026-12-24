@@ -1,6 +1,8 @@
 // Station scheduler: the ONLY place with scheduling and date math.
 // Pure functions: no DB, no network, no Date.now(). The current time is always passed in.
 
+import { specialOfTitle, type Special } from "./specials.ts";
+
 export const DAY_SEC = 86_400;
 export const DAY_MS = DAY_SEC * 1000;
 const EPS = 1e-6;
@@ -349,6 +351,8 @@ export function buildDay(
   weekday?: Weekday,
   /** The active week through the day: audio of another week airs the bed (healed "week", §19). */
   weeks?: DayWeeks,
+  /** The day's special (§22), null on a normal day: a special's audio airs only on its own date, whatever week or weekday it was filed under. */
+  special: Special | null = null,
 ): Segment[] {
   const sorted = [...slots].sort((a, b) => a.startSec - b.startSec);
   const day: Segment[] = [];
@@ -388,6 +392,7 @@ export function buildDay(
     const start = cursor;
     const shifted = start > plannedStart + EPS;
     const asset = slot.assetId ? assets.get(slot.assetId) : undefined;
+    const own = asset ? specialOfTitle(asset.title) : null;
 
     if (slot.kind === "time") {
       // Spoken by the player from this segment's real start, so even a shifted one says the right time.
@@ -400,10 +405,10 @@ export function buildDay(
     } else if (!levelFits(asset, start, isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec)) {
       // Wrong level for this hour (or spills into the next hour): the station bed airs, never the wrong level.
       push(bedSegment(slot.id, start, "level"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
-    } else if (!dayFits(asset, weekday)) {
+    } else if (own ? own.id !== special?.id : !dayFits(asset, weekday)) {
       // Booked for other weekdays: the station bed airs, never a lesson on a day it isn't booked for.
       push(bedSegment(slot.id, start, "day"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
-    } else if (weeks && !weekFits(asset, weekAtSec(weeks, start))) {
+    } else if (!own && weeks && !weekFits(asset, weekAtSec(weeks, start))) {
       // Another week's audio (or audio with no week): the station bed airs, never the wrong week.
       push(bedSegment(slot.id, start, "week"), isLoopingKind(slot.kind) ? slot.durationSec : asset.durationSec);
     } else if (isLoopingKind(slot.kind)) {
@@ -628,6 +633,8 @@ export interface AutoProgramInput {
   week?: Week;
   /** Live time announcement at every :00 and :30 (§20). On for every station day; off by default for the older rules' tests. */
   timeCheck?: boolean;
+  /** A special day (§22): only the special's own audio is used, and no other day ever uses it. */
+  special?: Special | null;
 }
 
 export interface AutoProgramResult {
@@ -657,12 +664,14 @@ export function lessonCapacitySec(stationIds: readonly AssetInfo[], phrases: rea
  * silent bed. Never another level's lesson. Same input → same output.
  */
 export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramResult {
-  const { week } = input;
+  const { week, special = null } = input;
   const weekday = weekdayOf(input.dayIndex, input.epochUTCms ?? 0);
-  const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0 && weekFits(a, week);
-  const filler = (a: AssetInfo) => usable(a) && dayFits(a, weekday);
-  const stationIdItems = input.stationIds.filter((a) => filler(a) && a.kind === "station_id");
-  const phraseItems = input.phrases.filter((a) => filler(a) && a.kind === "phrase");
+  /** On a special day: that special's audio, whatever week or day it was filed under. On every other day: never a special's audio. */
+  const booked = (a: AssetInfo) =>
+    special ? specialOfTitle(a.title)?.id === special.id : weekFits(a, week) && dayFits(a, weekday) && specialOfTitle(a.title) === null;
+  const usable = (a: AssetInfo) => a.weight > 0 && a.durationSec > 0 && booked(a);
+  const stationIdItems = input.stationIds.filter((a) => usable(a) && a.kind === "station_id");
+  const phraseItems = input.phrases.filter((a) => usable(a) && a.kind === "phrase");
   const capacity = lessonCapacitySec(stationIdItems, phraseItems, input.timeCheck);
   const rotation = input.rotation ?? {};
   const bags = new Map<string, ShuffleBag>();
@@ -675,6 +684,7 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   /** Fillers rotate per week; a week whose fillers differ by day rotates each weekday's own set (§19). A pool that
    * plays all seven days keeps one bag, so it still carries across midnight (§14). */
   const fillerBag = (kind: SegmentKind, items: readonly AssetInfo[]) => {
+    if (special) return bag(`${kind}:${special.id}`, items); // its own bag: the weeks' rotations stay untouched
     if (week === undefined) return bag(kind, items);
     const key = items.every((a) => isEveryDay(a.days)) ? `${kind}:w${week}` : `${kind}:w${week}:${weekday}`;
     // Week 1 continues the rotation from before weeks existed.
@@ -683,19 +693,20 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   };
   const ids = fillerBag("station_id", stationIdItems);
   const phrases = fillerBag("phrase", phraseItems);
-  const music = fillerBag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && weekFits(b, week) && dayFits(b, weekday)));
+  const music = fillerBag("music_bed", (input.musicBeds ?? []).filter((b) => b.durationSec > 0 && b.kind === "music_bed" && booked(b)));
   // Strict level matching, and only lessons that can fit an hour (so every cycle can finish).
   const levelLessons = (level: Level) =>
     input.lessons.filter((l) => usable(l) && l.kind === "lesson" && l.level === level && l.durationSec <= capacity + EPS);
   /** The level's pool for today: every lesson booked for today's weekday (all-7-day lessons included).
    * Fresh each day (never carried over), so 00:00 starts a full cycle in a seeded order. */
-  const lessonsOf = (level: Level) => bag(lessonDayKey(level, weekday, input.dayIndex, week), levelLessons(level).filter((l) => dayFits(l, weekday)));
+  const lessonsOf = (level: Level) => bag(lessonDayKey(level, weekday, input.dayIndex, week) + (special ? `:${special.id}` : ""), levelLessons(level));
   /** 12:00: the day's single repeat in a new shuffled order. A first cycle still unfinished at noon (more lessons
    * than 3 hours hold) runs on instead, so no lesson repeats before every lesson aired. */
   let secondHalf = false;
   const startSecondHalf = () => {
     if (secondHalf) return;
     secondHalf = true;
+    if (special) return; // a small pool simply keeps rotating: a restart at noon would repeat some lessons early
     for (const level of LEVELS) {
       const b = lessonsOf(level);
       if (b.cycleNumber > 0 || b.done) b.newCycle();
@@ -720,6 +731,9 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   }
 
   let cursor = fromSec;
+  let fillerTurn = 0;
+  /** A special's pool is small: its last lesson never opens the next cycle, not even after a time announcement. */
+  const lastLesson = new Map(slots.filter((s) => s.kind === "lesson").map((s) => [levelAt(s.startSec), s.assetId]));
   const prev = () => slots[slots.length - 1]?.assetId ?? null;
   const place = (asset: AssetInfo, durationSec = asset.durationSec) => {
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
@@ -728,9 +742,9 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   const fillRest = (hourEnd: number) => {
     const sting = ids.next(hourEnd - cursor, prev());
     if (sting) place(sting);
-    if (music.size > 0) {
+    if (music.size > 0 && hourEnd - cursor > EPS) {
       const mb = music.next() ?? music.unplayed()[0] ?? null;
-      if (mb && hourEnd - cursor > EPS) place(mb, hourEnd - cursor);
+      if (mb) place(mb, hourEnd - cursor);
     }
     // No music bed: alternate station IDs and phrases while any fits ("never long silence if fillers exist").
     let turn = 0;
@@ -751,9 +765,16 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: "time", assetId: null, startSec: cursor, durationSec: TIME_CHECK_SEC });
     cursor = Math.round((cursor + TIME_CHECK_SEC) * 1000) / 1000;
   };
+  /** Special days: a phrase or station ID between two lessons, whenever the lessons still end on time. */
+  const placeBetween = (latestEnd: number) => {
+    const [first, second] = fillerTurn++ % 2 === 0 ? [phrases, ids] : [ids, phrases];
+    const filler = first.next(latestEnd - cursor, prev()) ?? second.next(latestEnd - cursor, prev());
+    if (filler) place(filler);
+  };
   const programTimedHour = (level: Level, hourStart: number) => {
     const hourEnd = hourStart + 3600;
     for (const half of [0, 1]) {
+      if (half === 0 && fromSec >= hourStart + HALF_HOUR_SEC - EPS) continue; // re-planned from :30
       const end = half === 0 ? hourStart + HALF_HOUR_SEC : hourEnd;
       timeCheckHere(hourEnd);
       if (half === 0) {
@@ -765,9 +786,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
       const pool = lessonsOf(level);
       let placed = 0;
       while (pool.size > 0) {
-        const fit = pool.takeBest(end - cursor, prev());
+        const fit = pool.takeBest(end - cursor, special ? (lastLesson.get(level) ?? null) : prev());
         if (fit.length === 0) break;
-        for (const lesson of fit) place(lesson);
+        for (const [i, lesson] of fit.entries()) {
+          if (special && placed + i > 0) placeBetween(end - fit.slice(i).reduce((n, l) => n + l.durationSec, 0));
+          place(lesson);
+          lastLesson.set(level, lesson.id);
+        }
         placed += fit.length;
       }
       if (half === 0 && placed === 0 && pool.size > 0) {
@@ -839,7 +864,7 @@ export interface DayViolation {
 
 /** Checks a built day against the healing invariant, the no-back-to-back-repeat rule and (given the
  * assets) strict level matching. */
-export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string, AssetInfo>, weekday?: Weekday, weeks?: DayWeeks): DayViolation[] {
+export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string, AssetInfo>, weekday?: Weekday, weeks?: DayWeeks, special: Special | null = null): DayViolation[] {
   const violations: DayViolation[] = [];
   try {
     assertContiguous(day);
@@ -852,10 +877,12 @@ export function validateDay(day: readonly Segment[], assets?: ReadonlyMap<string
     if (asset && !levelFits(asset, seg.startSec, seg.durationSec)) {
       violations.push({ kind: "level", atSec: seg.startSec, detail: `${seg.title} (${asset.level ?? "no level"}) airs in a ${levelAt(seg.startSec)} hour` });
     }
-    if (asset && !dayFits(asset, weekday)) {
+    const own = asset ? specialOfTitle(asset.title) : null;
+    if (asset && own && own.id !== special?.id) violations.push({ kind: "day", atSec: seg.startSec, detail: `${seg.title} airs outside the ${own.label}` });
+    if (asset && !own && !dayFits(asset, weekday)) {
       violations.push({ kind: "day", atSec: seg.startSec, detail: `${seg.title} (${daysLabel(asset.days)}) airs on a ${weekday}` });
     }
-    if (asset && weeks && !weekFits(asset, weekAtSec(weeks, seg.startSec))) {
+    if (asset && !own && weeks && !weekFits(asset, weekAtSec(weeks, seg.startSec))) {
       violations.push({ kind: "week", atSec: seg.startSec, detail: `${seg.title} (week ${asset.week ?? "none"}) airs in week ${weekAtSec(weeks, seg.startSec)}` });
     }
     if (isLoopingKind(seg.kind)) continue;

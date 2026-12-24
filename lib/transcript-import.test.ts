@@ -208,7 +208,7 @@ const WEEKDAY_NAMES: Record<string, string> = {
 
 /** Week 1's files (no "week-N-" in the name); later weeks have their own (CLAUDE.md §19). */
 const ALL_FILES = readdirSync("data/transcripts")
-  .filter((f) => f.endsWith(".json") && !f.startsWith("week-"))
+  .filter((f) => f.endsWith(".json") && !/^(week|christmas)-/.test(f))
   .map((f) => ({ name: f, file: JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile }));
 
 describe("script files per week (CLAUDE.md §19)", () => {

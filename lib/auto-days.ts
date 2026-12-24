@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import {
   DAY_SEC,
+  HALF_HOUR_SEC,
   dayClock,
   type AssetInfo,
   type AutoProgramInput,
@@ -46,9 +47,10 @@ async function loadLibrary(): Promise<Library | null> {
 }
 
 /** Raised when the programming rules change: a stored day with an older number is programmed again from the next hour.
- * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20). */
+ * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20),
+ * 2 = special days (§22). */
 const RULES_KEY = "_rules";
-const RULES_VERSION = 1;
+const RULES_VERSION = 2;
 const withRules = (rotation: RotationState): RotationState => ({ ...rotation, [RULES_KEY]: { cycle: RULES_VERSION, played: [] } });
 const rulesOf = (rotation: unknown) => (rotation as RotationState | null)?.[RULES_KEY]?.cycle ?? 0;
 
@@ -113,8 +115,8 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
   const clock = dayClock(nowUTCms, serverEnv.station().epochUTCms);
   if (existing && (rulesOf(existing.rotation) === RULES_VERSION || dayIndex < clock.dayIndex)) return existing.templateId;
   if (existing && dayIndex === clock.dayIndex) {
-    // Today was programmed with older rules: the rest of it (from the next hour) follows the new ones.
-    await replanAutoDays(nowUTCms);
+    // Today was programmed with older rules: the rest of it (from the next :00 or :30) follows the new ones.
+    await replanAutoDays(nowUTCms, HALF_HOUR_SEC);
     return existing.templateId;
   }
   // A future day with older rules is dropped and programmed again below.
@@ -167,7 +169,7 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
  * What already aired and the current hour stay as they are, so nobody hears a jump. The next Monday's week decision is
  * also made again (§19). Call it after anything that changes the Library, a transcript, an approval or the week.
  */
-export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
+export async function replanAutoDays(nowUTCms = Date.now(), stepSec = 3600): Promise<void> {
   const db = getDb();
   const clock = dayClock(nowUTCms, serverEnv.station().epochUTCms);
   const future = await db
@@ -183,13 +185,16 @@ export async function replanAutoDays(nowUTCms = Date.now()): Promise<void> {
     .where(eq(schema.stationDays.dayIndex, clock.dayIndex))
     .limit(1);
   if (!today) return;
-  const fromSec = (Math.floor(clock.secondsOfDay / 3600) + 1) * 3600;
+  const planned = await loadSlots(today.templateId);
+  let fromSec = (Math.floor(clock.secondsOfDay / stepSec) + 1) * stepSec;
+  // Never cut a lesson that runs past :30: then the change waits for the hour.
+  if (planned.some((s) => s.startSec < fromSec && s.startSec + s.durationSec > fromSec + 0.5)) fromSec = Math.ceil(fromSec / 3600) * 3600;
   if (fromSec >= DAY_SEC) return;
   const library = await loadLibrary();
   if (!library) return;
   const changes = await ensureWeekChanges(clock.dayIndex);
-  const [keep, rotation] = await Promise.all([loadSlots(today.templateId), startRotation(clock.dayIndex, library, changes)]);
-  const result = programDay({ ...library, dayIndex: clock.dayIndex, rotation, keep, fromSec }, weeksOfDay(changes, clock.dayIndex));
+  const rotation = await startRotation(clock.dayIndex, library, changes);
+  const result = programDay({ ...library, dayIndex: clock.dayIndex, rotation, keep: planned, fromSec }, weeksOfDay(changes, clock.dayIndex));
   await replaceSlots(today.templateId, result.slots);
   await db
     .update(schema.stationDays)

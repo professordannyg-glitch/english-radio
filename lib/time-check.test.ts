@@ -14,7 +14,7 @@ const asset = (id: string, kind: AssetInfo["kind"], durationSec: number, extra: 
 
 /** The real Week 1: every lesson's true length, on its own day and level. */
 const LESSONS: AssetInfo[] = readdirSync("data/transcripts")
-  .filter((f) => f.endsWith(".json") && !f.startsWith("week-"))
+  .filter((f) => f.endsWith(".json") && !/^(week|christmas)-/.test(f))
   .sort()
   .flatMap((f) => {
     const file = JSON.parse(readFileSync(`data/transcripts/${f}`, "utf8")) as ImportFile;

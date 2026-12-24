@@ -21,6 +21,7 @@ import {
 } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { LEVEL_STYLE } from "@/lib/level-style";
+import { specialOfTitle } from "@/lib/specials";
 import { cn } from "@/lib/utils";
 
 export interface AssetRowData {
@@ -55,6 +56,7 @@ const field =
 
 /** `viewDay`: the Library's day tab. In a day view an item's remove button takes it off THAT day only (§16). */
 export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewDay?: Weekday | null }) {
+  const special = specialOfTitle(asset.title); // airs on its own date only (§22)
   const [editing, setEditing] = useState(false);
   const [kind, setKind] = useState<AssetRowData["kind"]>(asset.kind);
   const [confirming, setConfirming] = useState(false);
@@ -109,7 +111,9 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
             ) : (
               <span className="truncate">{asset.artist ?? (asset.isStationBed ? "Heals gaps, any week" : "Plays in every level")}</span>
             )}
-            {asset.isStationBed ? null : asset.week === null ? (
+            {asset.isStationBed ? null : special ? (
+              <span className="rounded-full border border-amber/60 bg-amber/10 px-2 py-0.5 text-[11px] font-semibold text-amber">🎄 {special.label} only</span>
+            ) : asset.week === null ? (
               <span className="rounded-full bg-destructive/15 px-2 py-0.5 text-[11px] font-semibold text-destructive">No week · never airs</span>
             ) : (
               <span className="rounded-full border border-amber/40 px-2 py-0.5 text-[11px] font-medium text-amber">Week {asset.week}</span>

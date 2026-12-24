@@ -6,6 +6,7 @@ import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
+import { specialOfDay, specialOfTitle, type Special } from "@/lib/specials";
 import { attachTranscripts } from "@/lib/transcript";
 import { transcriptVersions } from "@/lib/transcripts";
 import { weeksForDay } from "@/lib/week-state";
@@ -30,6 +31,8 @@ export interface DaySchedule {
   weeks: DayWeeks;
   /** Asset id → transcript version, for assets of this day that have a live transcript (§18). Never affects playback. */
   transcripts: Record<string, string>;
+  /** The special on air this day (§22): its name and greeting are shown on the player. */
+  special: Special | null;
 }
 
 export interface PlayerSchedule extends DaySchedule {
@@ -92,7 +95,8 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   const weekday = weekdayOf(dayIndex, serverEnv.station().epochUTCms);
   // The week guard (§19): audio of another week, or of no week, airs the bed.
   const weeks = await weeksForDay(dayIndex);
-  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow), weekday, weeks);
+  const segments = buildDay(slots, new Map(used.map((a) => [a.id, toInfo(a)])), toInfo(bedRow), weekday, weeks, specialOfDay(dayIndex, serverEnv.station().epochUTCms));
+  const special = segments.map((s) => (s.kind === "lesson" ? specialOfTitle(s.title) : null)).find((s) => s !== null) ?? null;
 
   const audio: Record<string, StationAudio> = {};
   for (const a of [bedRow, ...used]) audio[a.id] = { url: a.blobUrl, durationSec: a.durationSec };
@@ -102,13 +106,13 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
   // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
   // version and every listener refetches within one sync; an unchanged day keeps its CDN-cached copy.
-  const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts, weeks })).digest("base64url").slice(0, 16);
-  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, weeks, transcripts };
+  const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts, weeks, special })).digest("base64url").slice(0, 16);
+  return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, weeks, transcripts, special };
 }
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v7-time", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v8-special", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

@@ -62,6 +62,7 @@ lib/
   script-translate.ts, translation-memory.ts    free Portuguese (§21)
   voice-align.ts, voice-id.ts, voice-id-model.ts  line starts from the audio (§21, pure, browser worker)
   sync-approval.ts, preview-lesson.ts           offset, line corrections, approval (§21)
+  specials.ts (+ test)   special days by date (Christmas 2026), pure (§22)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
 drizzle/                 migrations
@@ -401,6 +402,23 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 22. PERMANENT INVARIANT: special days by date (owner request, 24 Dec 2026)
+
+> Christmas Eve (24 Dec 2026) and Christmas Day (25 Dec 2026). Sits on top of §13–§21 and relaxes none of them.
+
+1. **One rule, no switch:** `SPECIALS` in `lib/specials.ts` lists each special's station date, label and greeting. `specialOfDay(dayIndex, epoch)` turns it on at 00:00 and off at the next 00:00. Nothing is stored and nothing is deleted, so 26 Dec 00:00 is normal programming by itself. For another special: add an entry and its title pattern.
+2. **Which audio:** by file name (`specialOfTitle`): `Christmas-ChristmasEve-…`, `Station-ID-Christmas-ChristmasEve-…`, `Phrase-Christmas-…`, `Music-Bed-Christmas-…`, and the same for `ChristmasDay`. The week and day they are filed under in the Library don't matter. They air only on their own date, never in a normal week, never in another year, and they don't count for any week's readiness (§19.5). `buildDay` airs the bed for them on any other day.
+3. **On the day** (`programDay` in `lib/weeks.ts`): same level hours, same live time at :00 and :30, only the special's audio. All four lessons of the level play every hour, about six lessons an hour, and none repeats before the other three aired (no restart at noon, unlike §17). A phrase or station ID plays between lessons when the lessons still end on time.
+4. **The weeks don't notice:** the special has its own rotation bags (`station_id:christmas-eve` …); the weeks' rotations pass through unchanged, Monday's advance is decided as always.
+5. **Safety:** if one level has no lesson for the special, the normal week plays that day (never silence, never another level).
+6. **Start mid-day:** `RULES_VERSION` 2; a stored day with older rules is planned again from the next :00 or :30 (a lesson running past :30 is never cut: then from the hour).
+7. **Shown:** player: label and "Merry Christmas" greeting in place of "Week N of 4"; Studio: banner on every page with the return date, and a chip on each special item in the Library.
+8. **Transcripts:** `data/transcripts/christmas-<eve|day>-<level>.json`, with `"special"` instead of a week: 32 lessons, 2,216 lines, EN + PT, `syncProof` on every MP3. Matched by exact title only (never fuzzy). **How sync was proven:** two independent timing methods agree on 2,215 of 2,216 lines (the other one was checked by hand against the same recording in three lessons); 1,904 lines were heard at their time by the speech recognizer (wrong audio accepted 2 of 344), at least 61% of every beginning, middle and end third of every lesson; the other 312 are 44 short repeated sentences between heard lines. No line lights early, none more than 0.19 s late. Tools: `.timing/xm`.
+9. **Deploy log:** prints what each special holds and a rehearsal of the special days and the first normal day after them on the live Library.
+10. **Tests:** `lib/specials.test.ts` (only 24–25 Dec, right lessons per level, no wrong level, rotation, time announcements, start mid-day, 26 Dec identical to a day without a special, readiness unchanged, transcripts matched and proven).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -429,7 +447,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Four weeks (22 Dec 2026):** see §19; migration `0011_four_weeks`. On that date Week 1 had 20 of 28 cells at 180 minutes; short: Monday (all four levels), Tuesday Beginner and Elementary, Friday Elementary and Intermediate. Week 1 keeps playing until Week 2 is Ready, but after Week 4 it only returns if it is complete itself. **Week 2 (23 Dec 2026):** 563 lessons (420 + 143 top-ups), 112 station IDs, 112 phrases and 42 music beds (half of them came with the top-ups); every day+level has 181–196 minutes, and all 563 transcripts are prepared with proven sync (§19.6). The live Library check in the build log of 72d6e1f says **Week 2 is READY**, with auto-program ON; it starts by itself on Mon 28 Dec 2026, 00:00 station time (day 361).
 - **Live time announcement (22 Dec 2026):** see §20; migration `0012_time_announcement`.
 - **Transcripts by the owner (23 Dec 2026):** see §21; migration `0013_transcript_doubts`.
-- **Tests:** 388 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Christmas special (24 Dec 2026):** see §22; no migration.
+- **Tests:** 406 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

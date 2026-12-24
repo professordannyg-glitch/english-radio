@@ -434,10 +434,18 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
             {LEVEL_LABELS[level]} hour
             <span className="font-mono opacity-80">{cefrLabel(level)}</span>
           </span>
-          <span className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-foreground/85">
-            Week {weekAtSec(schedule.weeks, view.secondsOfDay)} of 4
-          </span>
+          {schedule.special ? (
+            <span className="inline-flex items-center rounded-full border border-amber/60 bg-amber/10 px-3 py-1 text-xs font-semibold text-amber">
+              <span aria-hidden className="mr-1.5">🎄</span>
+              {schedule.special.label}
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-full border border-white/10 px-3 py-1 text-xs font-semibold text-foreground/85">
+              Week {weekAtSec(schedule.weeks, view.secondsOfDay)} of 4
+            </span>
+          )}
         </div>
+        {schedule.special ? <p className="mt-4 text-sm font-medium leading-relaxed text-foreground/90">{schedule.special.greeting}</p> : null}
 
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/80">Now playing</p>
         <h2 className="mt-2 min-h-[2lh] text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>

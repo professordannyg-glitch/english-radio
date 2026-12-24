@@ -41,7 +41,7 @@ function refresh() {
 /** A lesson whose prepared script is waiting in data/transcripts gets it at once (§19). Never fails an upload. */
 async function attachPreparedTranscript(assetId: string, week: number, level: string, days: number): Promise<string | null> {
   try {
-    const files = readImportFiles({ week, level, days: daysList(days) });
+    const files = readImportFiles({ week, level, days: daysList(days), specials: true });
     const sum = await importTranscripts(getDb(), files, { onlyAssetId: assetId });
     if (sum.saved) revalidateTag(TRANSCRIPT_TAG);
     return sum.saved === 0 ? null : sum.proven > 0 ? "Added, with its transcript, sync proven" : "Added, with its transcript, but sync NOT proven";

@@ -15,9 +15,15 @@ export async function WeekBanner() {
   const blocked = o.planned !== o.next;
   return (
     <section aria-label="Week on air" className="mb-8 grid gap-3">
+      {o.special ? (
+        <p className="rounded-xl border border-amber/60 bg-amber/10 px-4 py-3 text-sm">
+          <span className="font-semibold text-amber">🎄 {o.special.label} is on air today.</span> Merry Christmas! Only this special&apos;s lessons,
+          station IDs, phrases and music play. Week {o.active} is untouched and returns by itself on {o.special.backLabel} at 00:00.
+        </p>
+      ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
         <CalendarRange aria-hidden className="size-4 shrink-0 text-amber" />
-        <span className="font-semibold text-amber">Week {o.active} of 4 is on air</span>
+        <span className="font-semibold text-amber">{o.special ? `Week ${o.active} of 4 is the active week` : `Week ${o.active} of 4 is on air`}</span>
         <span className="text-muted-foreground">
           {o.pending ? `Week ${o.pending} starts at the next full hour. ` : ""}
           {o.mondayLabel} at 00:00: {blocked ? `Week ${o.planned} plays again` : `Week ${o.planned} starts`}.

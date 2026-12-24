@@ -22,6 +22,8 @@ import {
   type Week,
 } from "@/lib/scheduler";
 import { findGaps, findLevelErrors, findOverlaps, levelErrorMessage, moveSlot, placeAsset, removeSlot, totalGapSec } from "@/lib/timeline";
+import { specialFits, specialOfDay, specialOfTitle } from "@/lib/specials";
+import { specialOnAir } from "@/lib/weeks";
 import { cn } from "@/lib/utils";
 
 export interface LibraryItem {
@@ -112,15 +114,18 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
     if (!bed) return;
     if (slots.length > 0 && !window.confirm("Replace everything on this timeline with an auto-programmed day?")) return;
     // A template repeats on any weekday, so it uses Every day lessons only; "Today only" also uses today's weekday lessons.
+    // On a special day (§22) "Today only" uses the special's audio, like the automatic day.
+    const special = target.type === "today" ? specialOnAir(dayIndex, epochUTCms, library) : null;
     const info = (k: SegmentKind): AssetInfo[] =>
       library
-        .filter((a) => a.kind === k && a.week === week && !a.isStationBed && (target.type === "today" || k !== "lesson" || isEveryDay(a.days)))
+        .filter((a) => a.kind === k && (a.week === week || special) && !a.isStationBed && (target.type === "today" || k !== "lesson" || isEveryDay(a.days)))
         .map(({ id, kind, title, artist, durationSec, weight, level, days, week: w }) => ({ id, kind, title, artist, durationSec, weight, level, days, week: w }));
     update(
       autoProgramDay({
         dayIndex,
         epochUTCms,
         week,
+        special,
         timeCheck: true,
         lessons: info("lesson"),
         stationIds: info("station_id"),
@@ -151,7 +156,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
 
   const visibleLibrary = library.filter(
     (a) =>
-      (a.isStationBed || a.week === week) &&
+      (a.isStationBed || (specialOfTitle(a.title) ? specialFits(a.title, target.type === "today" ? specialOfDay(dayIndex, epochUTCms) : null) : a.week === week)) &&
       (kindFilter === "all" || a.kind === kindFilter) &&
       (!query || `${a.title} ${a.artist ?? ""}`.toLowerCase().includes(query.toLowerCase())),
   );

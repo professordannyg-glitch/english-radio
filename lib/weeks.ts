@@ -13,6 +13,7 @@ import {
   autoProgramDayWithState,
   dayFits,
   lessonCapacitySec,
+  weekAtSec,
   weekFits,
   weekdayOf,
   type AssetInfo,
@@ -23,6 +24,7 @@ import {
   type Week,
   type Weekday,
 } from "./scheduler.ts";
+import { specialOfDay, specialOfTitle, type Special } from "./specials.ts";
 
 /** "start" = first week when the system began; "auto" = Monday advance; "held" = the next week wasn't ready, so this one repeats; "manual" = set in the Studio. */
 export type WeekSource = "start" | "auto" | "held" | "manual";
@@ -106,11 +108,26 @@ export function missingMondays(
   return added;
 }
 
-/** Programs a day whose active week may change at an hour boundary: each part uses only its own week's audio. */
+/** The special that really airs on a day (§22): only when all four levels have a lesson for it, else the normal week plays. */
+export function specialOnAir(dayIndex: number, epochUTCms: number, lessons: readonly AssetInfo[]): Special | null {
+  const special = specialOfDay(dayIndex, epochUTCms);
+  if (!special) return null;
+  const has = (level: Level) => lessons.some((l) => l.kind === "lesson" && l.level === level && l.weight > 0 && l.durationSec > 0 && specialOfTitle(l.title)?.id === special.id);
+  return LEVELS.every(has) ? special : null;
+}
+
+/** Programs a day whose active week may change at an hour boundary: each part uses only its own week's audio.
+ * A special day (§22) uses only the special's audio, and hands the weeks' rotations on unchanged. */
 export function programDay(input: Omit<AutoProgramInput, "week">, weeks: DayWeeks): AutoProgramResult {
   const from = input.fromSec ?? 0;
   let keep = input.keep ?? [];
   let result: AutoProgramResult = { slots: [...keep], rotation: input.rotation ?? {} };
+  const special = specialOnAir(input.dayIndex, input.epochUTCms ?? 0, input.lessons);
+  if (special) {
+    // What the active week already aired today (before a special that starts mid-day) still counts in its rotation.
+    const { rotation } = keep.length ? autoProgramDayWithState({ ...input, week: weekAtSec(weeks, from), keep, fromSec: DAY_SEC }) : result;
+    return autoProgramDayWithState({ ...input, week: weekAtSec(weeks, from), special, keep, rotation });
+  }
   for (const [i, part] of weeks.entries()) {
     const end = weeks[i + 1]?.fromSec ?? DAY_SEC;
     if (end <= from) continue; // this part already aired
@@ -175,7 +192,8 @@ export const missingMinutes = (sec: number) => Math.ceil(sec / 60 - 1e-9);
 export const totalMinutes = (sec: number) => Math.floor(sec / 6 + 1e-9) / 10;
 
 export function weekReadiness(week: Week, assets: readonly AssetInfo[], transcripts: ReadonlyMap<string, TranscriptFacts>): WeekReadiness {
-  const mine = assets.filter((a) => a.kind !== "bed" && weekFits(a, week) && a.weight > 0 && a.durationSec > 0);
+  // A special's audio airs only on its own date (§22), so it never counts for a week.
+  const mine = assets.filter((a) => a.kind !== "bed" && specialOfTitle(a.title) === null && weekFits(a, week) && a.weight > 0 && a.durationSec > 0);
   const cells: WeekCell[] = [];
   const blockers: string[] = [];
   const airing = new Map<string, TranscriptFacts | undefined>();

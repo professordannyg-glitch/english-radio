@@ -8,6 +8,8 @@ import { LEVEL_STYLE } from "@/lib/level-style";
 import { parseLevel, parseWeekFilter } from "@/lib/library";
 import { loadPreviewLesson } from "@/lib/preview-lesson";
 import { LESSONS_PER_LEVEL_DAY, LEVEL_DAY_MIN_SEC, LEVEL_LABELS, WEEKDAYS, WEEKDAY_LABELS, WEEKS, dayFits, formatDuration, type Week } from "@/lib/scheduler";
+import { specialOfTitle } from "@/lib/specials";
+import { weekOfFile } from "@/lib/transcript-import";
 import { readImportFiles } from "@/lib/transcript-store";
 import { getWeekOverview } from "@/lib/week-overview";
 import { missingMinutes, totalMinutes } from "@/lib/weeks";
@@ -21,7 +23,7 @@ export const metadata: Metadata = { title: "Weeks" };
 
 function preparedFiles(): Record<Week, number> {
   const files = readImportFiles();
-  return Object.fromEntries(WEEKS.map((w) => [w, files.filter((f) => (f.file.week ?? 1) === w).length])) as Record<Week, number>;
+  return Object.fromEntries(WEEKS.map((w) => [w, files.filter((f) => weekOfFile(f.file) === w).length])) as Record<Week, number>;
 }
 
 export default async function WeeksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -42,7 +44,7 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
       .leftJoin(t, eq(t.assetId, assets.id))
       .where(and(eq(assets.kind, "lesson"), eq(assets.week, week), eq(assets.level, level)))
       .orderBy(asc(assets.title))
-  ).filter((a) => dayFits(a, day));
+  ).filter((a) => dayFits(a, day) && specialOfTitle(a.title) === null); // a special's lessons don't belong to a week (§22)
   const picks = lessons.find((l) => l.id === params.lesson);
   const preview = picks ? await loadPreviewLesson(picks.id) : null;
   const href = (q: Record<string, string>) => `/studio/weeks?${new URLSearchParams({ week: String(week), day, level, ...q }).toString()}`;

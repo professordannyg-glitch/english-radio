@@ -8,15 +8,16 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
-import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, dayClock, dayFits } from "../lib/scheduler.ts";
-import { totalMinutes, weekReadiness, type TranscriptFacts } from "../lib/weeks.ts";
+import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
+import { SPECIALS, specialOfDay, specialOfTitle } from "../lib/specials.ts";
+import { isWeek, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
 
 const log = (line: string) => console.log(`[transcripts] ${line}`);
 
 async function main() {
   const files = readImportFiles();
-  for (const { name, file } of files) log(`${name}: ${file.lessons.length} scripts (week ${file.week ?? 1}, ${file.level}, ${file.weekday})`);
+  for (const { name, file } of files) log(`${name}: ${file.lessons.length} scripts (${file.special ?? `week ${file.week ?? 1}`}, ${file.level}, ${file.weekday})`);
   if (process.argv.includes("--dry") || files.length === 0) return;
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -45,7 +46,32 @@ async function main() {
   ]);
   const facts = new Map<string, TranscriptFacts>(scripts.map((s) => [s.assetId, { portuguese: s.portuguese, proven: s.estimated === 0 && s.proven === s.version }]));
   const has = new Map(scripts.map((s) => [s.assetId, s.estimated]));
-  const lessons = assets.filter((a) => a.kind === "lesson");
+  // Special days (§22): what they hold, and a rehearsal of those days and the normal day after them on the live Library.
+  const lessons = assets.filter((a) => a.kind === "lesson" && specialOfTitle(a.title) === null);
+  const station = readStationConfig().epochUTCms;
+  const now = dayClock(Date.now(), station).dayIndex;
+  const [bed] = await db.select().from(a).where(eq(a.isStationBed, true)).limit(1);
+  for (const s of SPECIALS) {
+    const mine = assets.filter((x) => specialOfTitle(x.title)?.id === s.id);
+    const n = (k: string) => mine.filter((x) => x.kind === k).length;
+    const own = mine.filter((x) => x.kind === "lesson");
+    log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("music_bed")} music beds`);
+  }
+  if (bed) {
+    const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
+    const byId = new Map([...assets, bed].map((x) => [x.id, x]));
+    const of = (k: string) => assets.filter((x) => x.kind === k);
+    for (let d = now; d < now + 7; d++) {
+      const special = specialOfDay(d, station);
+      if (!special && !specialOfDay(d - 1, station)) continue;
+      const active = weeksOfDay(changes, d);
+      const { slots } = programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed }, active);
+      const day = buildDay(slots, byId, bed, weekdayOf(d, station), active, special);
+      const aired = day.filter((x) => x.kind === "lesson");
+      const wrong = validateDay(day, byId, weekdayOf(d, station), active, special).filter((v) => v.kind !== "back-to-back").length;
+      log(`Rehearsal of day ${d} (${special?.label ?? `normal, Week ${active[0]!.week}`}): ${aired.length} lessons air, ${aired.filter((x) => specialOfTitle(x.title)).length} of them special; ${wrong} rule problems`);
+    }
+  }
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
     const kinds = (["station_id", "phrase", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");

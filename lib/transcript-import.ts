@@ -4,6 +4,7 @@
 // timed lines the Studio editor produces, so an imported transcript can be corrected in Studio like any other.
 // Relative .ts imports: also run by plain Node in scripts/import-transcripts.ts.
 import { LEVELS, WEEKDAYS, WEEKS, dayFits, type Level, type SegmentKind, type Weekday } from "./scheduler.ts";
+import { specialOfTitle, SPECIALS, type Special } from "./specials.ts";
 import { formatTime, prepareTranscript, type TranscriptLine, type TranscriptPause } from "./transcript.ts";
 
 export interface ImportLine {
@@ -90,13 +91,16 @@ export interface ImportFile {
   weekday: Weekday;
   /** The week (1–4) these scripts belong to (§19); missing = Week 1 (the first files). */
   week?: number;
+  /** Scripts of a special day (§22) instead of a week: matched by exact title among that special's own lessons. */
+  special?: Special["id"];
   /** Owner-confirmed answers for ambiguous titles: PDF title → exact Library title. */
   confirmed?: Record<string, string>;
   lessons: ImportLesson[];
 }
 
-export function weekOfFile(file: Pick<ImportFile, "week">): number {
-  return file.week ?? 1;
+/** 0 = no week: a special day's file. */
+export function weekOfFile(file: Pick<ImportFile, "week" | "special">): number {
+  return file.special ? 0 : (file.week ?? 1);
 }
 
 export interface LibraryLesson {
@@ -165,7 +169,15 @@ function isExact(lesson: ImportLesson, asset: LibraryLesson): boolean {
  * never saved. A Library lesson is never given two scripts.
  */
 export function matchLessons(file: ImportFile, library: readonly LibraryLesson[]): MatchResult[] {
-  const pool = library.filter((a) => a.kind === "lesson" && a.level === file.level && dayFits(a, file.weekday) && (a.week === undefined ? 1 : a.week) === weekOfFile(file));
+  const pool = library.filter(
+    (a) =>
+      a.kind === "lesson" &&
+      a.level === file.level &&
+      // A special's lessons air by date (§22), whatever week and day they were filed under; a week's scripts never go to them.
+      (file.special
+        ? specialOfTitle(a.title)?.id === file.special
+        : specialOfTitle(a.title) === null && dayFits(a, file.weekday) && (a.week === undefined ? 1 : a.week) === weekOfFile(file)),
+  );
   const results: MatchResult[] = file.lessons.map((lesson) => {
     const confirmedTitle = file.confirmed?.[lesson.pdfTitle];
     if (confirmedTitle) {
@@ -183,6 +195,7 @@ export function matchLessons(file: ImportFile, library: readonly LibraryLesson[]
     }
     if (exact.length === 1) return { status: "matched", method: "exact", lesson, asset: exact[0]!, score: 1 };
     if (exact.length > 1) return { status: "ambiguous", lesson, candidates: exact.map((asset) => ({ asset, score: 1 })) };
+    if (file.special) return { status: "unmatched", lesson, reason: `no ${file.level} lesson of this special has exactly this title` };
 
     const keys = [lesson.pdfTitle, ...(lesson.audio ? [lesson.audio] : [])];
     const scored = pool
@@ -260,7 +273,9 @@ export function importFileErrors(file: ImportFile): string[] {
   const errors: string[] = [];
   if (!(LEVELS as readonly string[]).includes(file.level)) errors.push(`unknown level "${file.level}"`);
   if (!(WEEKDAYS as readonly string[]).includes(file.weekday)) errors.push(`unknown weekday "${file.weekday}"`);
-  if (!(WEEKS as readonly number[]).includes(weekOfFile(file))) errors.push(`unknown week "${file.week}"`);
+  if (file.special) {
+    if (!SPECIALS.some((s) => s.id === file.special)) errors.push(`unknown special "${file.special}"`);
+  } else if (!(WEEKS as readonly number[]).includes(weekOfFile(file))) errors.push(`unknown week "${file.week}"`);
   for (const lesson of file.lessons) {
     if (lesson.lines.length === 0) errors.push(`${lesson.pdfTitle}: no lines`);
     for (const [i, l] of lesson.lines.entries()) {

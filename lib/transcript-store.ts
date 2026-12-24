@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import * as schema from "./db/schema.ts";
+import { SPECIALS } from "./specials.ts";
 import { hasPortuguese, prepareTranscript, transcriptVersion } from "./transcript.ts";
 import {
   importFileErrors,
@@ -31,7 +32,7 @@ export interface NamedImportFile {
 }
 
 /** The prepared script files, all of them or only those of one week / level / weekday. Throws on a damaged file. */
-export function readImportFiles(only: { week?: number; level?: string; days?: readonly string[] } = {}): NamedImportFile[] {
+export function readImportFiles(only: { week?: number; level?: string; days?: readonly string[]; specials?: boolean } = {}): NamedImportFile[] {
   let names: string[] = [];
   try {
     names = readdirSync(join(process.cwd(), DATA_DIR)).filter((n) => n.endsWith(".json")).sort();
@@ -39,9 +40,10 @@ export function readImportFiles(only: { week?: number; level?: string; days?: re
     return [];
   }
   return names
-    .filter((n) => (only.week === undefined || weekOfFileName(n) === only.week) && (!only.level || n.endsWith(`-${only.level}.json`)))
+    // `specials` adds the special days' scripts (week 0): their lessons may be filed under any week and day (§22).
+    .filter((n) => (only.week === undefined || weekOfFileName(n) === only.week || (only.specials && weekOfFileName(n) === 0)) && (!only.level || n.endsWith(`-${only.level}.json`)))
     .map((name) => ({ name, file: JSON.parse(readFileSync(join(process.cwd(), DATA_DIR, name), "utf8")) as ImportFile }))
-    .filter(({ file }) => !only.days || only.days.includes(file.weekday))
+    .filter(({ file }) => !only.days || file.special || only.days.includes(file.weekday))
     .map((f) => {
       const errors = importFileErrors(f.file);
       if (weekOfFile(f.file) !== weekOfFileName(f.name)) errors.push(`the file name says week ${weekOfFileName(f.name)}, its content week ${weekOfFile(f.file)}`);
@@ -50,8 +52,9 @@ export function readImportFiles(only: { week?: number; level?: string; days?: re
     });
 }
 
-/** "week-2-monday-beginner.json" → 2; the first files ("monday-beginner.json") are Week 1. */
+/** "week-2-monday-beginner.json" → 2; the first files ("monday-beginner.json") are Week 1; a special day's ("christmas-eve-beginner.json") have none: 0. */
 export function weekOfFileName(name: string): number {
+  if (SPECIALS.some((s) => name.startsWith(`${s.id}-`))) return 0;
   return Number(/^week-(\d)-/.exec(name)?.[1] ?? 1);
 }
 

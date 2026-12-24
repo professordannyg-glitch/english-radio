@@ -8,6 +8,7 @@ import {
 } from "@/components/studio/timeline-editor";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
+import { specialOfTitle } from "@/lib/specials";
 import { ensureWeekChanges } from "@/lib/week-state";
 import { weekAt } from "@/lib/weeks";
 import { serverEnv } from "@/lib/env";
@@ -118,7 +119,7 @@ export default async function TimelinePage({
   }));
 
   const weekLessons: WeekLesson[] = assets
-    .filter((a) => a.kind === "lesson" && a.week === week)
+    .filter((a) => a.kind === "lesson" && a.week === week && specialOfTitle(a.title) === null)
     .map((a) => ({
       id: a.id,
       kind: a.kind,
