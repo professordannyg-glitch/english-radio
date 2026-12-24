@@ -3,6 +3,7 @@
 // The rules (never overwrite, never guess, never touch audio) live in lib/transcript-store.ts.
 // Run by hand: node --env-file-if-exists=.env.local scripts/import-transcripts.ts [--dry]
 // (plain Node with type stripping, so imports are relative with .ts extensions)
+import { list } from "@vercel/blob";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq, gt, ne } from "drizzle-orm";
@@ -125,6 +126,21 @@ async function main() {
   // Every quote, song and Week 1 Friday Intermediate lesson, one line each: the log cuts long lines. Two items of the same length to the byte are copies.
   const listed = assets.filter((x) => x.kind === "quote" || x.kind === "music_bed" || (x.kind === "lesson" && x.week === 1 && x.level === "intermediate" && dayFits(x, "fri") && !specialOfTitle(x.title)));
   for (const x of listed) log(`Item: ${x.title} | ${x.kind} | week ${x.week ?? "-"} | days ${x.days} | level ${x.level ?? "-"} | ${x.durationSec} s | ${x.sizeBytes} bytes | ${x.createdAt.toISOString()}`);
+  // Files that reached storage but not the Library (an upload that was interrupted). Read only.
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const known = new Set(assets.map((x) => x.url));
+    let cursor: string | undefined, files = 0, lost = 0;
+    do {
+      const page = await list({ token: process.env.BLOB_READ_WRITE_TOKEN, cursor, limit: 1000 });
+      cursor = page.hasMore ? page.cursor : undefined;
+      files += page.blobs.length;
+      for (const b of page.blobs) if (!known.has(b.url)) {
+        lost++;
+        log(`In storage, not in the Library: ${b.pathname} | ${b.size} bytes | ${b.uploadedAt.toISOString()}`);
+      }
+    } while (cursor);
+    log(`Storage: ${files} files, ${lost} not in the Library`);
+  }
   log(`Newest in the Library: ${[...assets].sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime()).slice(0, 12).map((x) => `${x.createdAt.toISOString().slice(0, 16)} ${x.kind} w${x.week ?? "-"} ${x.title}`).join("; ")}`);
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
