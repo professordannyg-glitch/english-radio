@@ -11,6 +11,7 @@ import { TodayList } from "@/components/player/today-list";
 import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
 import { Button } from "@/components/ui/button";
+import { displayTitle } from "@/lib/display-title";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import {
   LEVEL_LABELS,
@@ -42,6 +43,13 @@ interface Props {
   initial: PlayerSchedule;
   serverNowUTCms: number;
   epochUTCms: number;
+}
+
+/** What listeners read. The stored title is a file name and stays as it is everywhere else (CLAUDE.md §23). */
+function titleOf(s: Segment | null | undefined): string {
+  if (!s) return "";
+  if (s.kind === "bed") return "Station break";
+  return s.kind === "time" ? s.title : displayTitle(s.title);
 }
 
 interface View {
@@ -391,7 +399,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   useEffect(() => {
     if (!("mediaSession" in navigator) || !current) return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: current.kind === "bed" ? STATION_NAME : current.title,
+      title: current.kind === "bed" ? STATION_NAME : titleOf(current),
       artist: STATION_NAME,
       album: `${LEVEL_LABELS[level]} hour`,
     });
@@ -413,7 +421,6 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   const playing = status === "playing" || status === "loading" || status === "reconnecting";
   const clock = timeCheckAt(epochUTCms + view.dayIndex * 86_400_000 + Math.floor(view.secondsOfDay) * 1000);
   const announcement = current?.kind === "time" ? timeCheckOf(current, view.dayIndex, epochUTCms) : null;
-  const titleOf = (s: Segment | null | undefined) => (!s ? "" : s.kind === "bed" ? "Station break" : s.title);
 
   return (
     <>
@@ -448,7 +455,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
         {schedule.special ? <p className="mt-4 text-sm font-medium leading-relaxed text-foreground/90">{schedule.special.greeting}</p> : null}
 
         <p className="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/80">Now playing</p>
-        <h2 className="mt-2 min-h-[2lh] text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>
+        <h2 className="mt-2 min-h-[2lh] break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{titleOf(current)}</h2>
 
         <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-foreground/85" aria-label="Station time">
           <span className="whitespace-nowrap">
@@ -491,7 +498,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           </Button>
           <div className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Next up</p>
-            <p className="mt-0.5 truncate text-sm font-medium">{titleOf(next) || "—"}</p>
+            <p className="mt-0.5 break-words text-sm font-medium leading-snug">{titleOf(next) || "—"}</p>
           </div>
         </div>
 
@@ -503,7 +510,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
 
         <ShareButtons
           className="mt-5"
-          lessonTitle={current?.kind === "lesson" ? current.title : null}
+          lessonTitle={current?.kind === "lesson" ? titleOf(current) : null}
           level={current?.kind === "lesson" ? (current.level ?? level) : null}
         />
 
@@ -547,9 +554,9 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
               <span aria-hidden className={cn("size-1.5 rounded-full", LEVEL_STYLE[level].dot)} />
               {LEVEL_LABELS[level]} · {cefrLabel(level)}
             </p>
-            <p className="truncate text-sm font-medium">{titleOf(current)}</p>
+            <p className="break-words text-sm font-medium leading-snug">{titleOf(current)}</p>
           </div>
-          <span className="h-1 w-16 shrink-0 overflow-hidden rounded-full bg-white/10" aria-hidden>
+          <span className="h-1 w-8 shrink-0 overflow-hidden rounded-full bg-white/10 sm:w-16" aria-hidden>
             <span className="block h-full rounded-full bg-cyan transition-[width] duration-300" style={{ width: `${percent}%` }} />
           </span>
         </div>

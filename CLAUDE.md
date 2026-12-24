@@ -62,6 +62,7 @@ lib/
   script-translate.ts, translation-memory.ts    free Portuguese (§21)
   voice-align.ts, voice-id.ts, voice-id-model.ts  line starts from the audio (§21, pure, browser worker)
   sync-approval.ts, preview-lesson.ts           offset, line corrections, approval (§21)
+  display-title.ts (+ test) clean titles for listeners, display only (§23)
   specials.ts (+ test)   special days by date (Christmas 2026), pure (§22)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
@@ -419,6 +420,18 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 23. Titles listeners see (owner request, 24 Dec 2026)
+
+1. **One function, display only:** `displayTitle()` in `lib/display-title.ts` turns the stored title (the file name) into clean writing: `Christmas-ChristmasEve-Beginner-Texas-Away-in-a-Manger` → `Christmas Eve — Beginner — Texas — Away in a Manger`. It works from the name alone, so every future upload is covered without doing anything.
+2. **Never save or compare its result.** Matching, transcripts, sync, scheduling, readiness and specials use the stored title. A test fails if any other file in `lib/` imports it.
+3. **Used in:** the player (Now playing, Next up, mini-player, lock screen), share texts, and the lesson list and confirmation of Request a Script. The Studio keeps the file names, because the owner matches files there. The payment note also keeps the stored title, as saved with the request.
+4. **Rules:** parts joined by ` — `; title case with small words lower case in the middle; Washington DC, New York City, Christmas Eve / Day; phrase codes opened up (`TX` → Texas). Left out because they mean nothing to listeners: `Week2`, `TopUp`, `R8`, the weekday next to them, running numbers, "Viral" on station IDs, phrases and music beds, and the old level at the end of a phrase (§13). Lessons keep "Viral".
+5. **Limit:** a file name has no apostrophes, so "Grandmas Phone Call" stays without one unless the file is named with it.
+6. **Never cut:** titles wrap (`break-words`, no `truncate`) on phone and computer; tested with the longest title (104 characters) at 360 px.
+7. **Tests:** `lib/display-title.test.ts` (examples of every kind, all lessons with a script, future spellings, stored title untouched, no cutting in the player).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -448,7 +461,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Live time announcement (22 Dec 2026):** see §20; migration `0012_time_announcement`.
 - **Transcripts by the owner (23 Dec 2026):** see §21; migration `0013_transcript_doubts`.
 - **Christmas special (24 Dec 2026):** see §22; no migration. 44 Christmas Eve top-ups added the same day (15 lessons per level).
-- **Tests:** 408 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Clean titles for listeners (24 Dec 2026):** see §23; no migration.
+- **Tests:** 441 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Check, Copy, FileText, X } from "lucide-react";
 import { createScriptRequest, type CreateRequestResult } from "@/app/(listener)/actions";
 import { Button } from "@/components/ui/button";
+import { displayTitle } from "@/lib/display-title";
 import { PIX_KEY, PIX_KEY_LABEL, PIX_NAME, copyText } from "@/lib/payment-config";
 import { LEVELS, LEVEL_LABELS, cefrLabel, type Level } from "@/lib/scheduler";
 import { SCRIPT_PRICE_LABEL, type PaymentMethod } from "@/lib/script-requests";
@@ -83,6 +84,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
     return () => window.clearTimeout(t);
   }, [copied]);
 
+  const chosen = lessons.find((l) => l.id === lessonId);
   const close = () => dialogRef.current?.close();
   const submit = (form: FormData) =>
     startTransition(async () => {
@@ -126,13 +128,15 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
                     <optgroup key={level} label={`${LEVEL_LABELS[level]} · ${cefrLabel(level)}`}>
                       {group.map((l) => (
                         <option key={l.id} value={l.id}>
-                          {l.title}
+                          {displayTitle(l.title)}
                         </option>
                       ))}
                     </optgroup>
                   ) : null;
                 })}
               </select>
+              {/* A closed list cuts long titles, so the chosen one is written out in full. */}
+              {chosen ? <span className="break-words text-foreground">{displayTitle(chosen.title)}</span> : null}
             </label>
             <label className="flex flex-col gap-1.5 text-sm text-muted-foreground">
               Your name
@@ -186,7 +190,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
         ) : (
           <div className="mt-5 flex flex-col gap-4 text-sm">
             <p className="text-muted-foreground">
-              Request <span className="font-mono text-foreground">{done.reference}</span> saved for <span className="text-foreground">{done.lessonTitle}</span>.
+              Request <span className="font-mono text-foreground">{done.reference}</span> saved for <span className="text-foreground">{displayTitle(done.lessonTitle)}</span>.
             </p>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Amount</p>
