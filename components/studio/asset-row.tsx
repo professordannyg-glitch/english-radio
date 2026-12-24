@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { CalendarMinus, Lock, Pencil, Trash2, X } from "lucide-react";
 import { deleteAsset, removeFromDay, updateAsset, type ActionResult } from "@/app/studio/library/actions";
 import { Button } from "@/components/ui/button";
-import { KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
+import { EDIT_KINDS, KIND_LABELS, LEVELLED_KINDS, UPLOAD_KINDS, type UploadKind } from "@/lib/library";
 import {
   LEVELS,
   LEVEL_LABELS,
@@ -46,6 +46,7 @@ const KIND_STYLES: Record<AssetRowData["kind"], string> = {
   station_id: "bg-signal/15 text-signal",
   phrase: "bg-signal/10 text-signal",
   promo: "bg-foreground/10 text-foreground",
+  quote: "bg-violet-400/15 text-violet-300",
   music_bed: "bg-muted text-muted-foreground",
   time: "bg-muted text-muted-foreground",
   bed: "bg-muted text-muted-foreground",
@@ -204,7 +205,7 @@ export function AssetRow({ asset, viewDay = null }: { asset: AssetRowData; viewD
               <input value={KIND_LABELS.bed} disabled className={field} readOnly />
             ) : (
               <select name="kind" value={kind} onChange={(e) => setKind(e.target.value as UploadKind)} className={field}>
-                {UPLOAD_KINDS.map((k) => (
+                {(asset.kind === "music_bed" ? EDIT_KINDS : UPLOAD_KINDS).map((k) => (
                   <option key={k} value={k}>
                     {KIND_LABELS[k]}
                   </option>

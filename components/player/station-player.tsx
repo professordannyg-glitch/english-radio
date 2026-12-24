@@ -12,6 +12,7 @@ import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
 import { Button } from "@/components/ui/button";
 import { displayTitle } from "@/lib/display-title";
+import { quoteTitle } from "@/lib/quotes";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import {
   LEVEL_LABELS,
@@ -49,6 +50,7 @@ interface Props {
 function titleOf(s: Segment | null | undefined): string {
   if (!s) return "";
   if (s.kind === "bed") return "Station break";
+  if (s.kind === "quote") return quoteTitle(s.title); // "Change How You Look — Wayne Dyer" (§24)
   return s.kind === "time" ? s.title : displayTitle(s.title);
 }
 

@@ -40,6 +40,7 @@ async function loadLibrary(): Promise<Library | null> {
     stationIds: of("station_id"),
     phrases: of("phrase"),
     musicBeds: of("music_bed"),
+    quotes: of("quote"),
     bed: toAssetInfo(bedRow),
     timeCheck: true, // the live time announcement at :00 and :30 (§20)
     epochUTCms: serverEnv.station().epochUTCms, // each day's weekday picks its lesson pools (§16)

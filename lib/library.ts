@@ -1,21 +1,38 @@
 // Pure helpers for the studio library: validation, naming and metadata mapping. No I/O here.
+import { quoteFile } from "./quotes";
+import { songOfTitle, specialOfTitle } from "./specials";
 import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKDAYS, WEEKS, dayFits, type Level, type SegmentKind, type Week, type Weekday } from "./scheduler";
 
-export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "music_bed"] as const;
-export type UploadKind = (typeof UPLOAD_KINDS)[number];
+/** What the Studio offers on upload. */
+export const UPLOAD_KINDS = ["lesson", "station_id", "phrase", "quote"] as const;
+/** Kinds an item may have: also "music_bed", which now holds only songs (the choir's Christmas carols, §22). */
+export const EDIT_KINDS = [...UPLOAD_KINDS, "music_bed"] as const;
+export type UploadKind = (typeof EDIT_KINDS)[number];
 
 export const KIND_LABELS: Record<UploadKind | "promo" | "bed" | "time", string> = {
   lesson: "Lesson",
   station_id: "Station ID",
   phrase: "Phrase of the Hour",
   promo: "Old promo (not aired)",
-  music_bed: "Music bed",
+  quote: "Quote",
+  music_bed: "Song",
   bed: "Station bed",
   time: "Live time check",
 };
 
-/** Kinds that carry a learning level: lessons only. Station IDs, Phrases of the Hour and music beds air in every hour. */
-export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson"];
+/** Kinds that carry a learning level: lessons and quotes (§24). Station IDs, Phrases of the Hour and songs air in every hour. */
+export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson", "quote"];
+
+/**
+ * What an uploaded file is filed as (§24). There is no "Music bed" any more: the choir's Christmas songs stay songs whatever
+ * was chosen, and everything else sent as Music bed or Quote is a quote. A quote's level comes from its file name
+ * ("Quote-Beginner-…"), else from the picker, so all 32 of a week can be uploaded together.
+ */
+export function filedAs(kind: UploadKind, level: Level | null, names: readonly string[]): { kind: UploadKind; level: Level | null } {
+  if (kind !== "quote" && kind !== "music_bed") return { kind, level: kind === "lesson" ? level : null };
+  if (names.some((n) => songOfTitle(n) !== null || specialOfTitle(n) !== null)) return { kind: "music_bed", level: null };
+  return { kind: "quote", level: names.map((n) => quoteFile(n)?.level).find(Boolean) ?? level };
+}
 
 export function parseLevel(value: unknown): Level | null | undefined {
   if (value === null || value === undefined || value === "") return null;
@@ -40,6 +57,7 @@ const NAME_KINDS: readonly [RegExp, UploadKind][] = [
   [/^station[-_ ]?id\b|^station[-_ ]?id[-_ ]/i, "station_id"],
   [/^phrase[-_ ]/i, "phrase"],
   [/^music[-_ ]?bed[-_ ]/i, "music_bed"],
+  [/^quote[-_ ]/i, "quote"],
   [/^(beginner|elementary|intermediate|advanced)[-_ ]/i, "lesson"],
 ];
 
@@ -97,7 +115,7 @@ export const AUDIO_CACHE_MAX_AGE_SEC = 365 * 24 * 3600;
 export const MAX_TEXT = 200;
 
 export function isUploadKind(value: unknown): value is UploadKind {
-  return typeof value === "string" && (UPLOAD_KINDS as readonly string[]).includes(value);
+  return typeof value === "string" && (EDIT_KINDS as readonly string[]).includes(value);
 }
 
 export function isAudioMimeType(value: string): boolean {
@@ -160,11 +178,11 @@ export function parseAssetPatch(form: FormData): { ok: true; value: AssetPatch }
   const level = parseLevel(form.get("level"));
   if (level === undefined) return { ok: false, error: "Choose a valid level." };
   if (LEVELLED_KINDS.includes(kind) && level === null) {
-    return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
+    return { ok: false, error: "Lessons and quotes need a level: they air only in hours of that level." };
   }
   // Every kind has days (§19). A form without the field keeps station IDs, phrases and beds on every day.
   const sentDays = form.get("days");
-  const days = !LEVELLED_KINDS.includes(kind) && sentDays === null ? ALL_DAYS : parseDays(sentDays);
+  const days = kind !== "lesson" && sentDays === null ? ALL_DAYS : parseDays(sentDays);
   if (days === undefined) return { ok: false, error: "Pick at least one day." };
   const week = parseWeek(form.get("week"));
   if (week === undefined) return { ok: false, error: "Choose a valid week." };

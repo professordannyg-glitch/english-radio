@@ -11,6 +11,7 @@ import { purgeLevelMismatches } from "@/lib/level-guard";
 import {
   LEVELLED_KINDS,
   assetFieldsFromProbe,
+  filedAs,
   audioSizeWarning,
   isAudioMimeType,
   isUploadKind,
@@ -55,16 +56,12 @@ async function attachPreparedTranscript(assetId: string, week: number, level: st
 export async function registerUpload(input: { url: string; kind: string; level?: string; days?: number; week?: number; fileName: string }): Promise<ActionResult> {
   await requireAdmin();
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
-  const level = parseLevel(input.level);
-  if (level === undefined) return { ok: false, error: "Choose a valid level." };
-  if (LEVELLED_KINDS.includes(input.kind) && level === null) {
-    return { ok: false, error: "Lessons need a level: they air only in hours of that level." };
-  }
+  const picked = parseLevel(input.level);
+  if (picked === undefined) return { ok: false, error: "Choose a valid level." };
   const days = parseDays(input.days);
   if (days === undefined) return { ok: false, error: "Pick at least one day." };
   const week = parseWeek(input.week);
   if (!week) return { ok: false, error: "Choose a week (1 to 4)." };
-  const mismatch = nameMismatch(input.fileName, input.kind, level);
 
   let blob;
   try {
@@ -75,11 +72,6 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   if (!blob.pathname.startsWith(`audio/${input.kind}/`) || !isAudioMimeType(blob.contentType)) {
     await deleteBlob(blob.url);
     return { ok: false, error: "That file isn't a supported audio upload." };
-  }
-
-  if (mismatch) {
-    await deleteBlob(blob.url);
-    return { ok: false, error: mismatch };
   }
 
   let fields;
@@ -96,12 +88,21 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     return { ok: false, error: fields.error };
   }
 
+  // Christmas songs stay songs, quotes take the level in their file name (§24).
+  const { kind, level } = filedAs(input.kind, picked, [input.fileName, fields.title]);
+  const problem =
+    LEVELLED_KINDS.includes(kind) && level === null ? "Lessons and quotes need a level: they air only in hours of that level." : nameMismatch(input.fileName, kind, level);
+  if (problem) {
+    await deleteBlob(blob.url);
+    return { ok: false, error: problem };
+  }
+
   const { assets } = schema;
   // The same title twice in one week, day and level is nearly always a second upload of the same file.
   const [twin] = await getDb()
     .select({ id: assets.id })
     .from(assets)
-    .where(and(eq(assets.kind, input.kind), eq(assets.title, fields.title), eq(assets.week, week), level ? eq(assets.level, level) : isNull(assets.level), ne(sql`${assets.days} & ${days}`, 0)))
+    .where(and(eq(assets.kind, kind), eq(assets.title, fields.title), eq(assets.week, week), level ? eq(assets.level, level) : isNull(assets.level), ne(sql`${assets.days} & ${days}`, 0)))
     .limit(1);
   if (twin) {
     await deleteBlob(blob.url);
@@ -111,8 +112,8 @@ export async function registerUpload(input: { url: string; kind: string; level?:
   const [added] = await getDb()
     .insert(schema.assets)
     .values({
-      kind: input.kind,
-      level: LEVELLED_KINDS.includes(input.kind) ? level : null,
+      kind,
+      level,
       days,
       week,
       title: fields.title,
@@ -125,7 +126,7 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     })
     .onConflictDoNothing({ target: schema.assets.blobPathname })
     .returning({ id: schema.assets.id });
-  const withScript = added && level && input.kind === "lesson" ? await attachPreparedTranscript(added.id, week, level, days) : null;
+  const withScript = added && level && kind === "lesson" ? await attachPreparedTranscript(added.id, week, level, days) : null;
   await replanAutoDays(); // the new item joins its level's (and weekdays') rotation the current rotation cycle and airs soon
   refresh();
   return { ok: true, message: [withScript ?? "Added", warning].filter(Boolean).join(". ") };

@@ -192,8 +192,8 @@ describe("FOUR WEEKS: Ready / Not Ready (every day and level complete)", () => {
     expect(other.blockers).toContain("Monday Beginner: no lessons");
   });
 
-  it("missing station IDs, phrases or music beds make every level of the day Not Ready", () => {
-    for (const [kind, text] of [["station_id", "no station IDs"], ["phrase", "no Phrase of the Day"], ["music_bed", "no music beds"]] as const) {
+  it("missing station IDs or phrases make every level of the day Not Ready", () => {
+    for (const [kind, text] of [["station_id", "no station IDs"], ["phrase", "no Phrase of the Day"]] as const) {
       const { r, thu } = cell(week2.map((a) => (a.kind === kind ? { ...a, days: ALL_DAYS & ~dayBit("thu") } : a)));
       expect(r.blockers).toEqual([`Thursday: ${text}`]);
       expect(thu.missing).toEqual([text]);

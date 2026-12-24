@@ -85,7 +85,7 @@ export function displayTitle(title: string): string {
   if (starts("station", "id")) { parts.push("Station ID"); i += 2; }
   else if (starts("phrase", "of", "the") && ["day", "hour"].includes(low(i + 3) ?? "")) { parts.push("Phrase of the Day"); i += 4; }
   else if (starts("phrase") && words.length > 1) { parts.push("Phrase of the Day"); i += 1; }
-  else if (starts("music", "bed")) { parts.push("Music Bed"); i += 2; }
+  else if (starts("music", "bed")) { i += 2; } // the words "Music Bed" are never shown (§24)
   else filler = false;
   const isPhrase = parts[0] === "Phrase of the Day";
 

@@ -33,7 +33,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const metadata: Metadata = { title: "Library" };
 
-const FILTERS = [null, ...UPLOAD_KINDS, "bed"] as const;
+const FILTERS = [null, ...UPLOAD_KINDS, "music_bed", "bed"] as const;
 
 export default async function LibraryPage({
   searchParams,
@@ -120,7 +120,7 @@ export default async function LibraryPage({
             {week === "none" ? "No week" : `Week ${week}`} lessons: {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${formatHours(lessonSeconds(l))}`).join(" · ")}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Only lessons have a level. Station IDs, Phrases and music beds play in every hour of their week and days.
+            Lessons and quotes play only in hours of their own level. Station IDs and Phrases play in every hour of their week and days.
           </p>
           {untagged > 0 ? (
             <p role="alert" className="mt-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -138,7 +138,7 @@ export default async function LibraryPage({
           ) : null}
           <p className="mt-1 text-sm text-muted-foreground">
             {countOf("station_id")} station IDs · {countOf("phrase")} phrases ·{" "}
-            {countOf("music_bed")} music beds
+            {countOf("quote")} quotes{countOf("music_bed") ? ` · ${countOf("music_bed")} songs` : ""}
           </p>
         </div>
       </div>
@@ -200,7 +200,7 @@ export default async function LibraryPage({
                 </span>
                 {": "}
                 {LEVELS.map((l) => `${LEVEL_LABELS[l]} ${dayLessons.filter((a) => a.level === l).length}`).join(" · ")} lessons, plus the
-                day&apos;s station IDs, phrases and music beds. The <span aria-hidden>📅−</span> button takes an item off{" "}
+                day&apos;s station IDs, phrases and quotes. The <span aria-hidden>📅−</span> button takes an item off{" "}
                 {WEEKDAY_LABELS[day]} only.
               </>
             )}

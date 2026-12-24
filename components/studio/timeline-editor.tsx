@@ -131,6 +131,7 @@ export function TimelineEditor({ target, templates, initialSlots, library, dayIn
         stationIds: info("station_id"),
         phrases: info("phrase"),
         musicBeds: info("music_bed"),
+        quotes: info("quote"),
         bed: { id: bed.id, kind: "bed", title: bed.title, artist: null, durationSec: bed.durationSec, weight: 0, level: null },
       }),
     );

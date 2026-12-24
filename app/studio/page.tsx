@@ -6,7 +6,7 @@ const sections = [
     href: "/studio/library",
     icon: Library,
     title: "Library",
-    description: "Upload lessons by level, station IDs, phrases and music beds, by week and day.",
+    description: "Upload lessons by level, station IDs, phrases and quotes, by week and day.",
   },
   {
     href: "/studio/weeks",

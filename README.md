@@ -19,8 +19,8 @@ Built with Next.js 15, Neon Postgres (Drizzle), Vercel Blob and Auth.js. It runs
 
 ## 2. Audio rules (read before recording)
 
-- **Only audio you own or have a licence to broadcast.** Your own lessons and segments, and royalty-free music beds with a licence that allows streaming. Never commercial songs, not even short clips. Keep each bed's licence.
-- **Small files save the free bandwidth.** Export speech as **MP3, mono, 48 kbps** (32 kbps is fine for Listen and Repeat). Music beds: mono, 64 kbps. The studio warns you about heavier files.
+- **Only audio you own or have a licence to broadcast.** Your own lessons and segments, and quotes with your own recording. Never commercial songs, not even short clips.
+- **Small files save the free bandwidth.** Export speech as **MP3, mono, 48 kbps** (32 kbps is fine for Listen and Repeat). The studio warns you about heavier files.
 - One hour of 48 kbps mono audio is about **21.6 MB**.
 
 ## 3. First launch, step by step

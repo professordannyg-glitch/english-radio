@@ -108,7 +108,7 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
         />
 
         <p className="mt-6 text-xs text-muted-foreground">
-          Minutes are the total length of the different lessons of that day and level, each counted once. Ready needs {LESSONS_PER_LEVEL_DAY} lessons, {LEVEL_DAY_MIN_SEC / 60} minutes, station IDs, a Phrase of the Day, music beds, and every transcript with Portuguese and proven sync.
+          Minutes are the total length of the different lessons of that day and level, each counted once. Ready needs {LESSONS_PER_LEVEL_DAY} lessons, {LEVEL_DAY_MIN_SEC / 60} minutes, station IDs, a Phrase of the Day, and every transcript with Portuguese and proven sync.
         </p>
         <div className="mt-3 max-h-[32rem] overflow-auto rounded-xl border border-border">
           <table className="w-full min-w-[56rem] text-left text-xs tabular-nums">
@@ -126,8 +126,8 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
               {r.cells.map((c) => {
                 const here = c.weekday === day && c.level === level;
                 const bad = (yes: boolean) => cn("px-3 py-2", yes && "text-destructive");
-                const { stationIds, phrases, musicBeds } = c.fillers;
-                const noFillers = [stationIds ? "" : "station IDs", phrases ? "" : "phrase", musicBeds ? "" : "music beds"].filter(Boolean);
+                const { stationIds, phrases, quotes } = c.fillers;
+                const noFillers = [stationIds ? "" : "station IDs", phrases ? "" : "phrase"].filter(Boolean);
                 return (
                   <tr key={`${c.weekday}-${c.level}`} className={cn("border-t border-border", here && "bg-cyan/10")}>
                     <th scope="row" className="px-3 py-2 font-medium">
@@ -143,7 +143,7 @@ export default async function WeeksPage({ searchParams }: { searchParams: Promis
                     </td>
                     <td className={bad(c.missingSec > 0)}>{totalMinutes(c.haveSec).toFixed(1)}</td>
                     <td className={bad(c.missingSec > 0)}>{c.missingSec > 0 ? `${missingMinutes(c.missingSec)} min` : "0"}</td>
-                    <td className={bad(noFillers.length > 0)}>{noFillers.length ? `No ${noFillers.join(", ")}` : "Present"}</td>
+                    <td className={bad(noFillers.length > 0)}>{noFillers.length ? `No ${noFillers.join(", ")}` : `Present · ${quotes} quotes`}</td>
                     <td className={bad(c.count === 0 || c.noTranscript + c.noPortuguese > 0)}>
                       {c.count === 0 ? "None" : c.noTranscript ? `${c.noTranscript} missing` : c.noPortuguese ? `${c.noPortuguese} without PT` : "All imported"}
                     </td>

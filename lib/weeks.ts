@@ -139,14 +139,15 @@ export function programDay(input: Omit<AutoProgramInput, "week">, weeks: DayWeek
 
 // ---------------------------------------------------------------------------
 // Readiness: may this week go on air? (owner rule, 22 Dec 2026)
-// Every day and level needs ALL of: 15 lessons, 180 minutes, station IDs, a Phrase of the Day, music beds, and for
+// Every day and level needs ALL of: 15 lessons, 180 minutes, station IDs, a Phrase of the Day, and for
 // every lesson a transcript with Portuguese whose sync is proven. Anything missing = Not Ready.
 // ---------------------------------------------------------------------------
 
 export interface DayFillers {
   stationIds: number;
   phrases: number;
-  musicBeds: number;
+  /** Quotes of this level and day (§24). Shown only: they never count for Ready. */
+  quotes: number;
 }
 
 export interface WeekCell {
@@ -202,11 +203,10 @@ export function weekReadiness(week: Week, assets: readonly AssetInfo[], transcri
     const today = mine.filter((a) => dayFits(a, weekday));
     const ids = today.filter((a) => a.kind === "station_id");
     const phrases = today.filter((a) => a.kind === "phrase");
-    const fillers: DayFillers = { stationIds: ids.length, phrases: phrases.length, musicBeds: today.filter((a) => a.kind === "music_bed").length };
+    const fillers = { stationIds: ids.length, phrases: phrases.length };
     const noFillers = [
       ...(fillers.stationIds ? [] : ["no station IDs"]),
       ...(fillers.phrases ? [] : ["no Phrase of the Day"]),
-      ...(fillers.musicBeds ? [] : ["no music beds"]),
     ];
     if (noFillers.length) blockers.push(`${WEEKDAY_LABELS[weekday]}: ${noFillers.join(", ")}`);
     const room = lessonCapacitySec(ids, phrases, true);
@@ -232,7 +232,7 @@ export function weekReadiness(week: Week, assets: readonly AssetInfo[], transcri
             ];
       if (own.length) blockers.push(`${WEEKDAY_LABELS[weekday]} ${LEVEL_LABELS[level]}: ${own.join(", ")}`);
       const missing = [...own, ...noFillers];
-      cells.push({ weekday, level, count: pool.length, haveSec, missingSec, fillers, noTranscript, noPortuguese, notProven, missing, ready: missing.length === 0 });
+      cells.push({ weekday, level, count: pool.length, haveSec, missingSec, fillers: { ...fillers, quotes: today.filter((a) => a.kind === "quote" && a.level === level).length }, noTranscript, noPortuguese, notProven, missing, ready: missing.length === 0 });
     }
   }
 

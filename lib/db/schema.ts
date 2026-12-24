@@ -17,8 +17,8 @@ import {
 
 // lesson = teaching audio · station_id = jingle/sting · phrase = Phrase of the Hour · promo = legacy (old "ad" rows; never aired)
 // time = the live time announcement (§20; only in template_segments, never an uploaded asset)
-// music_bed = royalty-free bed the owner uploaded (licence kept) · bed = the silent station bed
-export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed", "time"]);
+// quote = Quote of the Hour, with a level (§24) · music_bed = the choir's Christmas songs (§22; it was "Music bed" until 24 Dec 2026) · bed = the silent station bed
+export const assetKind = pgEnum("asset_kind", ["lesson", "station_id", "phrase", "promo", "music_bed", "bed", "time", "quote"]);
 export type AssetKind = (typeof assetKind.enumValues)[number];
 
 export const assetLevel = pgEnum("asset_level", ["beginner", "elementary", "intermediate", "advanced"]);

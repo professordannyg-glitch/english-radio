@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
 import { registerUpload } from "@/app/studio/library/actions";
-import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, nameMismatch, type UploadKind } from "@/lib/library";
-import { LEVELS, LEVEL_LABELS, WEEKS, dayBit, daysLabel, daysList, type Level, type Week, type Weekday } from "@/lib/scheduler";
+import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, filedAs, nameMismatch, type UploadKind } from "@/lib/library";
+import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKS, dayBit, daysLabel, daysList, type Level, type Week, type Weekday } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
 import { cn } from "@/lib/utils";
 
@@ -81,7 +81,8 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
         patch(key, { status: "error", message: "Larger than 200 MB." });
         continue;
       }
-      const mismatch = nameMismatch(file.name, batchKind, batchLevel || null);
+      const filed = filedAs(batchKind, batchLevel || null, [file.name]);
+      const mismatch = nameMismatch(file.name, filed.kind, filed.level);
       if (mismatch) {
         patch(key, { status: "error", message: mismatch });
         continue;
@@ -125,14 +126,14 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
                 kind === k ? "border-amber/60 bg-amber/10 text-amber" : "border-border text-muted-foreground hover:text-foreground",
               )}
             >
-              <input type="radio" name="upload-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="sr-only" />
+              <input type="radio" name="upload-kind" value={k} checked={kind === k} onChange={() => { setKind(k); if (k === "quote") setDays(ALL_DAYS); }} className="sr-only" />
               {KIND_LABELS[k]}
             </label>
           ))}
         </fieldset>
         {LEVELLED_KINDS.includes(kind) ? (
           <label className="flex items-center gap-2 text-xs text-muted-foreground sm:ml-auto">
-            Level
+            {kind === "quote" ? "Level (if the file name has none)" : "Level"}
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value as Level | "")}
@@ -190,9 +191,9 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
       >
         <Upload aria-hidden className="size-5 text-amber" />
         <span className="text-sm font-medium">
-          {busy ? "Uploading…" : needsDays ? "First pick the week and day(s), above" : `Drop files here: ${KIND_LABELS[kind]}, Week ${week}, ${daysLabel(days)}${LEVELLED_KINDS.includes(kind) && level ? `, ${LEVEL_LABELS[level]}` : ""}`}
+          {busy ? "Uploading…" : needsDays ? "First pick the week and day(s), above" : `Drop files here: ${KIND_LABELS[kind]}, Week ${week}, ${daysLabel(days)}${kind === "quote" ? ", level from each file name" : LEVELLED_KINDS.includes(kind) && level ? `, ${LEVEL_LABELS[level]}` : ""}`}
         </span>
-        <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps (speech) or 64 kbps (music beds). Only audio you own or have a licence to broadcast.</span>
+        <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps. Only audio you own or have a licence to broadcast.</span>
         <input
           ref={inputRef}
           id={inputId}

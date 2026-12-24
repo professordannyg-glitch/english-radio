@@ -37,9 +37,9 @@ describe("DISPLAY TITLES", () => {
     ["Phrase-Sunday-08-TX-All-Hat-And-No-Cattle-Advanced", "Phrase of the Day — Texas — All Hat and No Cattle"],
     ["Phrase-R8-05-NYC-Take-The-A-Train-Elementary", "Phrase of the Day — New York City — Take the A Train"],
     ["Phrase-Week2-Thursday-Topup-Viral-02-DC-Across-the-River", "Phrase of the Day — Washington DC — Across the River"],
-    ["Music-Bed-Christmas-ChristmasEve-Christmas-Warm-Home", "Music Bed — Christmas Eve — Christmas Warm Home"],
-    ["Music-Bed-Week2-TopUp-Wednesday-Viral-Wednesday-Fresh-Start", "Music Bed — Wednesday Fresh Start"],
-    ["Music-Bed-Sunday-Breeze", "Music Bed — Sunday Breeze"],
+    ["Music-Bed-Christmas-ChristmasEve-Christmas-Warm-Home", "Christmas Eve — Christmas Warm Home"],
+    ["Music-Bed-Week2-TopUp-Wednesday-Viral-Wednesday-Fresh-Start", "Wednesday Fresh Start"],
+    ["Music-Bed-Sunday-Breeze", "Sunday Breeze"],
     // Future uploads, however they are written
     ["christmas-christmaseve-beginner-texas-away-in-a-manger.mp3", "Christmas Eve — Beginner — Texas — Away in a Manger"],
     ["Advanced_The_IELTS_Exam_Of_The_Year", "Advanced — The IELTS Exam of the Year"],

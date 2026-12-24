@@ -99,6 +99,13 @@
       "when": 1798059891217,
       "tag": "0013_transcript_doubts",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798145862263,
+      "tag": "0014_quote_kind",
+      "breakpoints": true
     }
   ]
 }

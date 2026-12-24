@@ -8,7 +8,8 @@ import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq, gt, ne } from "drizzle-orm";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
-import { LEVELS, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
+import { quoteTitle } from "../lib/quotes.ts";
+import { LEVELS, levelAt, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
 import { SPECIALS, songOfTitle, specialOfDay, specialOfTitle } from "../lib/specials.ts";
 import { isWeek, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
@@ -39,7 +40,7 @@ async function main() {
   // What each week holds (the only way to check it from the build log).
   const { assets: a, lessonTranscripts: t } = schema;
   const [assets, scripts, weeks, settings] = await Promise.all([
-    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight, sizeBytes: a.sizeBytes, createdAt: a.createdAt }).from(a).where(eq(a.isStationBed, false)),
+    db.select({ id: a.id, title: a.title, artist: a.artist, kind: a.kind, level: a.level, days: a.days, week: a.week, durationSec: a.durationSec, weight: a.weight, url: a.blobUrl }).from(a).where(eq(a.isStationBed, false)),
     db.select({ assetId: t.assetId, estimated: t.estimatedLines, version: t.version, proven: t.syncProvenVersion, portuguese: t.hasPortuguese }).from(t),
     db.select().from(schema.stationWeeks),
     db.select({ on: schema.stationSettings.autoDaily }).from(schema.stationSettings).limit(1),
@@ -55,16 +56,12 @@ async function main() {
     const mine = assets.filter((x) => specialOfTitle(x.title)?.id === s.id);
     const n = (k: string) => mine.filter((x) => x.kind === k).length;
     const own = mine.filter((x) => x.kind === "lesson");
-    log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("music_bed")} music beds`);
+    log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("music_bed")} songs`);
   }
   // Choir songs (§22), one line each: the log cuts long lines.
   for (const x of assets.filter((y) => /choir/i.test(y.title) || songOfTitle(y.title))) {
     const song = songOfTitle(x.title);
     log(`Song: ${x.title} [${x.durationSec} s, days ${x.days}, ${x.kind}] ${song ? `airs on ${song.special.date}` : "NOT RECOGNIZED"}`);
-  }
-  // Songs, beds and quotes, one line each: the log cuts long lines.
-  for (const x of assets.filter((y) => y.kind === "music_bed" || /quote/i.test(y.title)).sort((x, y) => x.title.localeCompare(y.title))) {
-    log(`Item: ${x.title} | ${x.artist ?? "-"} | ${x.kind} | week ${x.week ?? "-"} | days ${x.days} | level ${x.level ?? "-"} | ${x.durationSec} s | ${x.sizeBytes} bytes | ${x.createdAt.toISOString()} | ${x.id}`);
   }
   if (bed) {
     const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
@@ -74,7 +71,7 @@ async function main() {
       const special = specialOfDay(d, station);
       if (!special && !specialOfDay(d - 1, station)) continue;
       const active = weeksOfDay(changes, d);
-      const { slots } = programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed }, active);
+      const { slots } = programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), quotes: of("quote"), bed }, active);
       const day = buildDay(slots, byId, bed, weekdayOf(d, station), active, special);
       const aired = day.filter((x) => x.kind === "lesson");
       const wrong = validateDay(day, byId, weekdayOf(d, station), active, special).filter((v) => v.kind !== "back-to-back").length;
@@ -87,13 +84,47 @@ async function main() {
       log(`Repeats, ${name}: ${r.map((x) => `${x.level} ${x.lessons} lessons ${x.airings} airings ${x.early} early`).join(", ")}; closest repeat ${closest.toFixed(1)} h`);
     };
     const plan = (d: number, week: (typeof WEEKS)[number]) =>
-      programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), bed }, [{ fromSec: 0, week }]).slots;
+      programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), quotes: of("quote"), bed }, [{ fromSec: 0, week }]).slots;
     for (const s of SPECIALS) for (let d = now; d < now + 7; d++) if (specialOfDay(d, station)?.id === s.id) audit(s.label, plan(d, 1));
     for (const w of WEEKS) if (lessons.some((x) => x.week === w)) for (let d = now + 7; d < now + 14; d++) audit(`Week ${w} ${WEEKDAY_SHORT[weekdayOf(d, station)]}`, plan(d, w));
   }
+  // Quotes (§24): what each week and level holds, and a normal week of it rehearsed on the live Library.
+  if (bed) for (const w of WEEKS) {
+    const quotes = assets.filter((x) => x.kind === "quote" && x.week === w);
+    const songs = assets.filter((x) => x.kind === "music_bed" && x.week === w && specialOfTitle(x.title) === null);
+    if (!quotes.length && !songs.length) continue;
+    const reachable = (await Promise.all(quotes.map((q) => fetch(q.url, { method: "HEAD" }).then((r) => r.ok, () => false)))).filter(Boolean).length;
+    log(`Quotes, Week ${w}: ${LEVELS.map((l) => `${l} ${quotes.filter((q) => q.level === l).length}`).join(", ")}; ${quotes.filter((q) => q.days === 127).length} every day; ${reachable} of ${quotes.length} files reachable; ${songs.length} old songs still in the Library`);
+    for (const l of LEVELS) log(`  ${l}: ${quotes.filter((q) => q.level === l).map((q) => quoteTitle(q.title)).join("; ")}`);
+    if (!quotes.length || !lessons.some((x) => x.week === w)) continue;
+    let rotation = {};
+    const aired = new Map<string, string[]>(LEVELS.map((l) => [l, []]));
+    let wrong = 0, emptyHours = 0, oldSongs = 0;
+    for (let d = now + 7; d < now + 14; d++) {
+      const of = (k: string) => assets.filter((x) => x.kind === k);
+      const r = programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, rotation, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), musicBeds: of("music_bed"), quotes: of("quote"), bed }, [{ fromSec: 0, week: w }]);
+      rotation = r.rotation;
+      oldSongs += r.slots.filter((s) => s.kind === "music_bed").length;
+      for (let h = 0; h < 24; h++) {
+        const mine = r.slots.filter((s) => s.kind === "quote" && s.startSec >= h * 3600 && s.startSec < (h + 1) * 3600);
+        if (mine.length === 0) emptyHours++;
+        for (const s of mine) {
+          const q = quotes.find((x) => x.id === s.assetId);
+          if (q?.level !== levelAt(s.startSec)) wrong++;
+          aired.get(levelAt(s.startSec))!.push(s.assetId!);
+        }
+      }
+    }
+    const early = LEVELS.reduce((n, l) => {
+      const list = aired.get(l)!, size = quotes.filter((q) => q.level === l).length;
+      for (let i = 0; i + size <= list.length; i += size) if (new Set(list.slice(i, i + size)).size !== size) n++;
+      return n;
+    }, 0);
+    log(`  7 days rehearsed: ${LEVELS.map((l) => `${l} ${new Set(aired.get(l)).size} quotes ${aired.get(l)!.length} airings`).join(", ")}; ${wrong} at a wrong level or week, ${early} rounds with a repeat, ${emptyHours} hours without a quote, ${oldSongs} old songs`);
+  }
   for (const w of WEEKS) {
     const mine = lessons.filter((a) => a.week === w);
-    const kinds = (["station_id", "phrase", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");
+    const kinds = (["station_id", "phrase", "quote", "music_bed"] as const).map((k) => `${assets.filter((a) => a.kind === k && a.week === w).length} ${k}`).join(", ");
     log(`Week ${w}: ${mine.length} lessons (${mine.filter((a) => has.has(a.id)).length} with a transcript, ${mine.filter((a) => (has.get(a.id) ?? 0) > 0).length} estimated), ${kinds}`);
     // The same rule that decides Monday 00:00 (lib/weeks.ts), on the live Library.
     const r = weekReadiness(w, assets, facts);
