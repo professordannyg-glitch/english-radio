@@ -453,8 +453,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 5. **Never counts** for lesson minutes or Ready; the Weeks page only shows how many there are.
 6. **Now Playing:** `quoteTitle()` in `lib/quotes.ts`: "Change How You Look — Wayne Dyer", nothing else. The files' own tags hold exactly that; a file without tags gets it from its name with the list of known authors (add new authors there). The words "Music bed" are never written on any page (test).
 7. **Old songs:** a week with quotes never plays them. The 78 old songs of Weeks 1–3 (15, 42, 21) were deleted on 24 Dec 2026, 18:10, with the owner's yes, after the quotes were confirmed. `music_bed` now holds only the Christmas files (§22). Deleting is permanent: any other list needs the owner's yes.
-8. **Known:** Week 1 and Week 2 hold the same 32 quotes. The PDF "Week 1 Quote Scripts" lists 32 others (Jung, Gandhi, Emerson …) whose MP3s were not in the owner's folder on 24 Dec 2026. Week 4's 32 quotes are on the owner's computer, not uploaded.
-9. **Deploy log:** `Quotes, Week n: …` lists them, checks the files, and rehearses 7 days on the live Library.
+8. **Known:** Week 1 and Week 2 hold the same 32 quotes. The PDF "Week 1 Quote Scripts" lists 32 others (Jung, Gandhi, Emerson …) whose MP3s were not in the owner's folder on 24 Dec 2026. Week 4's 32 quotes are on the owner's computer, not uploaded. **Recounted on the live Library and in storage, 24 Dec 2026, 19:00:** 96 quotes; all 32 of Week 1 are byte-for-byte the Week 2 files; the 8 Christmas Day songs were never uploaded (the owner's folder "CHRISTMAS SONGS" holds copies of the 8 Eve songs); Week 1 Friday Intermediate has 177.1 minutes, 2 min 54 s short.
+9. **Deploy log:** `Quotes, Week n: …` lists them, checks the files, and rehearses 7 days on the live Library. `Item:` lists every quote and song with its size (same size = a copy), and `Storage:` names any uploaded file that never reached the Library.
 10. **Tests:** `lib/quotes.test.ts`.
 
 ---
