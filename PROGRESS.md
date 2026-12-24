@@ -75,3 +75,4 @@
 - [ ] 6.12 Owner: first import in Edge or Chrome on a computer (checks the quality of the browser's Portuguese)
 - [x] 6.13 34 lines of old Week 1 transcripts with a broken character (�) corrected from the PDFs
 - [x] 6.14 Christmas special, 24–25 Dec 2026 only (CLAUDE.md §22): programming, player and Studio labels, 32 transcripts with proven sync; 26 Dec returns to normal by date
+- [x] 6.15 Christmas Eve top-ups: 44 lessons (15 per level), transcripts with proven sync, 24 Dec only
