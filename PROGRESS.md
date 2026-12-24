@@ -83,3 +83,4 @@
 - [x] 6.20 Lessons sounding repeated on 24 December: the four levels are planned together so the same carol stays apart, uploads during the day play before any repeat, 24-hour tests with every title (CLAUDE.md §17.4, §22.3)
 - [x] 6.21 Week 3 transcripts: 420 lessons, EN + PT, timed and proven on the owner's MP3s (CLAUDE.md §19.10)
 - [x] 6.22 Quote of the Hour replaces the week songs: Quote kind, level and week rotation, clean Now Playing titles (CLAUDE.md §24)
+- [x] 6.23 Library upload takes a week's zip files and files every audio by its name (CLAUDE.md §24.11)

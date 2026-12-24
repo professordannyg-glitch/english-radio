@@ -8,6 +8,7 @@ import { registerUpload } from "@/app/studio/library/actions";
 import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, filedAs, nameMismatch, type UploadKind } from "@/lib/library";
 import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKS, dayBit, daysLabel, daysList, type Level, type Week, type Weekday } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
+import { filedByName, mp3sInZip, zipPlace } from "@/lib/week-zip";
 import { cn } from "@/lib/utils";
 
 type ItemStatus = "queued" | "uploading" | "reading" | "done" | "error";
@@ -64,44 +65,84 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
 
   const needsDays = days === 0 || week === null;
 
-  async function handleFiles(fileList: FileList | null) {
-    const files = Array.from(fileList ?? []);
-    if (files.length === 0 || busy || needsDays || week === null) return;
-    const batchKind = kind;
-    const batchLevel = LEVELLED_KINDS.includes(kind) ? level : "";
-    const batchDays = days;
-    const batchWeek = week;
-    const items = files.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, status: "queued" as const, percent: 0 }));
-    setQueue((q) => [...items, ...q].slice(0, 200));
-    setBusy(true);
+  /** One audio to upload: `open` unpacks it from its zip only when its turn comes. */
+  interface Job {
+    name: string;
+    size: number;
+    kind: UploadKind;
+    level: Level | null;
+    days: number;
+    week: Week | null;
+    problem?: string;
+    open: () => Promise<File>;
+  }
 
-    for (const [i, file] of files.entries()) {
-      const key = items[i]!.key;
-      if (file.size > MAX_UPLOAD_BYTES) {
-        patch(key, { status: "error", message: "Larger than 200 MB." });
+  /** Plain files take the panel's choices. A zip's files are filed by their names, and by the week and day in the zip's name (§24). */
+  async function jobsOf(files: readonly File[]): Promise<Job[]> {
+    const jobs: Job[] = [];
+    for (const file of files) {
+      if (!/\.zip$/i.test(file.name)) {
+        const filed = filedAs(kind, LEVELLED_KINDS.includes(kind) ? level || null : null, [file.name]);
+        const problem = needsDays ? "First pick the week and day(s), above." : (nameMismatch(file.name, filed.kind, filed.level) ?? undefined);
+        jobs.push({ name: file.name, size: file.size, kind, level: filed.level, days, week, problem, open: async () => file });
         continue;
       }
-      const filed = filedAs(batchKind, batchLevel || null, [file.name]);
-      const mismatch = nameMismatch(file.name, filed.kind, filed.level);
-      if (mismatch) {
-        patch(key, { status: "error", message: mismatch });
+      const place = zipPlace(file.name);
+      const zipWeek = place.week ?? week;
+      const zipDays = place.day ? dayBit(place.day) : days;
+      const where = zipWeek === null || zipDays === 0 ? "The zip's name doesn't say the week and day: pick them above first." : undefined;
+      try {
+        const entries = await mp3sInZip(file);
+        for (const e of entries) {
+          const filed = filedByName(e.name);
+          if (filed === "skip") continue; // background music no longer airs
+          jobs.push({
+            name: e.name, size: e.size, kind: filed?.kind ?? "lesson", level: filed?.level ?? null, week: zipWeek,
+            days: filed?.kind === "quote" ? ALL_DAYS : zipDays,
+            problem: filed ? where : "The file's name doesn't say what it is.",
+            open: e.open,
+          });
+        }
+        if (entries.length === 0) jobs.push({ name: file.name, size: 0, kind, level: null, days, week, problem: "No MP3 in this zip: nothing to add.", open: async () => file });
+      } catch (error) {
+        jobs.push({ name: file.name, size: 0, kind, level: null, days, week, problem: error instanceof Error ? error.message : "This zip can't be read.", open: async () => file });
+      }
+    }
+    return jobs;
+  }
+
+  async function handleFiles(fileList: FileList | null) {
+    const files = Array.from(fileList ?? []);
+    if (files.length === 0 || busy) return;
+    setBusy(true);
+    const jobs = await jobsOf(files);
+    const stamp = Date.now();
+    const keyOf = (i: number) => `${stamp}-${i}`;
+    setQueue((q) => [...jobs.map((j, i) => ({ key: keyOf(i), name: j.name, status: "queued" as const, percent: 0 })), ...q].slice(0, 2000));
+
+    for (const [i, job] of jobs.entries()) {
+      const key = keyOf(i);
+      const problem = job.problem ?? (job.size > MAX_UPLOAD_BYTES ? "Larger than 200 MB." : null);
+      if (problem || job.week === null) {
+        patch(key, { status: "error", message: problem ?? "Pick a week." });
         continue;
       }
       try {
         patch(key, { status: "uploading" });
-        const blob = await upload(blobPathnameFor(batchKind, file.name), file, {
+        const file = await job.open();
+        const blob = await upload(blobPathnameFor(job.kind, file.name), file, {
           access: "public",
           handleUploadUrl: "/api/upload",
-          clientPayload: batchKind,
+          clientPayload: job.kind,
           contentType: file.type || undefined,
           multipart: file.size > MULTIPART_FROM_BYTES,
           onUploadProgress: ({ percentage }) => patch(key, { percent: Math.round(percentage) }),
         });
         patch(key, { status: "reading", percent: 100 });
-        const result = await registerUpload({ url: blob.url, kind: batchKind, level: batchLevel, days: batchDays, week: batchWeek, fileName: file.name });
+        const result = await registerUpload({ url: blob.url, kind: job.kind, level: job.level ?? "", days: job.days, week: job.week, fileName: file.name });
         if (result.ok) {
           patch(key, { status: "done", message: result.message });
-          startTransition(() => router.refresh());
+          if (jobs.length <= 20 || i % 20 === 0) startTransition(() => router.refresh());
         } else {
           patch(key, { status: "error", message: result.error });
         }
@@ -109,9 +150,19 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
         patch(key, { status: "error", message: error instanceof Error ? error.message : "Upload failed." });
       }
     }
+    startTransition(() => router.refresh());
     setBusy(false);
     if (inputRef.current) inputRef.current.value = "";
   }
+
+  // Closing the page would stop the uploads: the browser asks first.
+  useEffect(() => {
+    if (!busy) return;
+    const ask = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", ask);
+    return () => window.removeEventListener("beforeunload", ask);
+  }, [busy]);
+  const count = (s: ItemStatus) => queue.filter((q) => q.status === s).length;
 
   return (
     <section aria-label="Upload audio" className={cn("rounded-xl border border-border bg-surface p-4 sm:p-6", className)}>
@@ -186,28 +237,34 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
         className={cn(
           "mt-4 flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center transition-colors duration-200",
           dragging ? "border-amber bg-amber/5" : "border-border hover:border-amber/50",
-          (busy || needsDays) && "pointer-events-none opacity-60",
+          busy && "pointer-events-none opacity-60",
         )}
       >
         <Upload aria-hidden className="size-5 text-amber" />
         <span className="text-sm font-medium">
-          {busy ? "Uploading…" : needsDays ? "First pick the week and day(s), above" : `Drop files here: ${KIND_LABELS[kind]}, Week ${week}, ${daysLabel(days)}${kind === "quote" ? ", level from each file name" : LEVELLED_KINDS.includes(kind) && level ? `, ${LEVEL_LABELS[level]}` : ""}`}
+          {busy ? "Uploading…" : needsDays ? "Drop a week's zip files here. For MP3s, first pick the week and day(s), above" : `Drop files here: ${KIND_LABELS[kind]}, Week ${week}, ${daysLabel(days)}${kind === "quote" ? ", level from each file name" : LEVELLED_KINDS.includes(kind) && level ? `, ${LEVEL_LABELS[level]}` : ""}`}
         </span>
-        <span className="text-xs text-muted-foreground">Best: MP3 mono, 48 kbps. Only audio you own or have a licence to broadcast.</span>
+        <span className="text-xs text-muted-foreground">Zip files are filed by their names: week, day, kind and level. Best: MP3 mono, 48 kbps. Only audio you own or have a licence to broadcast.</span>
         <input
           ref={inputRef}
           id={inputId}
           type="file"
-          accept="audio/*"
+          accept="audio/*,.zip"
           multiple
-          disabled={busy || needsDays}
+          disabled={busy}
           className="sr-only"
           onChange={(e) => void handleFiles(e.target.files)}
         />
       </label>
 
+      {queue.length > 1 ? (
+        <p role="status" className="mt-4 text-sm">
+          {count("done")} of {queue.length} added{count("error") ? <span className="text-destructive"> · {count("error")} not added</span> : null}
+          {busy ? <span className="text-muted-foreground"> · keep this page open</span> : null}
+        </p>
+      ) : null}
       {queue.length > 0 ? (
-        <ul aria-live="polite" className="mt-4 flex flex-col gap-2">
+        <ul aria-live={queue.length > 50 ? "off" : "polite"} className="mt-4 flex max-h-96 flex-col gap-2 overflow-y-auto">
           {queue.map((item) => (
             <li key={item.key} className="flex items-center gap-3 text-xs">
               {item.status === "done" ? (

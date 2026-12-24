@@ -18,7 +18,7 @@ export async function WeekBanner() {
       {o.special ? (
         <p className="rounded-xl border border-amber/60 bg-amber/10 px-4 py-3 text-sm">
           <span className="font-semibold text-amber">🎄 {o.special.label} is on air today.</span> Merry Christmas! Only this special&apos;s lessons,
-          station IDs, phrases and songs play. Week {o.active} is untouched and returns by itself on {o.special.backLabel} at 00:00.
+          station IDs, phrases and quotes play. Week {o.active} is untouched and returns by itself on {o.special.backLabel} at 00:00.
         </p>
       ) : null}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 text-sm">
