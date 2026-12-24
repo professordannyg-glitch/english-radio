@@ -84,12 +84,17 @@ function segmentRows(templateId: string, slots: readonly PlannedSlot[]) {
   return slots.map((s, position) => ({ templateId, position, kind: s.kind, assetId: s.assetId, startSec: s.startSec, durationSec: s.durationSec }));
 }
 
-async function replaceSlots(templateId: string, slots: readonly PlannedSlot[]) {
+const storeRotation = ({ dayIndex, rotation }: { dayIndex: number; rotation: RotationState }) =>
+  getDb().update(schema.stationDays).set({ rotation: withRules(rotation), updatedAt: new Date() }).where(eq(schema.stationDays.dayIndex, dayIndex));
+
+/** Replaces a template's slots in one atomic batch. With `day`, that day's rotation is stored in the same batch, so a
+ * stored day and its rules number can never disagree. */
+async function replaceSlots(templateId: string, slots: readonly PlannedSlot[], day?: { dayIndex: number; rotation: RotationState }) {
   const db = getDb();
   const rows = segmentRows(templateId, slots);
   const inserts = [];
   for (let i = 0; i < rows.length; i += CHUNK) inserts.push(db.insert(schema.templateSegments).values(rows.slice(i, i + CHUNK)));
-  await db.batch([db.delete(schema.templateSegments).where(eq(schema.templateSegments.templateId, templateId)), ...inserts]);
+  await db.batch([db.delete(schema.templateSegments).where(eq(schema.templateSegments.templateId, templateId)), ...inserts, ...(day ? [storeRotation(day)] : [])]);
 }
 
 /** What airs today before auto mode takes over: the default template's slots before the next hour, so the switch is clean. */
@@ -117,7 +122,12 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
   if (existing && (rulesOf(existing.rotation) >= RULES_VERSION || dayIndex < clock.dayIndex)) return existing.templateId;
   if (existing && dayIndex === clock.dayIndex) {
     // Today was programmed with older rules: the rest of it (from the next :00 or :30) follows the new ones.
-    await replanAutoDays(nowUTCms, HALF_HOUR_SEC);
+    // Several servers may do this at the same moment and one then fails: the stored day is complete, so it airs. Never off air.
+    try {
+      await replanAutoDays(nowUTCms, HALF_HOUR_SEC);
+    } catch (error) {
+      console.warn("[auto-days] today was re-planned by another server:", error instanceof Error ? error.message : error);
+    }
     return existing.templateId;
   }
   // A future day with older rules is dropped and programmed again below.
@@ -196,11 +206,7 @@ export async function replanAutoDays(nowUTCms = Date.now(), stepSec = 3600): Pro
   const changes = await ensureWeekChanges(clock.dayIndex);
   const rotation = await startRotation(clock.dayIndex, library, changes);
   const result = programDay({ ...library, dayIndex: clock.dayIndex, rotation, keep: planned, fromSec }, weeksOfDay(changes, clock.dayIndex));
-  await replaceSlots(today.templateId, result.slots);
-  await db
-    .update(schema.stationDays)
-    .set({ rotation: withRules(result.rotation), updatedAt: new Date() })
-    .where(eq(schema.stationDays.dayIndex, clock.dayIndex));
+  await replaceSlots(today.templateId, result.slots, { dayIndex: clock.dayIndex, rotation: result.rotation });
 }
 
 /** Turns daily auto-programming on or off (single settings row). */
