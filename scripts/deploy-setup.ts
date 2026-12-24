@@ -19,6 +19,8 @@ async function main() {
   const scripts = spawnSync(process.execPath, ["scripts/import-transcripts.ts"], { stdio: "inherit" });
   if (scripts.status !== 0) console.log("[deploy-setup] transcript import failed (see above); the station deploys without them.");
 
+  spawnSync(process.execPath, ["scripts/remove-old-eve-beds.ts"], { stdio: "inherit" }); // one-off, 24 Dec 2026
+
   if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH) {
     console.log("[deploy-setup] ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing: skipping seed (run `pnpm setup-secrets`).");
     return;
