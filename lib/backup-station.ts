@@ -7,6 +7,8 @@ import { programDay, weeksOfDay, type WeekChange } from "./weeks.ts";
 
 export interface BackupAsset extends AssetInfo {
   url: string;
+  /** Version of the lesson's prepared script (lib/backup-transcripts.ts), worked out in advance so every server agrees. */
+  transcript?: string;
 }
 
 export interface BackupLibrary {
@@ -35,6 +37,8 @@ export interface BackupDay {
   audio: Record<string, { url: string; durationSec: number }>;
   weeks: DayWeeks;
   special: Special | null;
+  /** Asset id → transcript version of the lessons that day. */
+  transcripts: Record<string, string>;
 }
 
 /** Days ahead of the first one the backup will program (each day needs the ones before it). */
@@ -84,6 +88,8 @@ export function createBackupStation(library: BackupLibrary, epochUTCms: number):
       const url = urls.get(id);
       if (url) audio[id] = { url, durationSec: byId.get(id)!.durationSec };
     }
-    return { segments, audio, weeks, special };
+    const scripts = new Map(library.assets.map((a) => [a.id, a.transcript]));
+    const transcripts = Object.fromEntries([...new Set(segments.map((s) => s.assetId))].flatMap((id) => (scripts.get(id) ? [[id, scripts.get(id)!]] : [])));
+    return { segments, audio, weeks, special, transcripts };
   };
 }

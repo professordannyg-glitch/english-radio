@@ -124,6 +124,9 @@ const backupDays = new Map<number, DaySchedule | null>();
 const DB_RETRY_MS = 60_000;
 let dbDownUntil = 0;
 
+/** True while this server leaves the database alone after a failure. */
+export const databaseDown = () => Date.now() < dbDownUntil;
+
 function backupSchedule(dayIndex: number): DaySchedule | null {
   const known = backupDays.get(dayIndex);
   if (known !== undefined) return known;
@@ -132,7 +135,7 @@ function backupSchedule(dayIndex: number): DaySchedule | null {
     const built = backupDay(dayIndex);
     if (built) {
       const audio = { ...built.audio, [TIME_CHECK_ID]: { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC } };
-      day = withVersion({ ...built, dayIndex, audio, transcripts: {} });
+      day = withVersion({ ...built, dayIndex, audio });
     }
   } catch (error) {
     console.error("[station] the backup day failed:", error instanceof Error ? error.message : error);

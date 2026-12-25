@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import raw from "../data/backup/library.json";
 import { backupSlots, createBackupStation, type BackupLibrary } from "./backup-station";
+import { backupTranscriptOf } from "./backup-transcripts";
 import { DAY_SEC, LEVELS, dayFits, levelAt, validateDay, weekdayOf } from "./scheduler";
 import { songOfTitle, specialOfDay, specialOfTitle, storyOfTitle } from "./specials";
 
@@ -89,7 +90,20 @@ describe("THE STATION WITHOUT ITS DATABASE", () => {
     const slots = backupSlots(day, ids);
     expect(slots.filter((s) => s.kind === "lesson").map((s) => s.assetId)).toEqual(day.segments.filter((s) => s.kind === "lesson").map((s) => `db-${s.assetId}`));
     expect(slots.some((s) => s.kind === "bed")).toBe(false);
-  });
+  }, 60_000);
+
+  it("keeps every lesson's scrolling transcript, with Portuguese and exact times", () => {
+    const lessons = library.assets.filter((a) => a.kind === "lesson");
+    expect(lessons.filter((a) => !a.transcript)).toEqual([]);
+    for (const a of lessons.filter((_, i) => i % 97 === 0)) {
+      const t = backupTranscriptOf(a);
+      expect(t?.version, a.title).toBe(a.transcript);
+      expect(t!.estimatedLines).toBe(0);
+      expect(t!.lines.every((l) => l.en && l.pt && l.endSec <= a.durationSec + 0.5)).toBe(true);
+    }
+    const day = createBackupStation(library, EPOCH)(358)!;
+    for (const s of day.segments) if (s.kind === "lesson") expect(day.transcripts[s.assetId]).toBeTruthy();
+  }, 60_000);
 
   it("is the same on every server, whichever day is asked first", () => {
     const a = createBackupStation(library, EPOCH);

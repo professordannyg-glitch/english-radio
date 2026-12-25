@@ -2,7 +2,7 @@
 // (scripts/import-transcripts.ts, plain Node: relative .ts imports only) and by the Studio (after an upload, and the
 // "Import transcripts" button). Rules: ambiguous and unmatched titles are only reported; an existing transcript is
 // never overwritten, except an untouched earlier import that now has measured times and lines with broken letters; audio is never touched.
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
@@ -71,6 +71,8 @@ export interface ImportSummary {
   failed: number;
 }
 
+const md5 = (text: string) => createHash("md5").update(text, "utf8").digest("hex");
+
 async function sha256Of(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { cache: "no-store" });
@@ -89,12 +91,16 @@ export async function importTranscripts(
   const sum: ImportSummary = { saved: 0, retimed: 0, proven: 0, repaired: 0, kept: 0, unmatched: 0, ambiguous: 0, failed: 0 };
   if (files.length === 0) return sum;
   const { assets, lessonTranscripts } = schema;
+  // The free database counts every byte it sends (§25): one lesson needs only the lessons of its own week and level, and
+  // stored scripts are compared by their hash; a script's text is read only when it has broken letters.
+  const own = options.onlyAssetId ? (await db.select({ level: assets.level, week: assets.week }).from(assets).where(eq(assets.id, options.onlyAssetId)).limit(1))[0] : undefined;
+  if (options.onlyAssetId && (!own?.level || own.week === null)) return sum;
   const library: (LibraryLesson & { url: string })[] = await db
     .select({ id: assets.id, title: assets.title, kind: assets.kind, level: assets.level, days: assets.days, week: assets.week, durationSec: assets.durationSec, url: assets.blobUrl })
     .from(assets)
-    .where(eq(assets.kind, "lesson"));
+    .where(own?.level && own.week !== null ? and(eq(assets.kind, "lesson"), eq(assets.level, own.level), eq(assets.week, own.week)) : eq(assets.kind, "lesson"));
   const wanted = options.onlyAssetId ? [options.onlyAssetId] : library.map((l) => l.id);
-  const columns = { assetId: lessonTranscripts.assetId, source: lessonTranscripts.source, version: lessonTranscripts.version, proven: lessonTranscripts.syncProvenVersion };
+  const columns = { assetId: lessonTranscripts.assetId, hash: sql<string>`md5(${lessonTranscripts.source})`, broken: sql<string | null>`case when position(${"\uFFFD"} in ${lessonTranscripts.source}) > 0 then ${lessonTranscripts.source} end`, version: lessonTranscripts.version, proven: lessonTranscripts.syncProvenVersion };
   const existing = new Map(
     wanted.length === 0
       ? []
@@ -134,9 +140,9 @@ export async function importTranscripts(
       }
       const stored = existing.get(r.asset.id);
       // Untouched earlier import (estimated times): replaced by the measured times. Studio-edited ones never match.
-      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.source === importScriptText(file, r.lesson, { times: false });
+      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.hash === md5(importScriptText(file, r.lesson, { times: false }));
       if (stored !== undefined && !upgrade) {
-        const repaired = repairBrokenLetters(stored.source, importScriptText(file, r.lesson));
+        const repaired = stored.broken === null ? null : repairBrokenLetters(stored.broken, importScriptText(file, r.lesson));
         const again = repaired === null ? null : prepareTranscript(repaired, r.asset.durationSec);
         if (repaired !== null && again?.ok && again.estimated === 0) {
           // Only letters changed, no times: a sync that was proven or approved stays so.
@@ -146,14 +152,14 @@ export async function importTranscripts(
             .update(lessonTranscripts)
             .set({ lines: again.lines, source: repaired, version, hasPortuguese: hasPortuguese(again.lines), syncProvenVersion: proven, updatedAt: new Date() })
             .where(and(eq(lessonTranscripts.assetId, r.asset.id), eq(lessonTranscripts.version, stored.version)));
-          existing.set(r.asset.id, { ...stored, source: repaired, version, proven });
+          existing.set(r.asset.id, { ...stored, hash: md5(repaired), broken: null, version, proven });
           sum.repaired++;
           log(`  ✎ "${title}" → ${r.asset.title}: broken letters corrected, times unchanged${proven ? ", sync still approved" : ""}`);
           continue;
         }
         sum.kept++;
         // Already imported (and unchanged) but not proven yet: check it now.
-        if (stored.proven !== stored.version && r.lesson.syncProof && stored.source === importScriptText(file, r.lesson)) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));
+        if (stored.proven !== stored.version && r.lesson.syncProof && stored.hash === md5(importScriptText(file, r.lesson))) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));
         continue;
       }
       const t = importedTranscript(file, r.lesson, r.asset.durationSec);
@@ -172,7 +178,7 @@ export async function importTranscripts(
       };
       if (upgrade) await db.update(lessonTranscripts).set(row).where(eq(lessonTranscripts.assetId, r.asset.id));
       else await db.insert(lessonTranscripts).values({ assetId: r.asset.id, ...row }).onConflictDoNothing();
-      existing.set(r.asset.id, { assetId: r.asset.id, source: t.source, version: row.version, proven: null });
+      existing.set(r.asset.id, { assetId: r.asset.id, hash: md5(t.source), broken: null, version: row.version, proven: null });
       if (t.estimated === 0) proofs.push(() => prove(r.asset.id, r.lesson, row.version));
       if (upgrade) sum.retimed++;
       else sum.saved++;

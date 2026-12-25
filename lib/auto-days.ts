@@ -23,7 +23,7 @@ type AssetRow = typeof schema.assets.$inferSelect;
 const MAX_CATCH_UP_DAYS = 60;
 const CHUNK = 1000;
 
-export function toAssetInfo(a: AssetRow): AssetInfo {
+export function toAssetInfo(a: Pick<AssetRow, "id" | "kind" | "title" | "artist" | "durationSec" | "weight" | "level" | "days" | "week">): AssetInfo {
   return { id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level, days: a.days, week: a.week };
 }
 
@@ -33,7 +33,10 @@ export async function autoDailyEnabled(): Promise<boolean> {
 }
 
 async function loadLibrary(): Promise<Library | null> {
-  const rows = await getDb().select().from(schema.assets);
+  const a = schema.assets;
+  const rows = await getDb()
+    .select({ id: a.id, kind: a.kind, title: a.title, artist: a.artist, durationSec: a.durationSec, weight: a.weight, level: a.level, days: a.days, week: a.week, isStationBed: a.isStationBed })
+    .from(a);
   const bedRow = rows.find((a) => a.isStationBed);
   if (!bedRow) return null;
   const of = (kind: AssetRow["kind"]) => rows.filter((a) => a.kind === kind && !a.isStationBed).map(toAssetInfo);

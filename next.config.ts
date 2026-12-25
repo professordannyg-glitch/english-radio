@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/studio/library": ["./data/transcripts/*.json"],
     "/studio/weeks": ["./data/transcripts/*.json"],
+    "/api/transcript": ["./data/transcripts/*.json"], // while the database refuses requests (§25)
   },
   async headers() {
     return [

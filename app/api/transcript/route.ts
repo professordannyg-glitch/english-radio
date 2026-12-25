@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
+import { backupTranscript } from "@/lib/backup-day";
 import { serverEnv } from "@/lib/env";
 import { dayClock } from "@/lib/scheduler";
-import { getDaySchedule } from "@/lib/station";
+import { databaseDown, getDaySchedule } from "@/lib/station";
 import { chunkAllowed, hasPortuguese, liveOffsetForAsset, transcriptChunk } from "@/lib/transcript";
 import { getTranscript } from "@/lib/transcripts";
 
@@ -40,8 +41,11 @@ export async function GET(request: Request) {
   const liveOffset = day ? liveOffsetForAsset(day.segments, id, clock.secondsOfDay) : null;
   if (!chunkAllowed(liveOffset, chunk)) return NextResponse.json(null, { status: 403, ...DENIED });
 
-  const transcript = await getTranscript(id);
-  if (!transcript || url.searchParams.get("v") !== transcript.version) return NextResponse.json(null, { status: 404, ...DENIED });
+  // While the database refuses requests the same script comes from the backup copy (§25).
+  const asked = url.searchParams.get("v");
+  const stored = databaseDown() ? null : await getTranscript(id);
+  const transcript = stored?.version === asked ? stored : backupTranscript(id);
+  if (!transcript || asked !== transcript.version) return NextResponse.json(null, { status: 404, ...DENIED });
 
   const body: TranscriptChunkResponse = {
     assetId: id,

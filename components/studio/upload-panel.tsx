@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { CheckCircle2, CircleAlert, LoaderCircle, Upload } from "lucide-react";
-import { registerUpload } from "@/app/studio/library/actions";
+import { finishUploads, registerUpload } from "@/app/studio/library/actions";
 import { KIND_LABELS, LEVELLED_KINDS, MAX_UPLOAD_BYTES, UPLOAD_KINDS, blobPathnameFor, filedAs, nameMismatch, type UploadKind } from "@/lib/library";
 import { ALL_DAYS, LEVELS, LEVEL_LABELS, WEEKS, dayBit, daysLabel, daysList, type Level, type Week, type Weekday } from "@/lib/scheduler";
 import { DayPicker } from "@/components/studio/day-picker";
@@ -120,6 +120,7 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
     const keyOf = (i: number) => `${stamp}-${i}`;
     setQueue((q) => [...jobs.map((j, i) => ({ key: keyOf(i), name: j.name, status: "queued" as const, percent: 0 })), ...q].slice(0, 2000));
 
+    let added = 0;
     for (const [i, job] of jobs.entries()) {
       const key = keyOf(i);
       const problem = job.problem ?? (job.size > MAX_UPLOAD_BYTES ? "Larger than 200 MB." : null);
@@ -142,12 +143,20 @@ export function UploadPanel({ className, viewWeek, viewDay = null }: { className
         const result = await registerUpload({ url: blob.url, kind: job.kind, level: job.level ?? "", days: job.days, week: job.week, fileName: file.name });
         if (result.ok) {
           patch(key, { status: "done", message: result.message });
-          if (jobs.length <= 20 || i % 20 === 0) startTransition(() => router.refresh());
+          added++;
         } else {
           patch(key, { status: "error", message: result.error });
         }
       } catch (error) {
         patch(key, { status: "error", message: error instanceof Error ? error.message : "Upload failed." });
+      }
+    }
+    // One refresh for all of them: it reads the whole Library, and the free database counts every read (§25).
+    if (added > 0) {
+      try {
+        await finishUploads();
+      } catch (error) {
+        console.error("The files are saved, but the pages could not be refreshed:", error);
       }
     }
     startTransition(() => router.refresh());

@@ -52,7 +52,17 @@ async function attachPreparedTranscript(assetId: string, week: number, level: st
   }
 }
 
-/** Called by the upload panel after the browser finished uploading to Blob. */
+/**
+ * After a group of uploads: the new audio joins the rotation and every page is refreshed. Once per group, never once per
+ * file: each time reads the whole Library, and hundreds of uploads used up the database's free monthly transfer (§25).
+ */
+export async function finishUploads(): Promise<void> {
+  await requireAdmin();
+  await replanAutoDays();
+  refresh();
+}
+
+/** Called by the upload panel after the browser finished uploading to Blob; the panel calls finishUploads after the group. */
 export async function registerUpload(input: { url: string; kind: string; level?: string; days?: number; week?: number; fileName: string }): Promise<ActionResult> {
   await requireAdmin();
   if (!isUploadKind(input.kind)) return { ok: false, error: "Choose a valid kind." };
@@ -127,8 +137,6 @@ export async function registerUpload(input: { url: string; kind: string; level?:
     .onConflictDoNothing({ target: schema.assets.blobPathname })
     .returning({ id: schema.assets.id });
   const withScript = added && level && kind === "lesson" ? await attachPreparedTranscript(added.id, week, level, days) : null;
-  await replanAutoDays(); // the new item joins its level's (and weekdays') rotation the current rotation cycle and airs soon
-  refresh();
   return { ok: true, message: [withScript ?? "Added", warning].filter(Boolean).join(". ") };
 }
 
