@@ -64,6 +64,7 @@ lib/
   sync-approval.ts, preview-lesson.ts           offset, line corrections, approval (§21)
   display-title.ts (+ test) clean titles for listeners, display only (§23)
   specials.ts (+ test)   special days by date (Christmas 2026), pure (§22)
+  backup-station.ts      the day from data/backup/library.json while the database refuses requests (§25)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
 drizzle/                 migrations
@@ -458,6 +459,18 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 25. The station without its database (24 Dec 2026)
+
+1. **What happened:** on 24 Dec 2026 at 21:50 Neon began refusing every request with HTTP 402 ("exceeded the quota"), during hundreds of Week 4 uploads. The station went off air and the Studio showed "Application error". Which limit ran out was not confirmed (most likely the monthly transfer: every saved file re-plans the day and reads the whole Library).
+2. **Backup:** when the day can't be built from the database, `getDaySchedule` (`lib/station.ts`) uses `lib/backup-station.ts` with `data/backup/library.json`: same rules (`programDay` + `buildDay`), same day for everyone, never cached in place of the real one. After a failure the database is tried again every 60 s, so the normal programme returns by itself.
+3. **It holds:** both Christmas days, all of Week 2 and Week 3, the 96 quotes of Weeks 1 to 3 and Week 1 without its Monday/Tuesday lessons (they aren't needed: 26 and 27 Dec are Week 1, Week 2 starts on 28 Dec, Week 3 on 4 Jan and then repeats). No songs. **Not in it:** Week 4, transcripts, the Studio, uploads and script requests. Its week changes are fixed dates, not the Ready rule.
+4. **Not updated by itself:** lessons uploaded or deleted later are not in it. Make it again when weeks change (`.timing/w4/mkback.mjs`: file names and sizes of the owner's local MP3s matched to storage).
+5. **Deploys** go on when the database answers 402 (no migrations, seed or import; storage is listed in the log as `[storage]`). Any other database error still stops them.
+6. **Studio:** `app/studio/error.tsx` explains it in place of "Application error".
+7. **Tests:** `lib/backup-station.test.ts` (24 Dec to 10 Jan: level, week, special, every file has an address, no long silence).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -491,7 +504,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Clean titles for listeners (24 Dec 2026):** see §23; no migration.
 - **Quotes (24 Dec 2026):** see §24; migration `0014_quote_kind`.
 - **Repeats audit (24 Dec 2026):** strict rotation on special days (§22.3) and no quick repeat in the normal weeks (§17.4); the four levels planned together on special days and uploads caught up during the day (§17.4, §22.3); `RULES_VERSION` 7 (7 = quotes on special days), no migration.
-- **Tests:** 504 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Database over its limit (24 Dec 2026):** see §25; the station plays from its backup until Neon answers again.
+- **Tests:** 509 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).
