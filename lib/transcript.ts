@@ -675,3 +675,97 @@ export function retryDelayMs(failures: number): number {
 export function nextLessonWithTranscript<T extends { assetId: string }>(segments: readonly T[], index: number, transcripts?: Readonly<Record<string, string>>): T | null {
   return segments.find((s, i) => i > index && transcripts?.[s.assetId]) ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Display on the player: whole sentences on any screen (CLAUDE.md §18.6). Nothing here changes text or times.
+// ---------------------------------------------------------------------------
+
+/** English and Portuguese of one spoken line, as shown together. */
+export interface TextPair {
+  en: string;
+  pt: string | null;
+}
+
+const ABBREVIATION = /(?:^|[\s("“])(?:Mr|Mrs|Ms|Dr|Sr|Sra|Dra|St|vs|etc|No|[A-Z])\.$/;
+
+/** Sentences of a text. Joined with one space they are the text again (its spaces apart). */
+export function sentencesOf(text: string): string[] {
+  const out: string[] = [];
+  let open = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    open = open ? `${open} ${word}` : word;
+    if (/[.!?…]["”'’)]*$/.test(word) && !ABBREVIATION.test(open) && !/\.[A-Z]\.$/.test(word)) {
+      out.push(open);
+      open = "";
+    }
+  }
+  if (open) out.push(open);
+  return out;
+}
+
+/** Lines longer than this are shown sentence by sentence, so each translation stands right under its own English. */
+const PAIR_FROM_CHARS = 160;
+
+/**
+ * A long line as English and Portuguese sentence pairs. Only when both sides have the same number of sentences of
+ * similar length; else the whole line is one pair, so a translation never stands under the wrong sentence.
+ */
+export function textPairs(en: string, pt: string | null): TextPair[] {
+  const whole = [{ en, pt }];
+  if (!pt || en.length <= PAIR_FROM_CHARS) return whole;
+  const [a, b] = [sentencesOf(en), sentencesOf(pt)];
+  if (a.length < 2 || a.length !== b.length) return whole;
+  const alike = a.every((s, i) => {
+    const ratio = b[i]!.length / s.length;
+    return ratio > 0.45 && ratio < 2.2;
+  });
+  return alike ? a.map((s, i) => ({ en: s, pt: b[i]! })) : whole;
+}
+
+/** Text size of a line by everything it shows: the longer, the smaller, so it fits a phone; never too small to read. */
+export function textSizeOf(primary: string, secondary: string | null = null): "large" | "medium" | "small" {
+  const chars = primary.length + (secondary?.length ?? 0);
+  return chars <= 130 ? "large" : chars <= 300 ? "medium" : "small";
+}
+
+/** Soft fade at the top and bottom edge of the transcript box: the current line never stands in it. */
+export const TRANSCRIPT_FADE_PX = 28;
+/** Room kept on the screen for the title above and the player below. */
+const NEIGHBOUR_SHARE = 0.66;
+const FULL_SHARE = 0.84;
+const MIN_BOX_PX = 260;
+
+/** The tallest the box may get on this screen. */
+export function maxBoxHeight(viewportPx: number): number {
+  return Math.max(MIN_BOX_PX, Math.round(viewportPx * FULL_SHARE));
+}
+
+/**
+ * Height of the transcript box when line `index` is current: the whole line always, with the lines before and after
+ * it when the screen has room. It looks two lines ahead, so the box has grown before a long line starts.
+ */
+export function transcriptBoxHeight(lineHeights: readonly number[], index: number, viewportPx: number): number {
+  const cap = maxBoxHeight(viewportPx);
+  const wanted = (i: number) => {
+    const own = lineHeights[i];
+    if (own === undefined) return 0;
+    const all = own + 2 * Math.max(lineHeights[i - 1] ?? 0, lineHeights[i + 1] ?? 0) + 2 * TRANSCRIPT_FADE_PX; // the line stands in the middle
+    return Math.max(own + 2 * TRANSCRIPT_FADE_PX, Math.min(all, viewportPx * NEIGHBOUR_SHARE));
+  };
+  const i = Math.max(0, index);
+  return Math.ceil(Math.min(cap, Math.max(MIN_BOX_PX, wanted(i - 1), wanted(i), wanted(i + 1), wanted(i + 2))));
+}
+
+/**
+ * Where the box scrolls to: the current line in the middle. A line taller than the box is read from its first word to
+ * its last while the voice speaks it (`progress` 0–1): it waits at the top, then moves evenly and is at its end early.
+ */
+export function transcriptScrollTop(line: { top: number; height: number }, boxPx: number, progress: number): number {
+  const room = boxPx - 2 * TRANSCRIPT_FADE_PX;
+  if (line.height <= room) return Math.max(0, line.top - (boxPx - line.height) / 2);
+  const p = Math.min(1, Math.max(0, (progress - 0.12) / 0.74));
+  return Math.max(0, line.top - TRANSCRIPT_FADE_PX + p * (line.height - room));
+}
+
+/** After the listener scrolls by hand, the text stays put this long, then returns to the current line. */
+export const READING_PAUSE_MS = 5000;

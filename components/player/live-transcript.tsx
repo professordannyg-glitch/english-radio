@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { TranscriptChunkResponse } from "@/app/api/transcript/route";
 import {
+  READING_PAUSE_MS,
+  TRANSCRIPT_FADE_PX,
   TRANSCRIPT_MODES,
   TRANSCRIPT_MODE_LABELS,
   TRANSCRIPT_MODE_STORAGE_KEY,
@@ -12,13 +14,29 @@ import {
   initialTranscriptMode,
   lineTexts,
   mergeLines,
+  maxBoxHeight,
   retryDelayMs,
+  textPairs,
+  textSizeOf,
+  transcriptBoxHeight,
+  transcriptScrollTop,
   type TranscriptLine,
   type TranscriptMode,
 } from "@/lib/transcript";
 import { cn } from "@/lib/utils";
 
 const TICK_MS = 100;
+/** Time to move to the next line. Timed here, not by the browser, so it always lands, also on a busy phone. */
+const GLIDE_MS = 450;
+/** Sentences around the current one that a listener can scroll to (complete scripts are sold, §15). */
+const READABLE_LINES = 8;
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+const SIZES = {
+  large: { main: "text-xl leading-[1.4] sm:text-2xl", second: "text-[1.0625rem] leading-[1.45] sm:text-lg" },
+  medium: { main: "text-lg leading-[1.4] sm:text-xl", second: "text-base leading-[1.45] sm:text-[1.0625rem]" },
+  small: { main: "text-base leading-[1.4] sm:text-lg", second: "text-[0.9375rem] leading-[1.45] sm:text-base" },
+} as const;
 /** Voice-onset sampling: fine enough to catch the 0.3 s silences between spoken lines. */
 const LEVEL_MS = 40;
 
@@ -57,7 +75,8 @@ interface Props {
 }
 
 /**
- * Scrolling transcript preview: previous line faded, current line highlighted, next line visible. A line lights up
+ * Karaoke transcript: the current line large and highlighted in the middle, the previous and next ones dimmed. The box
+ * grows to fit the whole line and its translation on any screen (`transcriptBoxHeight`). A line lights up
  * when its voice starts: at its measured start for exact transcripts, else from voice onsets around the estimated
  * start; never before. Positions are what the listener hears (audio position minus output latency); paused, it
  * follows the day clock. Renders nothing when the lesson has no transcript,
@@ -175,25 +194,144 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
     };
   }, [key, assetId, version, getLive, getLevel, endpoint]);
 
-  // Keep the current line centred inside the box (scrolls the box only, never the page).
+  const linesRef = useRef(lines);
+  const indexRef = useRef(index);
+  linesRef.current = lines;
+  indexRef.current = index;
+  const [boxPx, setBoxPx] = useState(0);
+  const boxPxRef = useRef(0);
+  const [capPx, setCapPx] = useState(0);
+  /** The listener is scrolling by hand: the box waits, then returns to the current line. */
+  const [reading, setReading] = useState(false);
+  const readUntil = useRef(0);
+  const move = useRef<{ from: number; at: number } | null>(null);
+  const frame = useRef(0);
+  const placed = useRef(false);
+  const screen = useRef({ width: 0, height: 0 });
+
+  /** Where the box should be scrolled to now, for the line on air. */
+  const targetTop = useCallback((): { top: number } | null => {
+    const i = Math.max(0, indexRef.current);
+    const [el, line] = [lineRefs.current[i], linesRef.current?.[i]];
+    const box = boxRef.current;
+    if (!el || !line || !box) return null;
+    const live = getLive();
+    const progress = live && indexRef.current >= 0 ? (live.offsetSec - line.startSec) / Math.max(1, line.endSec - line.startSec) : 0;
+    return { top: transcriptScrollTop({ top: el.offsetTop, height: el.offsetHeight }, box.clientHeight, progress) }; // its size right now, also while it grows
+  }, [getLive]);
+
+  /** Puts the box where it belongs at this moment: on the way to a new line, or on the line. */
+  const follow = useCallback(() => {
+    const box = boxRef.current;
+    if (!box || Date.now() < readUntil.current) {
+      move.current = null;
+      return;
+    }
+    const to = targetTop();
+    if (!to) return;
+    const m = move.current;
+    const t = m ? Math.min(1, (Date.now() - m.at) / GLIDE_MS) : 1;
+    const top = m ? m.from + (to.top - m.from) * (1 - (1 - t) ** 3) : to.top;
+    if (t === 1) move.current = null;
+    if (Math.abs(box.scrollTop - top) >= 0.5) box.scrollTop = top;
+  }, [targetTop]);
+
+  const glide = useCallback(() => {
+    const to = targetTop();
+    const box = boxRef.current;
+    if (!to || !box) return;
+    // Only a neighbouring line glides; a far one (joining late, back from another tab) is shown at once.
+    const far = Math.abs(box.scrollTop - to.top) > 2 * boxPxRef.current;
+    const jump = !placed.current || far || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    placed.current = true;
+    move.current = jump ? null : { from: box.scrollTop, at: Date.now() };
+    cancelAnimationFrame(frame.current);
+    const started = Date.now();
+    const step = () => {
+      follow();
+      const growing = Math.abs((boxRef.current?.clientHeight ?? 0) - boxPxRef.current) > 1 && Date.now() - started < 2 * GLIDE_MS;
+      if (move.current || growing) frame.current = requestAnimationFrame(step);
+    };
+    step();
+  }, [targetTop, follow]);
+
+  /** Measures the lines and sizes the box so the current one fits whole. */
+  const layout = useCallback(() => {
+    const all = linesRef.current;
+    if (!all || !boxRef.current) return;
+    // A phone's address bar sliding in or out must not resize the box.
+    const s = screen.current;
+    if (s.width !== window.innerWidth || Math.abs(s.height - window.innerHeight) > 150) screen.current = { width: window.innerWidth, height: window.innerHeight };
+    const heights = all.map((_, i) => lineRefs.current[i]?.offsetHeight ?? 0);
+    boxPxRef.current = transcriptBoxHeight(heights, indexRef.current, screen.current.height);
+    setBoxPx(boxPxRef.current);
+    setCapPx(maxBoxHeight(screen.current.height));
+    if (Date.now() >= readUntil.current) glide();
+  }, [glide]);
+
+  useBeforePaint(layout, [index, lines, mode, withPt, capPx, layout]);
+
+  // Another width or a font that arrives late changes how the text wraps.
+  const visible = lines !== null && mode !== null;
   useEffect(() => {
     const box = boxRef.current;
-    const el = lineRefs.current[Math.max(0, index)];
-    if (!box || !el) return;
-    const top = el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    box.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
-  }, [index, lines, mode]);
+    if (!visible || !box) return;
+    placed.current = true;
+    let width = box.clientWidth;
+    const seen = new ResizeObserver(() => {
+      if (box.clientWidth === width) return;
+      width = box.clientWidth;
+      layout();
+    });
+    seen.observe(box);
+    window.addEventListener("resize", layout);
+    void document.fonts?.ready.then(layout);
+    return () => {
+      seen.disconnect();
+      window.removeEventListener("resize", layout);
+      placed.current = false;
+      readUntil.current = 0;
+      setReading(false);
+    };
+  }, [visible, key, layout]);
+
+  // Return after reading by hand, and follow a line that is taller than the box while the voice speaks it.
+  useEffect(() => {
+    if (!visible) return;
+    const id = window.setInterval(() => {
+      const now = Date.now();
+      if (now < readUntil.current) return;
+      if (readUntil.current > 0) {
+        readUntil.current = 0;
+        setReading(false);
+        layout();
+        return;
+      }
+      follow(); // a very long line moves with the voice; a movement without screen frames still arrives
+    }, TICK_MS);
+    return () => {
+      window.clearInterval(id);
+      cancelAnimationFrame(frame.current);
+    };
+  }, [visible, layout, follow]);
+
+  const readByHand = () => {
+    readUntil.current = Date.now() + READING_PAUSE_MS;
+    setReading(true);
+  };
 
   if (!lines || !mode) return null;
   const shown: TranscriptMode = withPt ? mode : "en";
 
   return (
-    <section aria-label="Live transcript" className={cn("rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4", className)}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Transcript</p>
+    <section
+      aria-label="Live transcript"
+      className={cn("-mx-3 rounded-3xl border border-cyan/15 bg-[#071227]/80 p-1.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] sm:mx-0 sm:p-4", className)}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2 pt-2 sm:px-1 sm:pt-0">
+        <p className="pl-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan/90">Transcript</p>
         {withPt ? (
-          <div role="group" aria-label="Transcript language" className="flex rounded-full border border-white/10 p-0.5 text-xs">
+          <div role="group" aria-label="Transcript language" className="flex rounded-full border border-white/15 bg-white/[0.04] p-1 text-sm">
             {TRANSCRIPT_MODES.map((m) => (
               <button
                 key={m}
@@ -201,8 +339,8 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
                 aria-pressed={shown === m}
                 onClick={() => choose(m)}
                 className={cn(
-                  "rounded-full px-2.5 py-1 font-medium transition-colors duration-200",
-                  shown === m ? "bg-cyan/15 text-cyan" : "text-muted-foreground hover:text-foreground",
+                  "min-h-11 min-w-12 whitespace-nowrap rounded-full px-3 font-semibold transition-colors duration-200",
+                  shown === m ? "bg-cyan text-[#050B1A]" : "text-foreground/80 hover:text-foreground",
                 )}
               >
                 {m === "en" ? "EN" : m === "pt" ? "PT" : "EN + PT"}
@@ -213,35 +351,67 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
         ) : null}
       </div>
 
-      <div ref={boxRef} className={cn("relative mt-2 overflow-hidden", shown === "en-pt" ? "h-[12.5rem]" : "h-[8.5rem]")} aria-live="off">
-        <ol className="space-y-2 py-10">
+      <div
+        ref={boxRef}
+        tabIndex={0}
+        role="group"
+        aria-label="Sentences around the one being spoken"
+        aria-live="off"
+        onWheel={readByHand}
+        onTouchMove={readByHand}
+        onKeyDown={(e) => {
+          if (/^(Arrow|Page|Home|End)/.test(e.key)) readByHand();
+        }}
+        onScroll={() => {
+          if (Date.now() < readUntil.current) readUntil.current = Date.now() + READING_PAUSE_MS; // still moving after the finger left
+        }}
+        style={{
+          height: boxPx || undefined,
+          maskImage: `linear-gradient(to bottom, transparent, #000 ${TRANSCRIPT_FADE_PX}px, #000 calc(100% - ${TRANSCRIPT_FADE_PX}px), transparent)`,
+        }}
+        className="relative mt-2 min-h-[260px] overflow-y-auto overflow-x-hidden rounded-2xl transition-[height] duration-500 ease-wave [scrollbar-width:none] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-scrollbar]:hidden"
+      >
+        {/* Half a box of space at both ends, so the first and last lines can stand in the middle too. */}
+        <ol style={{ paddingBlock: (capPx || 260) / 2 }}>
           {lines.map((line, i) => {
             const { primary, secondary } = lineTexts(line, shown);
             const distance = i - index;
+            const far = Math.abs(distance);
+            const size = SIZES[textSizeOf(primary, secondary)];
+            const lang = shown === "pt" && line.pt ? "pt-BR" : "en";
             return (
               <li
-                key={i}
+                key={line.startSec}
                 ref={(el) => {
                   lineRefs.current[i] = el;
                 }}
                 aria-current={distance === 0 ? "true" : undefined}
                 className={cn(
-                  "rounded-lg px-2 py-1 leading-snug transition-[opacity,color,background-color] duration-300 ease-wave",
-                  distance === 0 && "bg-cyan/10 text-foreground",
-                  distance === -1 && "text-muted-foreground opacity-50",
-                  distance === 1 && "text-foreground/80 opacity-90",
-                  Math.abs(distance) > 1 && "opacity-0",
+                  "origin-left py-1.5 transition-[opacity,transform] duration-300 ease-wave motion-reduce:transition-none",
+                  distance === 0 ? "opacity-100" : "scale-[0.94]",
+                  distance !== 0 && (far > READABLE_LINES ? "opacity-0" : reading ? "opacity-85" : far === 1 ? "opacity-50" : "opacity-20"),
                 )}
               >
-                <p lang={shown === "pt" && line.pt ? "pt-BR" : "en"} className={cn("text-sm sm:text-base", distance === 0 && "font-medium")}>
-                  {line.speaker ? <span className="mr-1.5 font-semibold text-cyan/90">{line.speaker}:</span> : null}
-                  {primary}
-                </p>
-                {secondary ? (
-                  <p lang="pt-BR" className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-                    {secondary}
-                  </p>
-                ) : null}
+                <div
+                  className={cn(
+                    "rounded-2xl border px-3 py-3 transition-colors duration-300 ease-wave sm:px-5 sm:py-4",
+                    distance === 0 ? "border-cyan/30 bg-cyan/[0.13]" : "border-transparent",
+                  )}
+                >
+                  {line.speaker ? <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-cyan">{line.speaker}</p> : null}
+                  {textPairs(primary, secondary).map((pair, p) => (
+                    <div key={p} className={p > 0 ? "mt-3" : undefined}>
+                      <p lang={lang} className={cn("font-bold text-white [overflow-wrap:anywhere]", size.main)}>
+                        {pair.en}
+                      </p>
+                      {pair.pt ? (
+                        <p lang="pt-BR" className={cn("mt-1 text-[#BFE9F5] [overflow-wrap:anywhere]", size.second)}>
+                          {pair.pt}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
               </li>
             );
           })}
