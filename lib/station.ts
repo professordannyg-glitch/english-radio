@@ -2,9 +2,8 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, inArray } from "drizzle-orm";
-import backupLibrary from "@/data/backup/library.json";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
-import { createBackupStation, type BackupLibrary } from "@/lib/backup-station";
+import { backupDay, isHeldDay } from "@/lib/backup-day";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
@@ -53,6 +52,9 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
     .from(dayOverrides)
     .where(eq(dayOverrides.dayIndex, dayIndex))
     .limit(1);
+  // A held day (§25) keeps the plan listeners already follow; the database only adds the transcripts.
+  const held = isHeldDay(dayIndex) ? backupSchedule(dayIndex) : null;
+  if (held && !override) return withVersion({ ...held, transcripts: attachTranscripts(held, await transcriptVersions(held.segments.map((s) => s.assetId).filter((id) => id !== TIME_CHECK_ID))).transcripts });
   // Priority: a today-only override → the auto-programmed day (shuffle-bag rotation) → the default template.
   let templateId = override?.templateId;
   if (!templateId && (await autoDailyEnabled())) templateId = (await ensureAutoDay(dayIndex)) ?? undefined;
@@ -118,7 +120,6 @@ function withVersion({ dayIndex, segments, audio, weeks, transcripts, special }:
 
 // Without the database (§25): the day comes from the backup library. Built once per day and server.
 const backupDays = new Map<number, DaySchedule | null>();
-let backupStation: ReturnType<typeof createBackupStation> | null = null;
 /** After a failure the database is left alone this long, so listeners don't wait for it on every request. */
 const DB_RETRY_MS = 60_000;
 let dbDownUntil = 0;
@@ -128,8 +129,7 @@ function backupSchedule(dayIndex: number): DaySchedule | null {
   if (known !== undefined) return known;
   let day: DaySchedule | null = null;
   try {
-    backupStation ??= createBackupStation(backupLibrary as unknown as BackupLibrary, serverEnv.station().epochUTCms);
-    const built = backupStation(dayIndex);
+    const built = backupDay(dayIndex);
     if (built) {
       const audio = { ...built.audio, [TIME_CHECK_ID]: { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC } };
       day = withVersion({ ...built, dayIndex, audio, transcripts: {} });
@@ -143,7 +143,7 @@ function backupSchedule(dayIndex: number): DaySchedule | null {
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v8-special", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v9-backup", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });

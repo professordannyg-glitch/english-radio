@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import raw from "../data/backup/library.json";
-import { createBackupStation, type BackupLibrary } from "./backup-station";
-import { DAY_SEC, LEVELS, levelAt, validateDay, weekdayOf } from "./scheduler";
-import { songOfTitle, specialOfDay, specialOfTitle } from "./specials";
+import { backupSlots, createBackupStation, type BackupLibrary } from "./backup-station";
+import { DAY_SEC, LEVELS, dayFits, levelAt, validateDay, weekdayOf } from "./scheduler";
+import { songOfTitle, specialOfDay, specialOfTitle, storyOfTitle } from "./specials";
 
 const EPOCH = Date.UTC(2026, 0, 1, 3); // midnight of 1 Jan 2026 in America/Sao_Paulo
 const library = raw as unknown as BackupLibrary;
@@ -48,6 +48,48 @@ describe("THE STATION WITHOUT ITS DATABASE", () => {
     const christmas = createBackupStation(library, EPOCH)(358)!;
     for (let h = 0; h < 24; h++) expect(christmas.segments.some((s) => s.kind === "quote" && Math.floor(s.startSec / 3600) === h)).toBe(true);
   }, 60_000);
+
+  it("no lesson repeats before every lesson of its level has aired that day, on any day (owner rule, 24 Dec 2026)", () => {
+    const station = createBackupStation(library, EPOCH);
+    for (let d = 357; d <= 374; d++) {
+      const special = specialOfDay(d, EPOCH);
+      const week = d < 361 ? 1 : d < 368 ? 2 : 3;
+      for (const l of LEVELS) {
+        const pool = library.assets.filter((a) => a.kind === "lesson" && a.level === l && (special ? specialOfTitle(a.title)?.id === special.id : specialOfTitle(a.title) === null && a.week === week && dayFits(a, weekdayOf(d, EPOCH))));
+        const plays = new Map(pool.map((a) => [a.id, 0]));
+        expect(pool.length).toBeGreaterThanOrEqual(15);
+        for (const s of station(d)!.segments) {
+          if (s.kind !== "lesson" || !plays.has(s.assetId)) continue;
+          // On 24 December the first four lessons repeated before noon, before the other eleven were uploaded.
+          if (d > 357 || s.startSec >= 12 * 3600) expect(plays.get(s.assetId), `day ${d} ${s.title}`).toBe(Math.min(...plays.values()));
+          plays.set(s.assetId, plays.get(s.assetId)! + 1);
+        }
+        expect(Math.min(...plays.values()), `day ${d} ${l}`).toBeGreaterThan(0);
+        expect(Math.max(...plays.values()), `day ${d} ${l}`).toBeLessThanOrEqual(2);
+      }
+    }
+  }, 60_000);
+
+  it("on 25 December the same carol almost never comes back within two hours at another level", () => {
+    const station = createBackupStation(library, EPOCH);
+    const heard = new Map<string, number>();
+    let soon = 0;
+    for (const s of station(358)!.segments) {
+      if (s.kind !== "lesson") continue;
+      const carol = storyOfTitle(s.title);
+      if (s.startSec - (heard.get(carol) ?? -Infinity) < 2 * 3600) soon++;
+      heard.set(carol, s.startSec);
+    }
+    expect(soon).toBeLessThanOrEqual(2);
+  }, 60_000);
+
+  it("becomes slots of the database's own assets when the database is back, so what aired still counts", () => {
+    const day = createBackupStation(library, EPOCH)(359)!;
+    const ids = new Map(library.assets.map((a) => [a.url, `db-${a.id}`]));
+    const slots = backupSlots(day, ids);
+    expect(slots.filter((s) => s.kind === "lesson").map((s) => s.assetId)).toEqual(day.segments.filter((s) => s.kind === "lesson").map((s) => `db-${s.assetId}`));
+    expect(slots.some((s) => s.kind === "bed")).toBe(false);
+  });
 
   it("is the same on every server, whichever day is asked first", () => {
     const a = createBackupStation(library, EPOCH);

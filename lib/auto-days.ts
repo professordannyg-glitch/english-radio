@@ -1,5 +1,7 @@
 // Auto-programmed days with shuffle-bag rotation that carries across midnight (CLAUDE.md §14). Server only.
 import { and, asc, desc, eq, gt, inArray, lt } from "drizzle-orm";
+import { backupDay } from "@/lib/backup-day";
+import { backupSlots } from "@/lib/backup-station";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import {
@@ -98,6 +100,11 @@ async function replaceSlots(templateId: string, slots: readonly PlannedSlot[], d
   await db.batch([db.delete(schema.templateSegments).where(eq(schema.templateSegments.templateId, templateId)), ...inserts, ...(day ? [storeRotation(day)] : [])]);
 }
 
+async function assetIdsByUrl(): Promise<Map<string, string>> {
+  const rows = await getDb().select({ id: schema.assets.id, url: schema.assets.blobUrl }).from(schema.assets);
+  return new Map(rows.map((r) => [r.url, r.id]));
+}
+
 /** What airs today before auto mode takes over: the default template's slots before the next hour, so the switch is clean. */
 async function currentDefaultSlots(): Promise<PlannedSlot[]> {
   const [def] = await getDb()
@@ -148,7 +155,10 @@ export async function ensureAutoDay(dayIndex: number, nowUTCms = Date.now()): Pr
   if (dayIndex === clock.dayIndex) {
     // Switching to auto mode mid-day: keep what is airing until the top of the next hour.
     fromSec = Math.min(DAY_SEC, (Math.floor(clock.secondsOfDay / 3600) + 1) * 3600);
-    keep = (await currentDefaultSlots()).filter((s) => s.startSec < fromSec);
+    // Or the database was away until now: then the backup (§25) was on air, and what it played counts today.
+    const backup = backupDay(dayIndex);
+    const onAir = backup ? backupSlots(backup, await assetIdsByUrl()) : [];
+    keep = (onAir.some((s) => s.kind === "lesson") ? onAir : await currentDefaultSlots()).filter((s) => s.startSec < fromSec);
     if (keep.length === 0) fromSec = 0;
   }
   const result = programDay({ ...library, dayIndex, rotation, keep, fromSec }, weeksOfDay(changes, dayIndex));

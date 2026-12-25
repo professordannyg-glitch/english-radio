@@ -13,10 +13,21 @@ export interface BackupLibrary {
   /** The first day this backup can program; the rotation of the fillers starts there. */
   firstDay: number;
   bedId: string;
+  /** Days that stay on this plan even when the database is back. */
+  heldDays: number[];
   assets: BackupAsset[];
   weeks: WeekChange[];
-  /** Days whose beginning is known (what aired before the database stopped): kept up to `untilSec`. */
+  /** Days planned already, whole or up to `untilSec` (what aired before the database stopped, and both Christmas days). */
   aired: Record<string, { untilSec: number; slots: PlannedSlot[] }>;
+}
+
+/** The backup's day as slots of the database's own assets (same audio address), without its silence. */
+export function backupSlots(day: BackupDay, idOfUrl: ReadonlyMap<string, string>): PlannedSlot[] {
+  return day.segments.flatMap((s) => {
+    if (s.kind === "bed") return [];
+    const assetId = s.kind === "time" ? null : (idOfUrl.get(day.audio[s.assetId]?.url ?? "") ?? null);
+    return s.kind !== "time" && !assetId ? [] : [{ id: s.id, kind: s.kind, assetId, startSec: s.startSec, durationSec: s.durationSec }];
+  });
 }
 
 export interface BackupDay {
