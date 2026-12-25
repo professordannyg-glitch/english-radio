@@ -665,3 +665,13 @@ export function attachTranscripts<T extends { segments: readonly Segment[] }>(
   }
   return { ...day, transcripts };
 }
+
+/** Wait before asking again after `failures` failed loads in a row: 2 s, 4 s, 8 s … at most 30 s. */
+export function retryDelayMs(failures: number): number {
+  return Math.min(30_000, 1000 * 2 ** Math.max(1, Math.min(failures, 10)));
+}
+
+/** The next segment today, after `index`, that has a transcript: told to listeners while a quote, phrase or station ID plays. */
+export function nextLessonWithTranscript<T extends { assetId: string }>(segments: readonly T[], index: number, transcripts?: Readonly<Record<string, string>>): T | null {
+  return segments.find((s, i) => i > index && transcripts?.[s.assetId]) ?? null;
+}

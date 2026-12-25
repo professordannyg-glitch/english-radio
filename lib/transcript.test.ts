@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { audioOffsetSec, dayClock, findSegmentIndex, type Segment } from "@/lib/scheduler";
 import {
+  nextLessonWithTranscript,
+  retryDelayMs,
   ANSWER_PAUSE_SEC,
   HIGHLIGHT_DELAY_SEC,
   VOICE_WAIT_SEC,
@@ -579,5 +581,17 @@ describe("EXACT TIMES: a measured line lights at its start, never before, at mos
 
   it("estimated transcripts keep the voice-onset logic", () => {
     expect(liveHighlightIndex(lines, 3.5, { exact: false })).toBe(highlightIndexAt(lines, 3.5));
+  });
+});
+
+describe("BETWEEN LESSONS AND AFTER A FAILED LOAD", () => {
+  it("keeps trying, with pauses of at most 30 seconds", () => {
+    expect([1, 2, 3, 4, 5, 50].map(retryDelayMs)).toEqual([2000, 4000, 8000, 16_000, 30_000, 30_000]);
+  });
+  it("finds the next lesson that has text", () => {
+    const day = ["a", "quote", "id", "b", "c"].map((assetId) => ({ assetId }));
+    expect(nextLessonWithTranscript(day, 1, { a: "1", b: "2", c: "3" })?.assetId).toBe("b");
+    expect(nextLessonWithTranscript(day, 4, { a: "1", b: "2" })).toBeNull();
+    expect(nextLessonWithTranscript(day, 0, undefined)).toBeNull();
   });
 });

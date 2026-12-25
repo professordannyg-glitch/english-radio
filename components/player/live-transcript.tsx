@@ -12,6 +12,7 @@ import {
   initialTranscriptMode,
   lineTexts,
   mergeLines,
+  retryDelayMs,
   type TranscriptLine,
   type TranscriptMode,
 } from "@/lib/transcript";
@@ -27,14 +28,13 @@ const LEVEL_MS = 40;
  */
 const loaded = new Map<
   string,
-  { lines: TranscriptLine[]; hasPortuguese: boolean; exact: boolean | null; chunks: Set<number>; failed: number }
+  { lines: TranscriptLine[]; hasPortuguese: boolean; exact: boolean | null; chunks: Set<number>; failed: number; retryAt: number }
 >();
-const MAX_FAILURES = 3;
 
 function entryFor(key: string) {
   let entry = loaded.get(key);
   if (!entry) {
-    entry = { lines: [], hasPortuguese: false, exact: null, chunks: new Set(), failed: 0 };
+    entry = { lines: [], hasPortuguese: false, exact: null, chunks: new Set(), failed: 0, retryAt: 0 };
     loaded.set(key, entry);
   }
   return entry;
@@ -104,8 +104,14 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
     const ctrl = new AbortController();
     const inFlight = new Set<number>();
 
+    // A failed load is tried again after a pause, for as long as the lesson plays; it never gives up on a lesson.
+    const failed = () => {
+      entry.failed++;
+      entry.retryAt = Date.now() + retryDelayMs(entry.failed);
+    };
+
     const request = (chunk: number) => {
-      if (entry.chunks.has(chunk) || inFlight.has(chunk) || entry.failed >= MAX_FAILURES) return;
+      if (entry.chunks.has(chunk) || inFlight.has(chunk) || Date.now() < entry.retryAt) return;
       inFlight.add(chunk);
       const q = `id=${encodeURIComponent(assetId)}&v=${encodeURIComponent(version)}&chunk=${chunk}`;
       fetch(`${endpoint}?${q}`, { signal: ctrl.signal })
@@ -113,9 +119,10 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
         .then((t) => {
           inFlight.delete(chunk);
           if (!t || !Array.isArray(t.lines)) {
-            entry.failed++; // e.g. the clocks disagreed at a hand-off: tried again on a later tick
+            failed(); // e.g. the clocks disagreed at a hand-off
             return;
           }
+          entry.failed = 0;
           entry.chunks.add(chunk);
           entry.lines = mergeLines(entry.lines, t.lines);
           entry.hasPortuguese = entry.hasPortuguese || t.hasPortuguese;
@@ -125,7 +132,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
         })
         .catch(() => {
           inFlight.delete(chunk);
-          if (!ctrl.signal.aborted) entry.failed++; // a failing fetch just leaves the transcript hidden; it never touches playback
+          if (!ctrl.signal.aborted) failed(); // a failing fetch just leaves the transcript hidden; it never touches playback
         });
     };
 

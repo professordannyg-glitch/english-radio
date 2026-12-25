@@ -6,7 +6,7 @@ import type { NowResponse } from "@/app/api/now/route";
 import { FrequencyLine } from "@/components/player/frequency-line";
 import { LiveTranscript } from "@/components/player/live-transcript";
 import { ShareButtons } from "@/components/listener/share-buttons";
-import { heardPosition, liveAudioPosition } from "@/lib/transcript";
+import { heardPosition, liveAudioPosition, nextLessonWithTranscript } from "@/lib/transcript";
 import { TodayList } from "@/components/player/today-list";
 import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
@@ -422,6 +422,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   );
   const playing = status === "playing" || status === "loading" || status === "reconnecting";
   const clock = timeCheckAt(epochUTCms + view.dayIndex * 86_400_000 + Math.floor(view.secondsOfDay) * 1000);
+  const nextLyrics = nextLessonWithTranscript(schedule.segments, view.index, schedule.transcripts);
   const announcement = current?.kind === "time" ? timeCheckOf(current, view.dayIndex, epochUTCms) : null;
 
   return (
@@ -468,6 +469,13 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
           </span>
         </p>
         {announcement ? <p className="mt-4 text-lg leading-relaxed">{announcement.sentence}</p> : null}
+
+        {current && !schedule.transcripts?.[current.assetId] && nextLyrics ? (
+          <p className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-muted-foreground">
+            Lessons have scrolling text and Portuguese. They come back with the next lesson, at{" "}
+            <span className="whitespace-nowrap font-semibold text-foreground">{timeCheckOf(nextLyrics, view.dayIndex, epochUTCms).brasilia} Brasília Time</span>.
+          </p>
+        ) : null}
 
         <LiveTranscript
           className="mt-4"
