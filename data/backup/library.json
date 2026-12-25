@@ -1,0 +1,3494 @@
+{
+"firstDay": 357,
+"bedId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"assets": [
+{
+"id": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"kind": "bed",
+"title": "Station bed (silence)",
+"artist": null,
+"durationSec": 60,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": null,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/station/silent-bed.wav"
+},
+{
+"id": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-03",
+"artist": null,
+"durationSec": 6.768,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-03-fDucFb2nlSGkIfMygPScKTUH3Nr7no.mp3"
+},
+{
+"id": "44fbf5e9-8627-4643-8ebe-239f502bc839",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-WashingtonDC-Silent-Night",
+"artist": null,
+"durationSec": 584.76,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-washingtondc-silent-night-0tAvJ2921OVZcnjGKgCAnYMmDO0cTZ.mp3"
+},
+{
+"id": "8a02f1d9-4b15-468f-902d-7979cb3cc592",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-NewYorkCity-O-Holy-Night",
+"artist": null,
+"durationSec": 559.176,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-newyorkcity-o-holy-night-QpF2sLE60TmHTLkTTFkoBFHuZN6Ysk.mp3"
+},
+{
+"id": "98898d59-fd37-4d0f-90b2-f183a0ef94a6",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Texas-Away-in-a-Manger",
+"artist": null,
+"durationSec": 573.216,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-texas-away-in-a-manger-Mu91PrndWpSJbhWGDFl8pdW4j8oMrR.mp3"
+},
+{
+"id": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-04",
+"artist": null,
+"durationSec": 7.296,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-04-BJk5uAViGXNVmCvOvw34ZMJoj1Pybp.mp3"
+},
+{
+"id": "30bf7b62-e8df-43bd-8aa4-58e0a5f2eeda",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Florida-Joy-to-the-World",
+"artist": null,
+"durationSec": 556.512,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-florida-joy-to-the-world-cMXkR6XLTjHdZ2WQQuTxFwGqWFSZ11.mp3"
+},
+{
+"id": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-04-Merry-and-bright",
+"artist": null,
+"durationSec": 9.264,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-04-merry-and-bright-U9TvrIvRnSOkybAWDAaCvSyv3VjhbV.mp3"
+},
+{
+"id": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-06",
+"artist": null,
+"durationSec": 7.296,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-06-cBvyqpvSo0pLItCmZnWObBs2S6wziQ.mp3"
+},
+{
+"id": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-02",
+"artist": null,
+"durationSec": 7.248,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-02-4sG7eZNwj3fGwlZwJWxdlqDQrfnUDt.mp3"
+},
+{
+"id": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-08",
+"artist": null,
+"durationSec": 5.568,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-08-MyFTumCKnCdzJDMtIR6ib8chtdcdoK.mp3"
+},
+{
+"id": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-07-Joy-to-the-world",
+"artist": null,
+"durationSec": 9.384,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-07-joy-to-the-world-4iwayADylLIZjci1fW3rRD2C8jvSKZ.mp3"
+},
+{
+"id": "57b142f9-c5b4-47f7-ba55-48605272ea27",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-WashingtonDC-Silent-Night",
+"artist": null,
+"durationSec": 572.4,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-washingtondc-silent-night-eFlcpoz4i2DxM505mqjowHD96Hvam8.mp3"
+},
+{
+"id": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-06-A-gift-from-the-heart",
+"artist": null,
+"durationSec": 10.488,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-06-a-gift-from-the-heart-TIKMBBrHkULHAMEdrSd2SC3Oc8noke.mp3"
+},
+{
+"id": "eb92f9bc-401a-4066-84c9-44bfe9fe03fb",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Texas-Away-in-a-Manger",
+"artist": null,
+"durationSec": 560.112,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-texas-away-in-a-manger-9ushQwhSpLKAbw5b2noL86dHqZgWBU.mp3"
+},
+{
+"id": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-05",
+"artist": null,
+"durationSec": 7.608,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-05-bt15EkxMuEOwQe8Iq71SDdM0tghI8a.mp3"
+},
+{
+"id": "745f2a99-c24c-41b8-afad-08f7be7aa936",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-NewYorkCity-O-Holy-Night",
+"artist": null,
+"durationSec": 547.896,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-newyorkcity-o-holy-night-mqlSNGBUNPunlUWeruQcDTAvksOyPT.mp3"
+},
+{
+"id": "4429feb6-25ae-4639-a8da-93b611893fea",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-01",
+"artist": null,
+"durationSec": 8.688,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-01-nUu9xZWsVzDsNcHPhiRrRz0X9VC4t2.mp3"
+},
+{
+"id": "c9b77ecd-6ebb-4e28-ac36-8913f0dafff4",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Florida-Joy-to-the-World",
+"artist": null,
+"durationSec": 545.448,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-florida-joy-to-the-world-qqEgAy89sv1HDOx29VrhlZBWdXJi8P.mp3"
+},
+{
+"id": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-08-God-with-us",
+"artist": null,
+"durationSec": 9.816,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-08-god-with-us-FP0CvnvM2iDgjwUPxPNOy6Ll0sQNlS.mp3"
+},
+{
+"id": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasEve-07",
+"artist": null,
+"durationSec": 5.256,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmaseve-07-cPNjg7iTlGKfpfxyiOW1GYApwKIfc8.mp3"
+},
+{
+"id": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-03-The-reason-for-the-season",
+"artist": null,
+"durationSec": 10.824,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-03-the-reason-for-the-season-udAL3hOddSIWS5xvWI55Pv99z25xIO.mp3"
+},
+{
+"id": "177828ca-bd78-4f18-a91e-079c1d4aa3f0",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-NewYorkCity-O-Holy-Night",
+"artist": null,
+"durationSec": 544.872,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-newyorkcity-o-holy-night-z4W0f3ko0dtwqe112TvsQqURADuBze.mp3"
+},
+{
+"id": "44958205-372f-4616-a1ad-ff1d329f1779",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-01-Peace-on-earth",
+"artist": null,
+"durationSec": 9.288,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-01-peace-on-earth-z2BGsOlndq0bMs209etLnzUdbCIxuQ.mp3"
+},
+{
+"id": "91e4bf76-803f-44c0-b10b-3783f6b4fc56",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-WashingtonDC-Silent-Night",
+"artist": null,
+"durationSec": 570.84,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-washingtondc-silent-night-KwK41dQDH1i5XPuePAHMAcDMRS8ugW.mp3"
+},
+{
+"id": "9e78342d-7480-4f13-85c1-32925ec2ef34",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Texas-Away-in-a-Manger",
+"artist": null,
+"durationSec": 559.992,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-texas-away-in-a-manger-pDGubGiQh3Rc88Wct1cf6WGmDZUh2z.mp3"
+},
+{
+"id": "96fa139c-18d6-43e7-a003-06a97aa43b56",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Florida-Joy-to-the-World",
+"artist": null,
+"durationSec": 542.688,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-florida-joy-to-the-world-CCoPbHJSSpMG9V1bQ3jNd88Er8EsLY.mp3"
+},
+{
+"id": "bd03873c-a42c-436d-a746-917230729342",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-02-Goodwill-to-all",
+"artist": null,
+"durationSec": 10.008,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-02-goodwill-to-all-T89FzeivpnyzCZuV66RBUeCXHbaEB7.mp3"
+},
+{
+"id": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasEve-05-Home-for-Christmas",
+"artist": null,
+"durationSec": 9.144,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmaseve-05-home-for-christmas-SPzZrzaIbwwaqVFVl1tYfCDoNvxYOa.mp3"
+},
+{
+"id": "fb2c37e4-6267-47fc-a0e7-e73a6aebed2a",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-WashingtonDC-Silent-Night",
+"artist": null,
+"durationSec": 571.584,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-washingtondc-silent-night-CKpJNlrmY999P5aecX2LS8MHeOMvDn.mp3"
+},
+{
+"id": "3a85f7f9-d2bd-4753-8ae0-2b3a66494338",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Texas-Away-in-a-Manger",
+"artist": null,
+"durationSec": 560.904,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-texas-away-in-a-manger-ZFZJ9qYNDZZHu19lKtCOrNcyZHJD1w.mp3"
+},
+{
+"id": "4b61e88c-bcbb-4f90-bc30-a3845920404b",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-NewYorkCity-O-Holy-Night",
+"artist": null,
+"durationSec": 546.264,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-newyorkcity-o-holy-night-MJ6lmB34YiT4gzd5wcgyYmIBrjbfeG.mp3"
+},
+{
+"id": "8eca9c8b-9d5b-4bab-9176-208b7b8bf74d",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Florida-Joy-to-the-World",
+"artist": null,
+"durationSec": 543.816,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-florida-joy-to-the-world-pxpi6ytYLt4PhTytHH8HrM1wFCuxc9.mp3"
+},
+{
+"id": "c82cfba2-4c79-4e31-b1f4-a99c50b0c438",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-01",
+"artist": null,
+"durationSec": 8.544,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-01-GO0Z6G7p3ScCMsIlDOBK0QlYjxd4mW.mp3"
+},
+{
+"id": "d989415b-56f8-45ba-922b-538f20f2d6b7",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-04-Merry-and-bright",
+"artist": null,
+"durationSec": 9.264,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-04-merry-and-bright-HzgElJje9nm16HmVZ5zTBf5lAUf6gM.mp3"
+},
+{
+"id": "7d71f33a-7463-4237-ac1f-4c541d30e7ed",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-WashingtonDC-The-First-Noel",
+"artist": null,
+"durationSec": 553.056,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-washingtondc-the-first-noel-GhapjJoN2tu2gj8aEaySqzI5eLyPSK.mp3"
+},
+{
+"id": "81c9aa54-a062-408b-b3b8-496352fc0d44",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-03-The-reason-for-the-season",
+"artist": null,
+"durationSec": 10.824,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-03-the-reason-for-the-season-gsDa8vty2pPwJ81jRkhcyd79XM6usv.mp3"
+},
+{
+"id": "95396bb0-69b1-4fb9-822b-1b001bfe8743",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Oklahoma-O-Come-All-Ye-Faithful",
+"artist": null,
+"durationSec": 565.056,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-oklahoma-o-come-all-ye-faithful-9X7prAoFBZ2NUdWe9ySOp6tENp6ClJ.mp3"
+},
+{
+"id": "f214c512-437d-4b12-bd4a-40ec354cc1d6",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-03",
+"artist": null,
+"durationSec": 6.768,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-03-PrxHlQb07Hx6ubRwp01Zhkmwtok66m.mp3"
+},
+{
+"id": "4341e162-b8ed-4252-87c6-6228e37721d8",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-NewYorkCity-God-Rest-Ye-Merry-Gentlemen",
+"artist": null,
+"durationSec": 564.216,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-newyorkcity-god-rest-ye-merry-gentlemen-UEHYIAwRlpVbo8V2Gv8xw6NqnO7Vsx.mp3"
+},
+{
+"id": "6ec0c30a-da58-467d-a255-8198db9cdf72",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-02",
+"artist": null,
+"durationSec": 7.248,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-02-PChgylBLy8w5W9sLmDtKVtJUkQRk5L.mp3"
+},
+{
+"id": "19d5fa06-d886-4187-8a13-ca4e856f1a40",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-California-Hark",
+"artist": null,
+"durationSec": 552.336,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-california-hark-S6bbQMqoBN39xQ7C4z7sdtcSzvHotI.mp3"
+},
+{
+"id": "3ae8d32c-6630-418b-9fc6-a666e08c94ac",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-05-Home-for-Christmas",
+"artist": null,
+"durationSec": 9.144,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-05-home-for-christmas-A9HtIneAQqARReuRRS24xExSNp5hcg.mp3"
+},
+{
+"id": "c4a4604a-7a96-474f-80d4-9761fcb2070a",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-07",
+"artist": null,
+"durationSec": 5.256,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-07-FTtdvxswbI3X0VnPY6OeBkVWRxcsbG.mp3"
+},
+{
+"id": "ce5d835a-26c5-4002-a234-ec6840ceb1fd",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-08",
+"artist": null,
+"durationSec": 5.568,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-08-V0luESiI9rURYG6t0cHIvSbB6L9TAD.mp3"
+},
+{
+"id": "67a4d5a8-9d2a-4dd6-b34a-5b34747d6faa",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-04",
+"artist": null,
+"durationSec": 7.296,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-04-n040JVEsTZzdlnTYNxv8nnP0wNxJ1M.mp3"
+},
+{
+"id": "f0d8c8b0-814d-4ccb-87f3-03b68cb4cc97",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-06-A-gift-from-the-heart",
+"artist": null,
+"durationSec": 10.488,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-06-a-gift-from-the-heart-0asg4k9Yt2uB0WIuDFiuUTissIVtvB.mp3"
+},
+{
+"id": "8ecd4b15-15a8-43f1-91ad-6b120aadb084",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-NewYorkCity-God-Rest-Ye-Merry-Gentlemen",
+"artist": null,
+"durationSec": 565.152,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-newyorkcity-god-rest-ye-merry-gentlemen-NecRbiONkugADiE2HkqqHuAsqdrG4M.mp3"
+},
+{
+"id": "e30674a6-d70b-423b-a112-369f1c3bb7b3",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-01-Peace-on-earth",
+"artist": null,
+"durationSec": 9.288,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-01-peace-on-earth-YjY4D8qdJ5YhO3x8amI70wnKf413Uj.mp3"
+},
+{
+"id": "ad7da7ff-af1d-43ee-b438-9e8d3071a00a",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-California-Hark",
+"artist": null,
+"durationSec": 554.592,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-california-hark-qOZQtBmmyReVjs9Um3Ow8IISalgrKY.mp3"
+},
+{
+"id": "a9743adf-2127-4576-bcf9-5971ad5377a6",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-06",
+"artist": null,
+"durationSec": 7.296,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-06-oQtuyoKjEEWyccLGYy4c0sVidfxgsY.mp3"
+},
+{
+"id": "5ded550f-c5ed-4f0c-af60-0dc95d4bf721",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Oklahoma-O-Come-All-Ye-Faithful",
+"artist": null,
+"durationSec": 566.808,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-oklahoma-o-come-all-ye-faithful-ayqUjL8PaDe0ruhlZfMEDzA9WLfwgV.mp3"
+},
+{
+"id": "43c450f7-0b12-4aa4-a0aa-296c27ad56c9",
+"kind": "station_id",
+"title": "Station-ID-Christmas-ChristmasDay-05",
+"artist": null,
+"durationSec": 7.608,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/station_id/station-id-christmas-christmasday-05-I3JiOn4J3sRjmStjkWOtFISTDfi5A3.mp3"
+},
+{
+"id": "e4ee1a12-deb8-442a-a340-d410a5eb9313",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-WashingtonDC-The-First-Noel",
+"artist": null,
+"durationSec": 554.232,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-washingtondc-the-first-noel-IpoNKbUJFLSXU2sNORJoIOWybYGke8.mp3"
+},
+{
+"id": "e743f818-9c28-4f85-93a7-4b8df0dc1618",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-02-Goodwill-to-all",
+"artist": null,
+"durationSec": 10.008,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-02-goodwill-to-all-PCdAebYHmoI8WsN3UDLecFbdRPcJ3s.mp3"
+},
+{
+"id": "b45daf8e-7f90-48a7-ad55-770f733ed7ba",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-07-Joy-to-the-world",
+"artist": null,
+"durationSec": 9.384,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-07-joy-to-the-world-2ZVATF4AduPtcCRPrn3DbCXUqJMRml.mp3"
+},
+{
+"id": "b23a78c5-a34d-4268-a7ab-b794393783fa",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Oklahoma-O-Come-All-Ye-Faithful",
+"artist": null,
+"durationSec": 578.544,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-oklahoma-o-come-all-ye-faithful-cjIHRz1Yy6Sc50EbsLjmfPCB6TjUzA.mp3"
+},
+{
+"id": "86fa3444-709e-4f89-a86e-73f47ebab918",
+"kind": "phrase",
+"title": "Phrase-Christmas-ChristmasDay-08-God-with-us",
+"artist": null,
+"durationSec": 9.816,
+"weight": 1,
+"level": null,
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/phrase/phrase-christmas-christmasday-08-god-with-us-58pI0v0RqZ2rSe7cRIzF1hiM0gejzS.mp3"
+},
+{
+"id": "46acc7d6-6ac2-4023-b79f-a7f0301798f8",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-WashingtonDC-The-First-Noel",
+"artist": null,
+"durationSec": 566.856,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-washingtondc-the-first-noel-wkn03tlNy7ru3a5uCL8zwibplQCGWZ.mp3"
+},
+{
+"id": "1c8ff193-4b49-4a46-a98c-663e9492664f",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-NewYorkCity-God-Rest-Ye-Merry-Gentlemen",
+"artist": null,
+"durationSec": 575.448,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-newyorkcity-god-rest-ye-merry-gentlemen-G97HEdgtDXmir2YgNS8Mh4S6LJm09K.mp3"
+},
+{
+"id": "7addeb62-e2ec-4f1a-b256-9a42e74b865f",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-California-Hark",
+"artist": null,
+"durationSec": 565.512,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-california-hark-eSc0hk02EOxGxsKTrAdWv86dd22nfH.mp3"
+},
+{
+"id": "da348510-c88b-48b3-95ea-66efb1240ce9",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Oklahoma-O-Come-All-Ye-Faithful",
+"artist": null,
+"durationSec": 566.28,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-oklahoma-o-come-all-ye-faithful-bMsPchSwGzCQS5x8Cpt0RLsVr1COL6.mp3"
+},
+{
+"id": "f8eb3453-71e7-4319-a558-9317ecd7909c",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-WashingtonDC-The-First-Noel",
+"artist": null,
+"durationSec": 555.432,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-washingtondc-the-first-noel-QIn2QelAnhgJ6An6BhsCBjzp9pccsX.mp3"
+},
+{
+"id": "ec2c5527-4d7f-43e3-a264-c4f9b7a6ba90",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-NewYorkCity-God-Rest-Ye-Merry-Gentlemen",
+"artist": null,
+"durationSec": 563.256,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-newyorkcity-god-rest-ye-merry-gentlemen-FpT2pBlD6T0euN7lQcF9PKVaC8KoxJ.mp3"
+},
+{
+"id": "da626c1c-62e6-45f6-bb2f-afbbb40f0502",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-California-Hark",
+"artist": null,
+"durationSec": 554.352,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-california-hark-7aTljQLC1GAYK13wnpfUwaAWr4R7q0.mp3"
+},
+{
+"id": "34acf685-bd57-4b15-b002-b511ef51240e",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Texas-It-Came-Upon-the-Midnight-Clear",
+"artist": null,
+"durationSec": 554.928,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-texas-it-came-upon-the-midnight-clear-HIK8a7iTUSv6GRZcbzNaxGkba8EsQt.mp3"
+},
+{
+"id": "1b2f4169-c322-44bb-a316-b46d3c259d45",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-California-I-Heard-the-Bells-on-Christmas-Day",
+"artist": null,
+"durationSec": 552.528,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-california-i-heard-the-bells-on-christmas-day-Amxew18ZFJ0PfnQvm4IIJacAHF0DZp.mp3"
+},
+{
+"id": "71c23963-6856-4e9d-b79d-94986fc1c19b",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-WashingtonDC-O-Christmas-Tree",
+"artist": null,
+"durationSec": 553.272,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-washingtondc-o-christmas-tree-rNIRoQpCODGXNNKEfEPDquPl8TD3lW.mp3"
+},
+{
+"id": "67b104d3-c887-4cd3-9458-dce1a9bc4eee",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Florida-Carol-of-the-Bells",
+"artist": null,
+"durationSec": 549.216,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-florida-carol-of-the-bells-V280LWYBxIO1PXcVyaFmJ00dnEK694.mp3"
+},
+{
+"id": "c771a370-b559-4557-a564-c8b49f12b076",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Texas-It-Came-Upon-the-Midnight-Clear",
+"artist": null,
+"durationSec": 564.144,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-texas-it-came-upon-the-midnight-clear-ZDWbvDWSxZmkZnvulXjUftFdY37CAO.mp3"
+},
+{
+"id": "ea5355ae-bd00-4f36-be4f-3998c0c3c7cd",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-California-I-Heard-the-Bells-on-Christmas-Day",
+"artist": null,
+"durationSec": 563.352,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-california-i-heard-the-bells-on-christmas-day-5KffewaUaYRzIHtlamVCK1bE0NmsOC.mp3"
+},
+{
+"id": "aafee450-aa91-4f95-91ac-49b966873f70",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-WashingtonDC-O-Christmas-Tree",
+"artist": null,
+"durationSec": 561.168,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-washingtondc-o-christmas-tree-87pPeb40FCS3DQoiOQAmJ2Mla6KNrw.mp3"
+},
+{
+"id": "086010bb-9a46-4d18-9ce6-98e49256f5ac",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Texas-O-Little-Town-of-Bethlehem",
+"artist": null,
+"durationSec": 560.184,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-texas-o-little-town-of-bethlehem-XksteIQjfXeK7IJeLLLEAHdBrlO0Ka.mp3"
+},
+{
+"id": "9c93037e-35d6-4478-883e-92650b0a4a1e",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-NewYorkCity-Angels-We-Have-Heard-on-High",
+"artist": null,
+"durationSec": 561.024,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-newyorkcity-angels-we-have-heard-on-high-5mlPFJihyzAI943AohrZEKFJX51xsk.mp3"
+},
+{
+"id": "feed3e2f-a2ec-483a-acd2-b0fcf5d6005c",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-NewYorkCity-Angels-We-Have-Heard-on-High",
+"artist": null,
+"durationSec": 627.816,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-newyorkcity-angels-we-have-heard-on-high-QCXv9ERFcRD4153Jt9JR9G1YpCIehB.mp3"
+},
+{
+"id": "6c36695a-b9a9-4489-8f9c-7a75c4666867",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-WashingtonDC-O-Christmas-Tree",
+"artist": null,
+"durationSec": 621.264,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-washingtondc-o-christmas-tree-ifNbah3GciJn7WlpC0JX7E06ICqNmg.mp3"
+},
+{
+"id": "acde6762-1da7-4d9d-91f7-acdbd7d5805c",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-WashingtonDC-Mary-Did-You-Know",
+"artist": null,
+"durationSec": 618.288,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-washingtondc-mary-did-you-know-NTx9u0yUwxhlwTFiM1rJuJ2lLihgQe.mp3"
+},
+{
+"id": "19b1ee2b-ea3b-4e32-a4df-a89eeb45597e",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Texas-It-Came-Upon-the-Midnight-Clear",
+"artist": null,
+"durationSec": 621,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-texas-it-came-upon-the-midnight-clear-AipCR7FoouPh3QvAqt4rBQCN8C3euA.mp3"
+},
+{
+"id": "2e53f803-9a3c-4f73-9c76-d2b6a8aa2762",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-NewYorkCity-Angels-We-Have-Heard-on-High",
+"artist": null,
+"durationSec": 565.152,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-newyorkcity-angels-we-have-heard-on-high-V3zZkE61oCRa6lW4ridIhmKmzhVuum.mp3"
+},
+{
+"id": "2bc64f1e-86dc-4aaf-b198-72bee676b93a",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Florida-Carol-of-the-Bells",
+"artist": null,
+"durationSec": 565.704,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-florida-carol-of-the-bells-4WafSWoYzhBkuezRZoHUbZTCyqWEEr.mp3"
+},
+{
+"id": "8456b91a-9844-433e-a84e-235598d357af",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-WashingtonDC-O-Christmas-Tree",
+"artist": null,
+"durationSec": 568.656,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-washingtondc-o-christmas-tree-tl4BNihDViJgYvXYjPGBErg7EbVWXE.mp3"
+},
+{
+"id": "d634b8e7-ea1b-4b41-83de-c0d540eb6527",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-California-I-Heard-the-Bells-on-Christmas-Day",
+"artist": null,
+"durationSec": 562.536,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-california-i-heard-the-bells-on-christmas-day-wKxa8YOViMuCyK9PwJRmb0KQkN0Xvi.mp3"
+},
+{
+"id": "807a8c3a-aa4a-4822-abcb-e6ab7c7e6ad2",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Texas-It-Came-Upon-the-Midnight-Clear",
+"artist": null,
+"durationSec": 563.496,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-texas-it-came-upon-the-midnight-clear-IKIDrTrUhgKcbQYpBBjTRE0vt6iO8a.mp3"
+},
+{
+"id": "7d59a814-5290-44b9-ae31-f2877ebc8261",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Texas-O-Little-Town-of-Bethlehem",
+"artist": null,
+"durationSec": 563.088,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-texas-o-little-town-of-bethlehem-QC5VXiTqd5F2Ms4x1JoNj5DC0TkdIL.mp3"
+},
+{
+"id": "f0f4231f-8de6-41a8-852a-21bef4f9878e",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-NewYorkCity-Angels-We-Have-Heard-on-High",
+"artist": null,
+"durationSec": 548.928,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-newyorkcity-angels-we-have-heard-on-high-7BBQSKi6a2VqvITngkEtDmiElJAqvw.mp3"
+},
+{
+"id": "c86c72df-540e-422f-9dd6-17d323f9eae0",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Texas-O-Little-Town-of-Bethlehem",
+"artist": null,
+"durationSec": 548.664,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-texas-o-little-town-of-bethlehem-eP1oQKhF6oTlBAMRvzRTCnTtaMLMjL.mp3"
+},
+{
+"id": "a79191c2-9322-4834-9e7e-3d4dadacb8d1",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Florida-What-Child-Is-This",
+"artist": null,
+"durationSec": 548.76,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-florida-what-child-is-this-EluMjFEocyMzhg54zRNzzi2U74IoKN.mp3"
+},
+{
+"id": "6a041157-fc6b-4d8d-ac99-f75ff04c61df",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-WashingtonDC-Mary-Did-You-Know",
+"artist": null,
+"durationSec": 545.712,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-washingtondc-mary-did-you-know-WR3cmbyeimFGwkCWpjNb0PHYWKelOR.mp3"
+},
+{
+"id": "8b904db0-a7fa-45ae-8bc0-70b550e03840",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-NewYorkCity-Do-You-Hear-What-I-Hear",
+"artist": null,
+"durationSec": 546.216,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-newyorkcity-do-you-hear-what-i-hear-Hg4jN4dEcKXqbMWgvjuNyGI6vqSgSw.mp3"
+},
+{
+"id": "2454c95c-3fd7-4ea2-80a9-00e04f487193",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Oklahoma-Go-Tell-It-on-the-Mountain",
+"artist": null,
+"durationSec": 557.544,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-oklahoma-go-tell-it-on-the-mountain-8v7EtW2I2xW77RPoTvRwXcugvEBIXj.mp3"
+},
+{
+"id": "bcc9b582-a683-4dd4-91b3-f0625c4bde67",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Florida-Carol-of-the-Bells",
+"artist": null,
+"durationSec": 557.184,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-florida-carol-of-the-bells-I5LVy1gexddLkC9q2HFwQDICPkktS3.mp3"
+},
+{
+"id": "eaded51e-1664-43a7-acf7-c548fe6f421c",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-Florida-What-Child-Is-This",
+"artist": null,
+"durationSec": 554.76,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-florida-what-child-is-this-sxSuj3s9uG4rkxlrRnwxt1EoKTntIS.mp3"
+},
+{
+"id": "c4780a47-87a5-4ca8-a65a-b6a00020788a",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-NewYorkCity-Do-You-Hear-What-I-Hear",
+"artist": null,
+"durationSec": 555.096,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-newyorkcity-do-you-hear-what-i-hear-aCw21mRjKvIziXDhlNlsUNmBZhOGJr.mp3"
+},
+{
+"id": "eb3d3b35-89c4-4b24-bbd1-05346db01925",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-WashingtonDC-Mary-Did-You-Know",
+"artist": null,
+"durationSec": 555.696,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-washingtondc-mary-did-you-know-frvnwq19qeH3MhvTbryKnNEbZUNSng.mp3"
+},
+{
+"id": "db6177ce-d48a-4a85-ad17-fe20c8d15028",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Florida-What-Child-Is-This",
+"artist": null,
+"durationSec": 615.768,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-florida-what-child-is-this-6yYLt1u5p6rXanT5yFlIna8exqSeQe.mp3"
+},
+{
+"id": "eea34a89-519f-43bd-8dde-26bba191ff0d",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Texas-O-Little-Town-of-Bethlehem",
+"artist": null,
+"durationSec": 616.488,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-texas-o-little-town-of-bethlehem-dplayozEuIZ9C8sms25LkqM8IOLbYB.mp3"
+},
+{
+"id": "b7d57729-771f-4d16-9316-a403c2d2d9a9",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-California-I-Heard-the-Bells-on-Christmas-Day",
+"artist": null,
+"durationSec": 613.872,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-california-i-heard-the-bells-on-christmas-da-yBy78HScBbb5FBBtqhzzSDVaFviRz0.mp3"
+},
+{
+"id": "a541b84e-db42-4e9e-bf71-66bc63722ac3",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-NewYorkCity-Do-You-Hear-What-I-Hear",
+"artist": null,
+"durationSec": 611.664,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-newyorkcity-do-you-hear-what-i-hear-leOJv6tquvKOHfBIf2moNJj2PMInBc.mp3"
+},
+{
+"id": "c67041cb-8b0a-46a7-bb77-40ab6f16471a",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-NewYorkCity-Do-You-Hear-What-I-Hear",
+"artist": null,
+"durationSec": 561.384,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-newyorkcity-do-you-hear-what-i-hear-xBF3fLxBV1nmlvLRQh4mTbQavAqVSm.mp3"
+},
+{
+"id": "cfac01b6-f4f4-4015-bb9b-4db92f51d7c3",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-WashingtonDC-Mary-Did-You-Know",
+"artist": null,
+"durationSec": 562.32,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-washingtondc-mary-did-you-know-lDdrdAXKi3Ma4BMAaYUCBPIjIatItQ.mp3"
+},
+{
+"id": "6a719fed-4c46-4668-8f0f-a0cc7e87e936",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Oklahoma-Go-Tell-It-on-the-Mountain",
+"artist": null,
+"durationSec": 561,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-oklahoma-go-tell-it-on-the-mountain-CVRedKoB7TNBscsMgCghYm7y1xsEyM.mp3"
+},
+{
+"id": "616dff6c-0881-49d8-87b2-08dcba474e7f",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-Florida-What-Child-Is-This",
+"artist": null,
+"durationSec": 558.888,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-florida-what-child-is-this-mFZjAJTuOaVitPNVaKrfBqcUTRiaL6.mp3"
+},
+{
+"id": "fb38421e-ca33-4b51-95d6-007436a3fb89",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Advanced-California-We-Three-Kings",
+"artist": null,
+"durationSec": 556.416,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-advanced-california-we-three-kings-mXoiAJU4CIGmvQAuhuU3Tat2ljDMng.mp3"
+},
+{
+"id": "5ec0a9a5-de7a-452e-9126-0e4b7c036ae7",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-California-We-Three-Kings",
+"artist": null,
+"durationSec": 541.872,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-california-we-three-kings-4RWaWEY2D7eYoZcr96uTefrEjd0Ou9.mp3"
+},
+{
+"id": "832d95ca-ac30-495d-b097-be9549cc4dcd",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Beginner-Oklahoma-Go-Tell-It-on-the-Mountain",
+"artist": null,
+"durationSec": 544.896,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-beginner-oklahoma-go-tell-it-on-the-mountain-c78sobZD0zajUio1n5eK2yTryEjDj9.mp3"
+},
+{
+"id": "7273d7fc-a299-45e0-880c-164188b6f62e",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Elementary-California-We-Three-Kings",
+"artist": null,
+"durationSec": 554.064,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-elementary-california-we-three-kings-2QKNXADyLthwA9dZAmXxVgvxsafSXN.mp3"
+},
+{
+"id": "23b19caf-bb6d-4ad5-9675-0210f123f0d4",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Florida-Carol-of-the-Bells",
+"artist": null,
+"durationSec": 608.64,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-florida-carol-of-the-bells-RcNdWisZp6jbLd7DN3mYO43MuC6e4j.mp3"
+},
+{
+"id": "aca2bc27-5938-4537-b3e1-700b1a6aa781",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-Oklahoma-Go-Tell-It-on-the-Mountain",
+"artist": null,
+"durationSec": 606.24,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-oklahoma-go-tell-it-on-the-mountain-5VdoGSIWEHmYTKvciutzQPpQGPWywT.mp3"
+},
+{
+"id": "0333c8fe-b773-4781-bb20-e3c0fd56d281",
+"kind": "lesson",
+"title": "Christmas-ChristmasEve-Intermediate-California-We-Three-Kings",
+"artist": null,
+"durationSec": 599.232,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmaseve-intermediate-california-we-three-kings-90yKGAPazN0Wau8q02rOnjs1WbNW8i.mp3"
+},
+{
+"id": "916c4260-b255-493f-99ad-5628633dc25b",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-WashingtonDC-Once-in-Royal-Davids-City",
+"artist": null,
+"durationSec": 581.208,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-washingtondc-once-in-royal-davids-city-7xXls8ubYH01ZZZ3PYrtqo4ajUei6B.mp3"
+},
+{
+"id": "86807388-a7f9-4d3f-8e18-e62ccaf55e3f",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-WashingtonDC-Angels-from-the-Realms-of-Glory",
+"artist": null,
+"durationSec": 579.84,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-washingtondc-angels-from-the-realms-of-glory-dZRvTZ5iRNq3BoiOOlDlGhdeKVMyzW.mp3"
+},
+{
+"id": "11f397d1-6145-451c-876d-9dd9ab9d7385",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Texas-While-Shepherds-Watched-Their-Flocks",
+"artist": null,
+"durationSec": 575.016,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-texas-while-shepherds-watched-their-flocks-5tJjuJye1ZoeicuQyoTJsr7uYrDTss.mp3"
+},
+{
+"id": "a8093fbf-f0d4-4d0f-a5c5-283a5cd899ae",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-NewYorkCity-See-Amid-the-Winters-Snow",
+"artist": null,
+"durationSec": 572.976,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-newyorkcity-see-amid-the-winters-snow-QCO1Xkw8JaBkv9UDGFwQflS6qWJ8V3.mp3"
+},
+{
+"id": "c376f8ff-23e8-4d4f-bdd0-81e560bc3418",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Texas-Ding-Dong-Merrily-on-High",
+"artist": null,
+"durationSec": 572.208,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-texas-ding-dong-merrily-on-high-MvhNVtrr5r5CKjaYvZLVKlbEhQdZRd.mp3"
+},
+{
+"id": "58bee4f9-1665-4813-8be9-a746fb544b9c",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-California-Infant-Holy-Infant-Lowly",
+"artist": null,
+"durationSec": 575.976,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-california-infant-holy-infant-lowly-jgwHgDEc4d1GZmQW6YkmibhBdhlMGq.mp3"
+},
+{
+"id": "0570431b-dd39-4461-ac7b-54352b1514ab",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-WashingtonDC-Angels-from-the-Realms-of-Glory",
+"artist": null,
+"durationSec": 588.888,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-washingtondc-angels-from-the-realms-of-glory-tdl8WPtwZu0mwWShEu6sxObkqztn01.mp3"
+},
+{
+"id": "7510fc29-8148-4fee-bf63-ebe240bbe6cc",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Texas-Ding-Dong-Merrily-on-High",
+"artist": null,
+"durationSec": 584.496,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-texas-ding-dong-merrily-on-high-YdwDcelZVmbeWN90UimJ2qm6QajGy0.mp3"
+},
+{
+"id": "ba0a0b5c-9f4b-438e-a426-fab9e5dc9933",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-WashingtonDC-Once-in-Royal-Davids-City",
+"artist": null,
+"durationSec": 578.28,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-washingtondc-once-in-royal-davids-city-cKcn59qlL2W1sG0Bg3B3HgXH0TXgMB.mp3"
+},
+{
+"id": "cc8156c0-25b5-490e-ab20-e33629bcd676",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-California-Infant-Holy-Infant-Lowly",
+"artist": null,
+"durationSec": 577.512,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-california-infant-holy-infant-lowly-lajiPug5BcIhFVUYWWkn8IIjQxzXGw.mp3"
+},
+{
+"id": "52bfd287-de40-43a6-aa64-e8d40a65ee6b",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Florida-Coventry-Carol",
+"artist": null,
+"durationSec": 577.56,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-florida-coventry-carol-NawHuMqzgXe99y0973RG5KIlpakOnA.mp3"
+},
+{
+"id": "3faba558-f09b-4f01-a1ef-59ca893acf39",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-NewYorkCity-As-with-Gladness-Men-of-Old",
+"artist": null,
+"durationSec": 576.624,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-newyorkcity-as-with-gladness-men-of-old-2zQ31FR9FflrTs3yxm9hAuLuLYAYNr.mp3"
+},
+{
+"id": "f13ecd92-caab-4cd8-916f-9df4db3f0bc7",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-California-In-the-Bleak-Midwinter",
+"artist": null,
+"durationSec": 634.608,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-california-in-the-bleak-midwinter-s2Bg6qSzViSgzOmbhmtgZpspgTFvQw.mp3"
+},
+{
+"id": "3de0dd0e-bd5c-4a50-a2cb-887b87f2f4f9",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-WashingtonDC-Once-in-Royal-Davids-City",
+"artist": null,
+"durationSec": 651.504,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-washingtondc-once-in-royal-davids-city-MDS4R4P1Ikp4qt1LIZBeDCJNjvuXEL.mp3"
+},
+{
+"id": "8c4a902b-1e3d-4914-be39-3f0a27b39f06",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-WashingtonDC-Angels-from-the-Realms-of-Glory",
+"artist": null,
+"durationSec": 655.488,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-washingtondc-angels-from-the-realms-of-glory-NpYbvPrrPiW0zNFgacFr2rnVAPKFQ5.mp3"
+},
+{
+"id": "bec3ffc4-296f-4aed-8ac9-87be9de5fccc",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-WashingtonDC-Angels-from-the-Realms-of-Glory",
+"artist": null,
+"durationSec": 589.92,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-washingtondc-angels-from-the-realms-of-glory-wtQn6Pq8LyeKiiAHp16YIt9nAzNnVV.mp3"
+},
+{
+"id": "f22c8283-69e7-4b4f-81a1-82e652560263",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-WashingtonDC-Once-in-Royal-Davids-City",
+"artist": null,
+"durationSec": 586.392,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-washingtondc-once-in-royal-davids-city-y3Sew3tIZKHN1EeXjbfimATCBKgfSq.mp3"
+},
+{
+"id": "2a1902a9-e8cf-4d93-9039-abbe4bda6f92",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-California-In-the-Bleak-Midwinter",
+"artist": null,
+"durationSec": 583.44,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-california-in-the-bleak-midwinter-VEUIXHkR69T3r0RaqoiI83jV1Xbzqq.mp3"
+},
+{
+"id": "73ee9879-c1f9-44a4-9536-a1462f7b4143",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Texas-Ding-Dong-Merrily-on-High",
+"artist": null,
+"durationSec": 582.168,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-texas-ding-dong-merrily-on-high-RHGNcwGGLIEAXXF93oOTfK2DHjre9D.mp3"
+},
+{
+"id": "bcbc87f0-d95e-4318-984e-571f81d84629",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-NewYorkCity-As-with-Gladness-Men-of-Old",
+"artist": null,
+"durationSec": 582.384,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-newyorkcity-as-with-gladness-men-of-old-hhILN5kdfAt2KChVMoyZvVQO9y9UVC.mp3"
+},
+{
+"id": "d1e27463-4145-47f4-900f-d258b565ced2",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-NewYorkCity-See-Amid-the-Winters-Snow",
+"artist": null,
+"durationSec": 582.168,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-newyorkcity-see-amid-the-winters-snow-2SmsiE4hdtOfPdCpH6Dq4xzf45EZOV.mp3"
+},
+{
+"id": "c18787a3-a9fd-441d-bac7-2eafb6a64199",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Florida-The-Holly-and-the-Ivy",
+"artist": null,
+"durationSec": 567.696,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-florida-the-holly-and-the-ivy-l7Oe9fHYpiV6xmim5nn6IcD8CLSyhf.mp3"
+},
+{
+"id": "1d2ccf51-a912-47bf-b447-e8f21b55822c",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-NewYorkCity-As-with-Gladness-Men-of-Old",
+"artist": null,
+"durationSec": 568.872,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-newyorkcity-as-with-gladness-men-of-old-Rhq56henj497ld4mFeqX3V33xJyS9M.mp3"
+},
+{
+"id": "0e48e4b8-f228-416e-8a2f-f89900a13aab",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Oklahoma-Lo-How-a-Rose-Eer-Blooming",
+"artist": null,
+"durationSec": 568.32,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-oklahoma-lo-how-a-rose-eer-blooming-Guo48oH7eY60Htv2wkIZcoAGV9s9ZG.mp3"
+},
+{
+"id": "8bbe54f7-1375-493e-86b8-46654f81e620",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-Florida-Coventry-Carol",
+"artist": null,
+"durationSec": 566.784,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-florida-coventry-carol-mOPBsyNPYVOAEKAjd6KMaSO4oc4loO.mp3"
+},
+{
+"id": "1e65b0ab-f9f4-4b40-8f6a-8f88079e0f2d",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-NewYorkCity-See-Amid-the-Winters-Snow",
+"artist": null,
+"durationSec": 573.024,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-newyorkcity-see-amid-the-winters-snow-QTbO13UbPoRal4JLY9xvBmj0KOc0mY.mp3"
+},
+{
+"id": "4b68c51a-9674-43d5-b681-93cfa7920c27",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Texas-While-Shepherds-Watched-Their-Flocks",
+"artist": null,
+"durationSec": 575.712,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-texas-while-shepherds-watched-their-flocks-8bgCjCJRT5z4XKPQcxHFMoVngaZC9J.mp3"
+},
+{
+"id": "420b7ad6-56d7-4f7b-9098-8099f6c678c7",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Oklahoma-Lo-How-a-Rose-Eer-Blooming",
+"artist": null,
+"durationSec": 575.904,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-oklahoma-lo-how-a-rose-eer-blooming-ljzxxsxSZVHGfmwCGE2MICC22rpmVg.mp3"
+},
+{
+"id": "217b87e5-697e-46c1-ba7f-5d188833bc69",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-California-In-the-Bleak-Midwinter",
+"artist": null,
+"durationSec": 567.336,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-california-in-the-bleak-midwinter-dCd9R4r5W7D7to9n5iTNH9EnC2paQJ.mp3"
+},
+{
+"id": "e18bbde2-ae3c-4d03-962b-58034b6297d3",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Elementary-Florida-The-Holly-and-the-Ivy",
+"artist": null,
+"durationSec": 567.864,
+"weight": 1,
+"level": "elementary",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-elementary-florida-the-holly-and-the-ivy-F9fxSMSwgrxoQKYVQhIlupZQeqlwZf.mp3"
+},
+{
+"id": "66804e46-018f-43eb-b162-cb2290da0f03",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-California-Infant-Holy-Infant-Lowly",
+"artist": null,
+"durationSec": 643.632,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-california-infant-holy-infant-lowly-kobnxcp1oCnmgNKYSeC4vUc8CXTRc6.mp3"
+},
+{
+"id": "c64afb4f-1dad-47ac-ae28-2348a222e59d",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-NewYorkCity-See-Amid-the-Winters-Snow",
+"artist": null,
+"durationSec": 644.184,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-newyorkcity-see-amid-the-winters-snow-KuN3O9NoZ6RPr8cX91k8L5OvoLJLrI.mp3"
+},
+{
+"id": "d2fafc24-88af-4150-9fb6-8d444003acf2",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Florida-Coventry-Carol",
+"artist": null,
+"durationSec": 643.944,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-florida-coventry-carol-1580WDWCl47nxixEVfgXtn42UulbfE.mp3"
+},
+{
+"id": "6b3681bc-d56f-4541-9413-3042a2b5727b",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Florida-The-Holly-and-the-Ivy",
+"artist": null,
+"durationSec": 641.664,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-florida-the-holly-and-the-ivy-0DLqaR2Bz03FYcSPesxgKkSgR1DhfG.mp3"
+},
+{
+"id": "f424b7a6-ae3a-4d36-8dd6-ca439dddeede",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Oklahoma-Lo-How-a-Rose-Eer-Blooming",
+"artist": null,
+"durationSec": 575.376,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-oklahoma-lo-how-a-rose-eer-blooming-KDeBrchCJhtzxhah0QKuDcPkz4R4XD.mp3"
+},
+{
+"id": "a9af72a2-5393-4ecb-b936-7556dafcd112",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Texas-While-Shepherds-Watched-Their-Flocks",
+"artist": null,
+"durationSec": 581.712,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-texas-while-shepherds-watched-their-flocks-3Pmq0FbMHsSin6jL3aNt6c5HXsgOIO.mp3"
+},
+{
+"id": "a54ee6ac-dce9-459f-97a7-9630abc138f2",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-California-Infant-Holy-Infant-Lowly",
+"artist": null,
+"durationSec": 575.232,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-california-infant-holy-infant-lowly-fohm3y7ActFrAZWuT2Jb1sMvVmAJJB.mp3"
+},
+{
+"id": "cdbb0051-3432-45d1-8242-ee42a0a6065a",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Florida-The-Holly-and-the-Ivy",
+"artist": null,
+"durationSec": 572.784,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-florida-the-holly-and-the-ivy-ov6mRuu6MHFuZjZYwTW6JKIAT5O3ke.mp3"
+},
+{
+"id": "1d2f0305-40a6-4b8d-9dd3-d97d2c618dbf",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Advanced-Florida-Coventry-Carol",
+"artist": null,
+"durationSec": 573.96,
+"weight": 1,
+"level": "advanced",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-advanced-florida-coventry-carol-4ANhyoAnPzFBCh5Ki9c1g36LDt0Q30.mp3"
+},
+{
+"id": "6199868b-55e6-4b4f-bdcb-788513ee87dd",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Beginner-California-In-the-Bleak-Midwinter",
+"artist": null,
+"durationSec": 564.696,
+"weight": 1,
+"level": "beginner",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-beginner-california-in-the-bleak-midwinter-ZygHCVxhtut0z4aHrso9jQDF0bkB0r.mp3"
+},
+{
+"id": "2b510d9f-444c-4bdc-8ebc-ed3fd08b4d03",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-NewYorkCity-As-with-Gladness-Men-of-Old",
+"artist": null,
+"durationSec": 641.664,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-newyorkcity-as-with-gladness-men-of-old-IXxvEiw9frWJ9u2IHAIxIrtwlh3Zmk.mp3"
+},
+{
+"id": "8a80fdd1-73cb-45ee-9b17-b4c79baca968",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Texas-While-Shepherds-Watched-Their-Flocks",
+"artist": null,
+"durationSec": 639.984,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-texas-while-shepherds-watched-their-flocks-8vcWmS9Ga3zraXbPehxDGDDtZeRsXe.mp3"
+},
+{
+"id": "226cebba-fe16-4af3-b627-05fe53c8d487",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Oklahoma-Lo-How-a-Rose-Eer-Blooming",
+"artist": null,
+"durationSec": 638.688,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-oklahoma-lo-how-a-rose-eer-blooming-3btR58oAdX7QzW0fYCmBMnVKFtMi2v.mp3"
+},
+{
+"id": "ed9e51cf-b37d-4ba1-99e2-0259a3eb24cc",
+"kind": "lesson",
+"title": "Christmas-ChristmasDay-Intermediate-Texas-Ding-Dong-Merrily-on-High",
+"artist": null,
+"durationSec": 637.224,
+"weight": 1,
+"level": "intermediate",
+"days": 127,
+"week": 1,
+"url": "https://gttir1iudcohusum.public.blob.vercel-storage.com/audio/lesson/christmas-christmasday-intermediate-texas-ding-dong-merrily-on-high-LB4ho8VhwD6GevsSQUf68nutzSZi40.mp3"
+}
+],
+"weeks": [
+{
+"dayIndex": 354,
+"fromSec": 0,
+"week": 1,
+"source": "start"
+},
+{
+"dayIndex": 361,
+"fromSec": 0,
+"week": 2,
+"source": "auto"
+}
+],
+"aired": {
+"357": {
+"untilSec": 70200.0,
+"slots": [
+{
+"id": "0",
+"kind": "time",
+"assetId": null,
+"startSec": 0,
+"durationSec": 15
+},
+{
+"id": "7",
+"kind": "time",
+"assetId": null,
+"startSec": 1800,
+"durationSec": 15
+},
+{
+"id": "12",
+"kind": "time",
+"assetId": null,
+"startSec": 3600,
+"durationSec": 15
+},
+{
+"id": "19",
+"kind": "time",
+"assetId": null,
+"startSec": 5400,
+"durationSec": 15
+},
+{
+"id": "24",
+"kind": "time",
+"assetId": null,
+"startSec": 7200,
+"durationSec": 15
+},
+{
+"id": "31",
+"kind": "time",
+"assetId": null,
+"startSec": 9000,
+"durationSec": 15
+},
+{
+"id": "36",
+"kind": "time",
+"assetId": null,
+"startSec": 10800,
+"durationSec": 15
+},
+{
+"id": "43",
+"kind": "time",
+"assetId": null,
+"startSec": 12600,
+"durationSec": 15
+},
+{
+"id": "48",
+"kind": "time",
+"assetId": null,
+"startSec": 14400,
+"durationSec": 15
+},
+{
+"id": "55",
+"kind": "time",
+"assetId": null,
+"startSec": 16200,
+"durationSec": 15
+},
+{
+"id": "60",
+"kind": "time",
+"assetId": null,
+"startSec": 18000,
+"durationSec": 15
+},
+{
+"id": "67",
+"kind": "time",
+"assetId": null,
+"startSec": 19800,
+"durationSec": 15
+},
+{
+"id": "72",
+"kind": "time",
+"assetId": null,
+"startSec": 21600,
+"durationSec": 15
+},
+{
+"id": "79",
+"kind": "time",
+"assetId": null,
+"startSec": 23400,
+"durationSec": 15
+},
+{
+"id": "84",
+"kind": "time",
+"assetId": null,
+"startSec": 25200,
+"durationSec": 15
+},
+{
+"id": "91",
+"kind": "time",
+"assetId": null,
+"startSec": 27000,
+"durationSec": 15
+},
+{
+"id": "96",
+"kind": "time",
+"assetId": null,
+"startSec": 28800,
+"durationSec": 15
+},
+{
+"id": "103",
+"kind": "time",
+"assetId": null,
+"startSec": 30600,
+"durationSec": 15
+},
+{
+"id": "108",
+"kind": "time",
+"assetId": null,
+"startSec": 32400,
+"durationSec": 15
+},
+{
+"id": "115",
+"kind": "time",
+"assetId": null,
+"startSec": 34200,
+"durationSec": 15
+},
+{
+"id": "120",
+"kind": "time",
+"assetId": null,
+"startSec": 36000,
+"durationSec": 15
+},
+{
+"id": "121",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 36015,
+"durationSec": 6.767999999996391
+},
+{
+"id": "123",
+"kind": "lesson",
+"assetId": "44fbf5e9-8627-4643-8ebe-239f502bc839",
+"startSec": 36051.312,
+"durationSec": 584.760000000002
+},
+{
+"id": "124",
+"kind": "lesson",
+"assetId": "8a02f1d9-4b15-468f-902d-7979cb3cc592",
+"startSec": 36636.072,
+"durationSec": 559.1759999999995
+},
+{
+"id": "125",
+"kind": "lesson",
+"assetId": "98898d59-fd37-4d0f-90b2-f183a0ef94a6",
+"startSec": 37195.248,
+"durationSec": 573.2160000000003
+},
+{
+"id": "126",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 37768.464,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "127",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 37775.76,
+"durationSec": 24.239999999997963
+},
+{
+"id": "128",
+"kind": "time",
+"assetId": null,
+"startSec": 37800,
+"durationSec": 15
+},
+{
+"id": "129",
+"kind": "lesson",
+"assetId": "30bf7b62-e8df-43bd-8aa4-58e0a5f2eeda",
+"startSec": 37815,
+"durationSec": 556.5120000000024
+},
+{
+"id": "130",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 38371.512,
+"durationSec": 9.263999999995576
+},
+{
+"id": "131",
+"kind": "lesson",
+"assetId": "98898d59-fd37-4d0f-90b2-f183a0ef94a6",
+"startSec": 38380.776,
+"durationSec": 573.2160000000003
+},
+{
+"id": "132",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 38953.992,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "133",
+"kind": "lesson",
+"assetId": "44fbf5e9-8627-4643-8ebe-239f502bc839",
+"startSec": 38961.288,
+"durationSec": 584.760000000002
+},
+{
+"id": "134",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 39546.048,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "135",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 39553.296,
+"durationSec": 46.703999999997905
+},
+{
+"id": "136",
+"kind": "time",
+"assetId": null,
+"startSec": 39600,
+"durationSec": 15
+},
+{
+"id": "137",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 39615,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "138",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 39620.568,
+"durationSec": 9.383999999998196
+},
+{
+"id": "139",
+"kind": "lesson",
+"assetId": "57b142f9-c5b4-47f7-ba55-48605272ea27",
+"startSec": 39629.952,
+"durationSec": 572.4000000000015
+},
+{
+"id": "140",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 40202.352,
+"durationSec": 10.487999999997555
+},
+{
+"id": "141",
+"kind": "lesson",
+"assetId": "eb92f9bc-401a-4066-84c9-44bfe9fe03fb",
+"startSec": 40212.84,
+"durationSec": 560.112000000001
+},
+{
+"id": "142",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 40772.952,
+"durationSec": 7.608000000000175
+},
+{
+"id": "143",
+"kind": "lesson",
+"assetId": "745f2a99-c24c-41b8-afad-08f7be7aa936",
+"startSec": 40780.56,
+"durationSec": 547.8960000000006
+},
+{
+"id": "144",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 41328.456,
+"durationSec": 8.68800000000192
+},
+{
+"id": "145",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 41337.144,
+"durationSec": 62.85599999999977
+},
+{
+"id": "146",
+"kind": "time",
+"assetId": null,
+"startSec": 41400,
+"durationSec": 15
+},
+{
+"id": "147",
+"kind": "lesson",
+"assetId": "c9b77ecd-6ebb-4e28-ac36-8913f0dafff4",
+"startSec": 41415,
+"durationSec": 545.4479999999967
+},
+{
+"id": "148",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 41960.448,
+"durationSec": 9.81600000000617
+},
+{
+"id": "149",
+"kind": "lesson",
+"assetId": "57b142f9-c5b4-47f7-ba55-48605272ea27",
+"startSec": 41970.264,
+"durationSec": 572.3999999999942
+},
+{
+"id": "150",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 42542.664,
+"durationSec": 5.256000000001222
+},
+{
+"id": "151",
+"kind": "lesson",
+"assetId": "eb92f9bc-401a-4066-84c9-44bfe9fe03fb",
+"startSec": 42547.92,
+"durationSec": 560.112000000001
+},
+{
+"id": "152",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 43108.032,
+"durationSec": 6.768000000003667
+},
+{
+"id": "153",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 43114.8,
+"durationSec": 85.19999999999709
+},
+{
+"id": "154",
+"kind": "time",
+"assetId": null,
+"startSec": 43200,
+"durationSec": 15
+},
+{
+"id": "155",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 43215,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "156",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 43222.296,
+"durationSec": 10.824000000000524
+},
+{
+"id": "157",
+"kind": "lesson",
+"assetId": "9e78342d-7480-4f13-85c1-32925ec2ef34",
+"startSec": 43233.12,
+"durationSec": 559.9919999999984
+},
+{
+"id": "158",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 43793.112,
+"durationSec": 9.288000000000466
+},
+{
+"id": "159",
+"kind": "lesson",
+"assetId": "34acf685-bd57-4b15-b002-b511ef51240e",
+"startSec": 43802.4,
+"durationSec": 554.9279999999999
+},
+{
+"id": "160",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 44357.328,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "161",
+"kind": "lesson",
+"assetId": "91e4bf76-803f-44c0-b10b-3783f6b4fc56",
+"startSec": 44364.624,
+"durationSec": 570.8399999999965
+},
+{
+"id": "162",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 44935.464,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "163",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 44942.712,
+"durationSec": 57.288000000000466
+},
+{
+"id": "164",
+"kind": "time",
+"assetId": null,
+"startSec": 45000,
+"durationSec": 15
+},
+{
+"id": "165",
+"kind": "lesson",
+"assetId": "1b2f4169-c322-44bb-a316-b46d3c259d45",
+"startSec": 45015,
+"durationSec": 552.5279999999984
+},
+{
+"id": "166",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 45567.528,
+"durationSec": 10.00800000000163
+},
+{
+"id": "167",
+"kind": "lesson",
+"assetId": "71c23963-6856-4e9d-b79d-94986fc1c19b",
+"startSec": 45577.536,
+"durationSec": 553.2719999999972
+},
+{
+"id": "168",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 46130.808,
+"durationSec": 7.608000000000175
+},
+{
+"id": "169",
+"kind": "lesson",
+"assetId": "67b104d3-c887-4cd3-9458-dce1a9bc4eee",
+"startSec": 46138.416,
+"durationSec": 549.2160000000003
+},
+{
+"id": "170",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 46687.632,
+"durationSec": 8.68800000000192
+},
+{
+"id": "171",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 46696.32,
+"durationSec": 103.68000000000029
+},
+{
+"id": "172",
+"kind": "time",
+"assetId": null,
+"startSec": 46800,
+"durationSec": 15
+},
+{
+"id": "173",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 46815,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "174",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 46820.568,
+"durationSec": 9.144000000000233
+},
+{
+"id": "175",
+"kind": "lesson",
+"assetId": "fb2c37e4-6267-47fc-a0e7-e73a6aebed2a",
+"startSec": 46829.712,
+"durationSec": 571.5840000000026
+},
+{
+"id": "176",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 47401.296,
+"durationSec": 9.383999999998196
+},
+{
+"id": "177",
+"kind": "lesson",
+"assetId": "c771a370-b559-4557-a564-c8b49f12b076",
+"startSec": 47410.68,
+"durationSec": 564.1440000000002
+},
+{
+"id": "178",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 47974.824,
+"durationSec": 5.256000000001222
+},
+{
+"id": "179",
+"kind": "lesson",
+"assetId": "ea5355ae-bd00-4f36-be4f-3998c0c3c7cd",
+"startSec": 47980.08,
+"durationSec": 563.351999999999
+},
+{
+"id": "180",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 48543.432,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "181",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 48550.728,
+"durationSec": 49.271999999997206
+},
+{
+"id": "182",
+"kind": "time",
+"assetId": null,
+"startSec": 48600,
+"durationSec": 15
+},
+{
+"id": "183",
+"kind": "lesson",
+"assetId": "aafee450-aa91-4f95-91ac-49b966873f70",
+"startSec": 48615,
+"durationSec": 561.1679999999978
+},
+{
+"id": "184",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 49176.168,
+"durationSec": 10.824000000000524
+},
+{
+"id": "185",
+"kind": "lesson",
+"assetId": "086010bb-9a46-4d18-9ce6-98e49256f5ac",
+"startSec": 49186.992,
+"durationSec": 560.1840000000011
+},
+{
+"id": "186",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 49747.176,
+"durationSec": 6.768000000003667
+},
+{
+"id": "187",
+"kind": "lesson",
+"assetId": "9c93037e-35d6-4478-883e-92650b0a4a1e",
+"startSec": 49753.944,
+"durationSec": 561.0239999999976
+},
+{
+"id": "188",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 50314.968,
+"durationSec": 8.68800000000192
+},
+{
+"id": "189",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 50323.656,
+"durationSec": 76.34399999999732
+},
+{
+"id": "190",
+"kind": "time",
+"assetId": null,
+"startSec": 50400,
+"durationSec": 15
+},
+{
+"id": "191",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 50415,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "192",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 50422.296,
+"durationSec": 9.815999999998894
+},
+{
+"id": "193",
+"kind": "lesson",
+"assetId": "feed3e2f-a2ec-483a-acd2-b0fcf5d6005c",
+"startSec": 50432.112,
+"durationSec": 627.8159999999989
+},
+{
+"id": "194",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 51059.928,
+"durationSec": 10.487999999997555
+},
+{
+"id": "195",
+"kind": "lesson",
+"assetId": "6c36695a-b9a9-4489-8f9c-7a75c4666867",
+"startSec": 51070.416,
+"durationSec": 621.2640000000029
+},
+{
+"id": "196",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 51691.68,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "197",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 51697.248,
+"durationSec": 502.7520000000004
+},
+{
+"id": "198",
+"kind": "time",
+"assetId": null,
+"startSec": 52200,
+"durationSec": 15
+},
+{
+"id": "199",
+"kind": "lesson",
+"assetId": "acde6762-1da7-4d9d-91f7-acdbd7d5805c",
+"startSec": 52215,
+"durationSec": 618.2880000000005
+},
+{
+"id": "200",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 52833.288,
+"durationSec": 7.608000000000175
+},
+{
+"id": "201",
+"kind": "lesson",
+"assetId": "19b1ee2b-ea3b-4e32-a4df-a89eeb45597e",
+"startSec": 52840.896,
+"durationSec": 621
+},
+{
+"id": "202",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 53461.896,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "203",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 53469.144,
+"durationSec": 530.8559999999998
+},
+{
+"id": "204",
+"kind": "time",
+"assetId": null,
+"startSec": 54000,
+"durationSec": 15
+},
+{
+"id": "205",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 54015,
+"durationSec": 5.256000000001222
+},
+{
+"id": "206",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 54020.256,
+"durationSec": 9.144000000000233
+},
+{
+"id": "207",
+"kind": "lesson",
+"assetId": "2e53f803-9a3c-4f73-9c76-d2b6a8aa2762",
+"startSec": 54029.4,
+"durationSec": 565.1520000000019
+},
+{
+"id": "208",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 54594.552,
+"durationSec": 9.263999999995576
+},
+{
+"id": "209",
+"kind": "lesson",
+"assetId": "2bc64f1e-86dc-4aaf-b198-72bee676b93a",
+"startSec": 54603.816,
+"durationSec": 565.7039999999979
+},
+{
+"id": "210",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 55169.52,
+"durationSec": 6.768000000003667
+},
+{
+"id": "211",
+"kind": "lesson",
+"assetId": "8456b91a-9844-433e-a84e-235598d357af",
+"startSec": 55176.288,
+"durationSec": 568.6560000000027
+},
+{
+"id": "212",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 55744.944,
+"durationSec": 8.687999999994645
+},
+{
+"id": "213",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 55753.632,
+"durationSec": 46.36800000000221
+},
+{
+"id": "214",
+"kind": "time",
+"assetId": null,
+"startSec": 55800,
+"durationSec": 15
+},
+{
+"id": "215",
+"kind": "lesson",
+"assetId": "807a8c3a-aa4a-4822-abcb-e6ab7c7e6ad2",
+"startSec": 55815,
+"durationSec": 563.4959999999992
+},
+{
+"id": "216",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 56378.496,
+"durationSec": 9.288000000000466
+},
+{
+"id": "217",
+"kind": "lesson",
+"assetId": "7d59a814-5290-44b9-ae31-f2877ebc8261",
+"startSec": 56387.784,
+"durationSec": 563.0880000000034
+},
+{
+"id": "218",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 56950.872,
+"durationSec": 7.608000000000175
+},
+{
+"id": "219",
+"kind": "lesson",
+"assetId": "d634b8e7-ea1b-4b41-83de-c0d540eb6527",
+"startSec": 56958.48,
+"durationSec": 562.5360000000001
+},
+{
+"id": "220",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 57521.016,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "221",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 57528.264,
+"durationSec": 71.73599999999715
+},
+{
+"id": "222",
+"kind": "time",
+"assetId": null,
+"startSec": 57600,
+"durationSec": 15
+},
+{
+"id": "223",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 57615,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "224",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 57622.296,
+"durationSec": 10.007999999994354
+},
+{
+"id": "225",
+"kind": "lesson",
+"assetId": "8b904db0-a7fa-45ae-8bc0-70b550e03840",
+"startSec": 57632.304,
+"durationSec": 546.2160000000003
+},
+{
+"id": "228",
+"kind": "lesson",
+"assetId": "177828ca-bd78-4f18-a91e-079c1d4aa3f0",
+"startSec": 58528.848,
+"durationSec": 544.872000000003
+},
+{
+"id": "231",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 59396.472,
+"durationSec": 3.5279999999984284
+},
+{
+"id": "232",
+"kind": "time",
+"assetId": null,
+"startSec": 59400,
+"durationSec": 15
+},
+{
+"id": "233",
+"kind": "lesson",
+"assetId": "96fa139c-18d6-43e7-a003-06a97aa43b56",
+"startSec": 59415,
+"durationSec": 542.6880000000019
+},
+{
+"id": "234",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 59957.688,
+"durationSec": 9.144000000000233
+},
+{
+"id": "235",
+"kind": "lesson",
+"assetId": "a79191c2-9322-4834-9e7e-3d4dadacb8d1",
+"startSec": 59966.832,
+"durationSec": 548.7599999999948
+},
+{
+"id": "236",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 60515.592,
+"durationSec": 5.5680000000065775
+},
+{
+"id": "237",
+"kind": "lesson",
+"assetId": "5ec0a9a5-de7a-452e-9126-0e4b7c036ae7",
+"startSec": 60521.16,
+"durationSec": 541.8719999999958
+},
+{
+"id": "238",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 61063.032,
+"durationSec": 9.815999999998894
+},
+{
+"id": "239",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 61072.848,
+"durationSec": 10.488000000004831
+},
+{
+"id": "240",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 61083.336,
+"durationSec": 10.007999999994354
+},
+{
+"id": "241",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 61093.344,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "242",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 61100.64,
+"durationSec": 5.256000000001222
+},
+{
+"id": "243",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 61105.896,
+"durationSec": 9.383999999998196
+},
+{
+"id": "244",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 61115.28,
+"durationSec": 10.824000000000524
+},
+{
+"id": "245",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 61126.104,
+"durationSec": 9.288000000000466
+},
+{
+"id": "246",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 61135.392,
+"durationSec": 9.264000000002852
+},
+{
+"id": "247",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 61144.656,
+"durationSec": 7.2959999999948195
+},
+{
+"id": "248",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 61151.952,
+"durationSec": 9.815999999998894
+},
+{
+"id": "249",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 61161.768,
+"durationSec": 9.384000000005472
+},
+{
+"id": "250",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 61171.152,
+"durationSec": 9.288000000000466
+},
+{
+"id": "251",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 61180.44,
+"durationSec": 6.767999999996391
+},
+{
+"id": "252",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 61187.208,
+"durationSec": 9.144000000000233
+},
+{
+"id": "253",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 61196.352,
+"durationSec": 3.6480000000010477
+},
+{
+"id": "254",
+"kind": "time",
+"assetId": null,
+"startSec": 61200,
+"durationSec": 15
+},
+{
+"id": "255",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 61215,
+"durationSec": 5.256000000001222
+},
+{
+"id": "256",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 61220.256,
+"durationSec": 10.824000000000524
+},
+{
+"id": "257",
+"kind": "lesson",
+"assetId": "bcc9b582-a683-4dd4-91b3-f0625c4bde67",
+"startSec": 61231.08,
+"durationSec": 557.1840000000011
+},
+{
+"id": "260",
+"kind": "lesson",
+"assetId": "c4780a47-87a5-4ca8-a65a-b6a00020788a",
+"startSec": 62140.32,
+"durationSec": 555.0959999999977
+},
+{
+"id": "262",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 62860.776,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "263",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 62866.344,
+"durationSec": 7.608000000000175
+},
+{
+"id": "264",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 62873.952,
+"durationSec": 10.00800000000163
+},
+{
+"id": "265",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 62883.96,
+"durationSec": 8.68800000000192
+},
+{
+"id": "266",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 62892.648,
+"durationSec": 10.487999999997555
+},
+{
+"id": "267",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 62903.136,
+"durationSec": 9.264000000002852
+},
+{
+"id": "268",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 62912.4,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "269",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 62919.696,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "270",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 62926.944,
+"durationSec": 7.2959999999948195
+},
+{
+"id": "271",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 62934.24,
+"durationSec": 9.815999999998894
+},
+{
+"id": "272",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 62944.056,
+"durationSec": 9.384000000005472
+},
+{
+"id": "273",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 62953.44,
+"durationSec": 10.007999999994354
+},
+{
+"id": "274",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 62963.448,
+"durationSec": 9.288000000000466
+},
+{
+"id": "275",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 62972.736,
+"durationSec": 6.768000000003667
+},
+{
+"id": "276",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 62979.504,
+"durationSec": 10.824000000000524
+},
+{
+"id": "277",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 62990.328,
+"durationSec": 5.256000000001222
+},
+{
+"id": "278",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 62995.584,
+"durationSec": 4.415999999997439
+},
+{
+"id": "279",
+"kind": "time",
+"assetId": null,
+"startSec": 63000,
+"durationSec": 15
+},
+{
+"id": "280",
+"kind": "lesson",
+"assetId": "3a85f7f9-d2bd-4753-8ae0-2b3a66494338",
+"startSec": 63015,
+"durationSec": 560.9040000000023
+},
+{
+"id": "281",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 63575.904,
+"durationSec": 9.144000000000233
+},
+{
+"id": "282",
+"kind": "lesson",
+"assetId": "4b61e88c-bcbb-4f90-bc30-a3845920404b",
+"startSec": 63585.048,
+"durationSec": 546.2639999999956
+},
+{
+"id": "283",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 64131.312,
+"durationSec": 7.2479999999995925
+},
+{
+"id": "284",
+"kind": "lesson",
+"assetId": "8eca9c8b-9d5b-4bab-9176-208b7b8bf74d",
+"startSec": 64138.56,
+"durationSec": 543.8159999999989
+},
+{
+"id": "285",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 64682.376,
+"durationSec": 5.5680000000065775
+},
+{
+"id": "286",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 64687.944,
+"durationSec": 7.608000000000175
+},
+{
+"id": "287",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 64695.552,
+"durationSec": 10.487999999997555
+},
+{
+"id": "288",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 64706.04,
+"durationSec": 8.68800000000192
+},
+{
+"id": "289",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 64714.728,
+"durationSec": 9.263999999995576
+},
+{
+"id": "290",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 64723.992,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "291",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 64731.288,
+"durationSec": 9.815999999998894
+},
+{
+"id": "292",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 64741.104,
+"durationSec": 9.383999999998196
+},
+{
+"id": "293",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 64750.488,
+"durationSec": 10.00800000000163
+},
+{
+"id": "294",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 64760.496,
+"durationSec": 9.288000000000466
+},
+{
+"id": "295",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 64769.784,
+"durationSec": 10.824000000000524
+},
+{
+"id": "296",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 64780.608,
+"durationSec": 9.144000000000233
+},
+{
+"id": "297",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 64789.752,
+"durationSec": 5.256000000001222
+},
+{
+"id": "298",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 64795.008,
+"durationSec": 4.99199999999837
+},
+{
+"id": "299",
+"kind": "time",
+"assetId": null,
+"startSec": 64800,
+"durationSec": 15
+},
+{
+"id": "300",
+"kind": "station_id",
+"assetId": "4429feb6-25ae-4639-a8da-93b611893fea",
+"startSec": 64815,
+"durationSec": 8.68800000000192
+},
+{
+"id": "301",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 64823.688,
+"durationSec": 10.487999999997555
+},
+{
+"id": "302",
+"kind": "lesson",
+"assetId": "23b19caf-bb6d-4ad5-9675-0210f123f0d4",
+"startSec": 64834.176,
+"durationSec": 608.6399999999994
+},
+{
+"id": "305",
+"kind": "lesson",
+"assetId": "eea34a89-519f-43bd-8dde-26bba191ff0d",
+"startSec": 65785.152,
+"durationSec": 616.4879999999976
+},
+{
+"id": "307",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 66580.992,
+"durationSec": 7.608000000007451
+},
+{
+"id": "308",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 66588.6,
+"durationSec": 9.263999999995576
+},
+{
+"id": "309",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 66597.864,
+"durationSec": 2.135999999998603
+},
+{
+"id": "310",
+"kind": "time",
+"assetId": null,
+"startSec": 66600,
+"durationSec": 15
+},
+{
+"id": "311",
+"kind": "lesson",
+"assetId": "aca2bc27-5938-4537-b3e1-700b1a6aa781",
+"startSec": 66615,
+"durationSec": 606.2400000000052
+},
+{
+"id": "314",
+"kind": "lesson",
+"assetId": "a541b84e-db42-4e9e-bf71-66bc63722ac3",
+"startSec": 67537.536,
+"durationSec": 611.6640000000043
+},
+{
+"id": "316",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 68325.744,
+"durationSec": 6.767999999996391
+},
+{
+"id": "317",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 68332.512,
+"durationSec": 9.38399999999092
+},
+{
+"id": "318",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 68341.896,
+"durationSec": 9.288000000000466
+},
+{
+"id": "319",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 68351.184,
+"durationSec": 10.8240000000078
+},
+{
+"id": "320",
+"kind": "station_id",
+"assetId": "5a18da48-1eb4-4ede-a639-39c72a481609",
+"startSec": 68362.008,
+"durationSec": 7.247999999992317
+},
+{
+"id": "321",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 68369.256,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "322",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 68374.824,
+"durationSec": 10.00800000000163
+},
+{
+"id": "323",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 68384.832,
+"durationSec": 10.488000000012107
+},
+{
+"id": "324",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 68395.32,
+"durationSec": 4.679999999993015
+},
+{
+"id": "325",
+"kind": "time",
+"assetId": null,
+"startSec": 68400,
+"durationSec": 15
+},
+{
+"id": "326",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 68415,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "327",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 68422.296,
+"durationSec": 9.144000000000233
+},
+{
+"id": "328",
+"kind": "lesson",
+"assetId": "616dff6c-0881-49d8-87b2-08dcba474e7f",
+"startSec": 68431.44,
+"durationSec": 558.8879999999917
+},
+{
+"id": "331",
+"kind": "lesson",
+"assetId": "c67041cb-8b0a-46a7-bb77-40ab6f16471a",
+"startSec": 69331.2,
+"durationSec": 561.3840000000055
+},
+{
+"id": "333",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 70057.488,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "334",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 70064.784,
+"durationSec": 9.81600000000617
+},
+{
+"id": "335",
+"kind": "phrase",
+"assetId": "4566e6c8-2ab5-42c2-82a5-1885056337c4",
+"startSec": 70074.6,
+"durationSec": 9.263999999995576
+},
+{
+"id": "336",
+"kind": "station_id",
+"assetId": "1f393874-6642-4cb6-9788-0860d0b3d008",
+"startSec": 70083.864,
+"durationSec": 7.2960000000020955
+},
+{
+"id": "337",
+"kind": "phrase",
+"assetId": "ef30b4ed-dcbc-488d-8751-1f3db8dde295",
+"startSec": 70091.16,
+"durationSec": 9.815999999991618
+},
+{
+"id": "338",
+"kind": "phrase",
+"assetId": "039d5d9f-4e36-4c86-bdc0-7c46f74b89fb",
+"startSec": 70100.976,
+"durationSec": 9.384000000005472
+},
+{
+"id": "339",
+"kind": "phrase",
+"assetId": "bd03873c-a42c-436d-a746-917230729342",
+"startSec": 70110.36,
+"durationSec": 10.00800000000163
+},
+{
+"id": "340",
+"kind": "phrase",
+"assetId": "44958205-372f-4616-a1ad-ff1d329f1779",
+"startSec": 70120.368,
+"durationSec": 9.288000000000466
+},
+{
+"id": "341",
+"kind": "station_id",
+"assetId": "1e23b80f-2a07-4ff6-a021-6ee24fa79ef1",
+"startSec": 70129.656,
+"durationSec": 6.767999999996391
+},
+{
+"id": "342",
+"kind": "phrase",
+"assetId": "1db191ba-00a5-469f-8f31-ccd04bf9b0dc",
+"startSec": 70136.424,
+"durationSec": 10.8240000000078
+},
+{
+"id": "343",
+"kind": "phrase",
+"assetId": "a0090b7d-513c-4d36-876c-9776094ac00e",
+"startSec": 70147.248,
+"durationSec": 9.144000000000233
+},
+{
+"id": "344",
+"kind": "station_id",
+"assetId": "989924bc-823a-4839-b930-fcc61c92d0c4",
+"startSec": 70156.392,
+"durationSec": 5.255999999993946
+},
+{
+"id": "345",
+"kind": "station_id",
+"assetId": "fd3f9ba1-6037-4cfc-be71-ad7bc1579355",
+"startSec": 70161.648,
+"durationSec": 5.5679999999993015
+},
+{
+"id": "346",
+"kind": "station_id",
+"assetId": "d2c700a8-1c0d-4faf-aeea-ec32fb52ad5d",
+"startSec": 70167.216,
+"durationSec": 7.607999999992899
+},
+{
+"id": "347",
+"kind": "phrase",
+"assetId": "0978d271-44e7-42b0-b69b-490b73412ef5",
+"startSec": 70174.824,
+"durationSec": 10.488000000012107
+},
+{
+"id": "348",
+"kind": "station_id",
+"assetId": "4a968565-92ce-40e6-8834-78ab9bc0fbd0",
+"startSec": 70185.312,
+"durationSec": 7.295999999987544
+},
+{
+"id": "349",
+"kind": "bed",
+"assetId": "39d4f74c-3ad6-414e-a296-dbfe4bb766d8",
+"startSec": 70192.608,
+"durationSec": 7.392000000007101
+}
+]
+}
+}
+}

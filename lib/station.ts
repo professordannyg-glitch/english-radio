@@ -2,7 +2,9 @@
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import backupLibrary from "@/data/backup/library.json";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
+import { createBackupStation, type BackupLibrary } from "@/lib/backup-station";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
@@ -104,10 +106,39 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   if (segments.some((s) => s.kind === "time")) audio[TIME_CHECK_ID] = { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC };
   // Transcripts ride along as versions only (the lines come from /api/transcript); {} if anything fails.
   const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
-  // The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new
-  // version and every listener refetches within one sync; an unchanged day keeps its CDN-cached copy.
+  return withVersion({ dayIndex, segments, audio, weeks, transcripts, special });
+}
+
+/** The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new version and
+ * every listener refetches within one sync; an unchanged day keeps its CDN-cached copy. */
+function withVersion({ dayIndex, segments, audio, weeks, transcripts, special }: Omit<DaySchedule, "version">): DaySchedule {
   const hash = createHash("sha256").update(JSON.stringify({ segments, audio, transcripts, weeks, special })).digest("base64url").slice(0, 16);
   return { dayIndex, version: `${dayIndex}-${hash}`, segments, audio, weeks, transcripts, special };
+}
+
+// Without the database (§25): the day comes from the backup library. Built once per day and server.
+const backupDays = new Map<number, DaySchedule | null>();
+let backupStation: ReturnType<typeof createBackupStation> | null = null;
+/** After a failure the database is left alone this long, so listeners don't wait for it on every request. */
+const DB_RETRY_MS = 60_000;
+let dbDownUntil = 0;
+
+function backupSchedule(dayIndex: number): DaySchedule | null {
+  const known = backupDays.get(dayIndex);
+  if (known !== undefined) return known;
+  let day: DaySchedule | null = null;
+  try {
+    backupStation ??= createBackupStation(backupLibrary as unknown as BackupLibrary, serverEnv.station().epochUTCms);
+    const built = backupStation(dayIndex);
+    if (built) {
+      const audio = { ...built.audio, [TIME_CHECK_ID]: { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC } };
+      day = withVersion({ ...built, dayIndex, audio, transcripts: {} });
+    }
+  } catch (error) {
+    console.error("[station] the backup day failed:", error instanceof Error ? error.message : error);
+  }
+  backupDays.set(dayIndex, day);
+  return day;
 }
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
@@ -117,14 +148,16 @@ const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v8-special",
   revalidate: 6 * 3600,
 });
 
-/** Cached day; null when nothing is programmed yet or the database is unreachable (the station shows "off air"). */
+/** Cached day; the backup day (§25) while the database is unreachable; null when nothing is programmed yet. */
 export async function getDaySchedule(dayIndex: number): Promise<DaySchedule | null> {
+  if (Date.now() < dbDownUntil) return backupSchedule(dayIndex);
   try {
     return await cachedSchedule(dayIndex);
   } catch (error) {
     if (error instanceof NotProgrammedError) return null;
     console.error("[station] could not build the day schedule:", error instanceof Error ? error.message : error);
-    return null;
+    dbDownUntil = Date.now() + DB_RETRY_MS;
+    return backupSchedule(dayIndex);
   }
 }
 
