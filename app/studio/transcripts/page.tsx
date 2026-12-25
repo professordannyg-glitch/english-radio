@@ -30,7 +30,7 @@ export default async function TranscriptsPage({ searchParams }: { searchParams: 
       id: assets.id, title: assets.title, artist: assets.artist, kind: assets.kind, level: assets.level, days: assets.days, week: assets.week,
       weight: assets.weight, durationSec: assets.durationSec, url: assets.blobUrl,
       version: t.version, proven: t.syncProvenVersion, proof: t.syncProof, portuguese: t.hasPortuguese, estimated: t.estimatedLines,
-      lines: sql<number | null>`jsonb_array_length(${t.lines})`, doubts: sql<number | null>`jsonb_array_length(${t.doubts})`,
+      lines: sql<number | null>`json_array_length(${t.lines})`, doubts: sql<number | null>`json_array_length(${t.doubts})`,
     })
     .from(assets)
     .leftJoin(t, eq(t.assetId, assets.id))

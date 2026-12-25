@@ -17,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TIMELINE = "/studio/timeline";
 const CHUNK = 1000;
 
-/** Replaces ALL of a template's segments in one batch (atomic on Neon HTTP): delete every old row, then insert.
+/** Replaces ALL of a template's segments in one batch (atomic): delete every old row, then insert.
  * Nothing from the previous day survives a save (CLAUDE.md §13). */
 async function replaceSegments(templateId: string, slots: PlannedSlot[], extra: ReturnType<typeof updateTemplate>[] = []) {
   const db = getDb();

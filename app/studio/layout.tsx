@@ -6,7 +6,9 @@ import { LogOut } from "lucide-react";
 import { auth, signOut } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { StationName } from "@/components/station-name";
+import { UsageBanner } from "@/components/studio/usage-banner";
 import { WeekBanner } from "@/components/studio/week-banner";
+import { serverEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const metadata: Metadata = { title: "Studio" };
@@ -22,6 +24,7 @@ const nav = [
   { href: "/studio/timeline", label: "Timeline" },
   { href: "/studio/transcripts", label: "Transcripts" },
   { href: "/studio/requests", label: "Script Requests" },
+  { href: "/studio/database", label: "Database" },
 ];
 
 // Auth gate lives here (Node runtime), not in middleware. Server actions still call requireAdmin().
@@ -59,10 +62,22 @@ export default async function StudioLayout({ children }: Readonly<{ children: Re
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 py-12">
-        <Suspense fallback={null}>
-          <WeekBanner />
-        </Suspense>
-        {children}
+        {serverEnv.databaseConnected() ? (
+          <>
+            <Suspense fallback={null}>
+              <UsageBanner />
+              <WeekBanner />
+            </Suspense>
+            {children}
+          </>
+        ) : (
+          <div role="status" className="mx-auto max-w-xl space-y-4 py-16 text-center">
+            <h1 className="text-2xl font-semibold">The Studio is waiting for its new database</h1>
+            <p className="text-muted-foreground">
+              Nothing was deleted, and the radio keeps playing. The Studio opens as soon as the free Turso database is connected to this project on Vercel.
+            </p>
+          </div>
+        )}
       </main>
     </div>
   );

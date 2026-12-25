@@ -84,3 +84,5 @@
 - [x] 6.21 Week 3 transcripts: 420 lessons, EN + PT, timed and proven on the owner's MP3s (CLAUDE.md §19.10)
 - [x] 6.22 Quote of the Hour replaces the week songs: Quote kind, level and week rotation, clean Now Playing titles (CLAUDE.md §24)
 - [x] 6.23 Library upload takes a week's zip files and files every audio by its name (CLAUDE.md §24.11)
+- [x] 6.24 Turso instead of Neon: schema, move, saved copies first, usage warning, Studio → Database (CLAUDE.md §26)
+- [ ] 6.25 Owner: connect Turso on Vercel, one test upload; when Neon opens, "Copy the old database now"

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { scheduledCounts } from "@/lib/level-guard";
 import Link from "next/link";
-import { and, count, desc, eq, ilike, isNull, or, sum, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, isNull, or, sql, sum, type SQL } from "drizzle-orm";
 import { Music, Search } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { AssetRow, type AssetRowData } from "@/components/studio/asset-row";
@@ -57,8 +57,8 @@ export default async function LibraryPage({
   const conditions: SQL[] = [inWeek];
   if (kind) conditions.push(eq(assets.kind, kind));
   if (q) {
-    const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
-    const match = or(ilike(assets.title, like), ilike(assets.artist, like));
+    const has = (column: typeof assets.title | typeof assets.artist) => sql`instr(lower(${column}), ${q.toLowerCase()}) > 0`;
+    const match = or(has(assets.title), has(assets.artist));
     if (match) conditions.push(match);
   }
 

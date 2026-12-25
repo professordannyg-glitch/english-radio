@@ -155,7 +155,7 @@ export async function updateAsset(_prev: ActionResult | null, form: FormData): P
     .limit(1);
   if (!existing) return { ok: false, error: "That item no longer exists." };
   // The station bed keeps its kind; only its title can change.
-  const patch = existing.isStationBed ? { title: parsed.value.title } : parsed.value;
+  const patch = { ...(existing.isStationBed ? { title: parsed.value.title } : parsed.value), origin: null };
   await db.update(schema.assets).set(patch).where(eq(schema.assets.id, id));
   const v = parsed.value;
   if (!existing.isStationBed && v.kind === "lesson" && v.week && v.level) await attachPreparedTranscript(id, v.week, v.level, v.days);
@@ -183,7 +183,7 @@ export async function removeFromDay(_prev: ActionResult | null, form: FormData):
   const keep = ALL_DAYS & ~dayBit(day);
   await getDb()
     .update(schema.assets)
-    .set({ days: sql`${schema.assets.days} & ${keep}` })
+    .set({ origin: null, days: sql`${schema.assets.days} & ${keep}` })
     .where(and(eq(schema.assets.id, id), eq(schema.assets.isStationBed, false)));
   await replanAutoDays(); // later hours re-plan without it on that day
   refresh();
@@ -199,7 +199,7 @@ export async function clearDay(_prev: ActionResult | null, form: FormData): Prom
   const bit = dayBit(day);
   const changed = await getDb()
     .update(schema.assets)
-    .set({ days: sql`${schema.assets.days} & ${ALL_DAYS & ~bit}` })
+    .set({ origin: null, days: sql`${schema.assets.days} & ${ALL_DAYS & ~bit}` })
     .where(and(eq(schema.assets.kind, "lesson"), week === null ? isNull(schema.assets.week) : eq(schema.assets.week, week), ne(sql`${schema.assets.days} & ${bit}`, 0)))
     .returning({ id: schema.assets.id });
   await replanAutoDays();

@@ -26,7 +26,7 @@
 
 - **Next.js 15** App Router, **TypeScript strict** (`strict`, `noUncheckedIndexedAccess`, `allowImportingTsExtensions`).
 - **Tailwind v4** + **shadcn/ui**, re-themed. **Framer Motion**, **lucide-react**.
-- **Neon Postgres** + **Drizzle ORM** (`drizzle-kit`).
+- **Turso (libSQL/SQLite, free plan)** + **Drizzle ORM** (`drizzle-kit`, `@libsql/client`). Replaced Neon on 25 Dec 2026 (§26).
 - **Vercel Blob** for audio (owner decision 19 Dec 2026). Free transfer is tiny (§8); Cloudflare R2 is the escape plan if it runs out.
 - **Auth.js** credentials, single admin seeded from env. **music-metadata** for duration/ID3. **Vitest**. **pnpm**.
 - **Runtime:** `export const runtime = "nodejs"` wherever DB or Blob is touched. **Never edge.**
@@ -65,9 +65,10 @@ lib/
   display-title.ts (+ test) clean titles for listeners, display only (§23)
   specials.ts (+ test)   special days by date (Christmas 2026), pure (§22)
   backup-station.ts      the day from data/backup/library.json while the database refuses requests (§25)
+  db/client.ts, db-usage.ts, last-good.ts, rebuild-library.ts, old-database.ts, backup-refresh.ts  Turso, limits, saved copies, the move (§26)
   station.ts             cached day schedule (unstable_cache, tag "schedule")
   db/schema.ts, db/index.ts, auth.ts, blob.ts, env.ts, password.ts, audio/silent-wav.ts
-drizzle/                 migrations
+drizzle-turso/           migrations (Turso); drizzle/ = the old Neon ones
 scripts/seed.ts, hash-password.ts, setup-secrets.ts, deploy-setup.ts, prompt.ts, import-transcripts.ts
 data/transcripts/         one JSON per level + weekday of lesson scripts (EN + PT), imported on deploy (§18.11)
 ```
@@ -80,7 +81,7 @@ data/transcripts/         one JSON per level + weekday of lesson scripts (EN + P
 
 Vercel is serverless, so there is no Icecast. Every listener computes **the same position in the same programmed day** from the clock; the server only provides the day's segment list.
 
-**Listener traffic must never hit Neon directly.** The day's segment list is built once and **cached** (Next.js data cache / CDN with long `s-maxage`, revalidated by tag when the admin saves, and at day rollover). `/api/now` and the home page read the cache, so the database wakes a few times per day, not once per listener. This is what keeps Neon inside 100 CU-hours (§8).
+**Listener traffic must never hit the database directly** (Turso since 25 Dec 2026, §26). The day's segment list is built once and **cached** (Next.js data cache / CDN with long `s-maxage`, revalidated by tag when the admin saves, and at day rollover). `/api/now` and the home page read the cache, so the database wakes a few times per day, not once per listener. This is what keeps Neon inside 100 CU-hours (§8).
 
 ---
 
@@ -155,7 +156,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 |---|---|---|---|
 | **Vercel Hobby** | 100 GB Fast Data Transfer · 1,000,000 function invocations · 4 h Active CPU · 10 GB Fast Origin Transfer | Project can be **paused**; you wait **30 days**, and it does not resume by itself | [Hobby plan](https://vercel.com/docs/plans/hobby), [Fair use](https://vercel.com/docs/limits/fair-use-guidelines) |
 | **Vercel Blob (Hobby)** | 1 GB storage · **10 GB data transfer** · 10,000 simple ops · 2,000 advanced ops | Blob access **blocked for 30 days** (the audio stops) | [Blob pricing](https://vercel.com/docs/vercel-blob/usage-and-pricing) |
-| **Neon Free** | 100 CU-hours compute per project · 1 GB storage · 5 GB egress | Compute **suspended until next month**; writes fail over 1 GB | [Neon free-plan FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
+| **Turso Free** (the database since 25 Dec 2026, §26) | 5 GB · 500 M rows read · 10 M rows written | Requests are refused until the next month; the radio plays on from its saved copies | [Turso pricing](https://turso.tech/pricing) |
+| *Before:* **Neon Free** | 100 CU-hours compute per project · 1 GB storage · 5 GB egress | Compute **suspended until next month**; writes fail over 1 GB | [Neon free-plan FAQ](https://neon.com/faqs/free-plan-limits-and-quotas) |
 | *Escape:* **Cloudflare R2** | 10 GB storage · 1 M Class A · 10 M Class B ops · **egress free** | Pay-as-you-go beyond (~$0.015/GB-month) | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
 
 **Vercel Hobby is for personal, non-commercial use** ([Terms](https://vercel.com/legal/terms), [Plans](https://vercel.com/docs/plans)). **Update 19 Dec 2026:** the owner is now on **Vercel Pro** and approved a donation card (PayPal + PIX). Pro has higher limits than the Hobby figures in the table above; check Vercel → Usage for the real numbers.
@@ -184,7 +186,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ## 10. Env and delivery
 - `.env.example` lists every variable with a comment; never invent or commit secrets.
-- Variables: `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`. (Cron is cut; HLS mode is postponed and not in `.env.example`.)
+- Variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (§26), `DATABASE_URL` (old Neon, only until it is copied), `BLOB_READ_WRITE_TOKEN`, `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `STATION_TZ`, `STATION_EPOCH_UTC_MS`, `ALLOW_SEEK_FORWARD`. (Cron is cut; HLS mode is postponed and not in `.env.example`.)
 - README: local setup, Neon + Blob provisioning, `vercel link`, env vars, deploy, free-tier notes.
 - Lighthouse mobile performance ≥ 90, no layout shift.
 
@@ -476,6 +478,50 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 26. PERMANENT INVARIANT: Turso, saved copies first, free limits watched (owner request, 25 Dec 2026)
+
+> Replaces Neon everywhere above. Where an older section says Neon, read Turso; §4's rule (no listener request reaches the database) is now stricter.
+
+### Guia do Professor Denny: o Studio com o novo banco de dados
+
+**Enviar áudios**
+1. Abra **Studio → Library**.
+2. Em **Upload as**, clique em **Lesson**, **Station ID**, **Phrase of the Hour** ou **Quote**.
+3. Para Lesson, clique no nível em **Level**. O nível de cada Quote vem do nome do arquivo.
+4. Em **Week**, clique na semana. Em **Airs on**, clique no dia (ou nos dias).
+5. Arraste os MP3s para a caixa **Drop files here**. Também pode arrastar os arquivos .zip de uma semana: eles se organizam sozinhos pelo nome.
+6. Deixe a página aberta até cada arquivo mostrar **Added**. Se a internet cair, arraste os mesmos arquivos de novo: os que já entraram são recusados, nada fica repetido.
+
+**Importar e aprovar roteiros:** Studio → Transcripts, passo a passo em §21.
+
+**Ver se a semana está pronta:** Studio → Weeks. **Ready** = entra no ar sozinha na segunda-feira dela, às 00:00. **Not Ready** = a página diz o que falta.
+
+**Ver o uso do banco de dados:** Studio → Database.
+
+| Aviso | Significado | O que fazer |
+|---|---|---|
+| Nenhum aviso | Uso abaixo de 50%. | Nada. |
+| Amarelo: **50% of the free database is used** | Metade do limite grátis do mês. | A rádio está bem. Envie só o necessário neste mês. |
+| Vermelho: **75% …** | Perto do limite. | Pare de enviar e importar até o mês virar. |
+| **The Studio is waiting for its new database** | O Turso ainda não está ligado ao projeto na Vercel. | Ligue o Turso na Vercel. A rádio continua tocando. |
+| **The Studio can't open right now** | O banco não respondeu. Nada foi apagado. | Espere um pouco e clique em **Try again**. |
+
+**O banco antigo (Neon):** quando ele abrir de novo (provavelmente em 1º de janeiro de 2027), clique uma vez em **Studio → Database → Copy the old database now** e deixe a página aberta até aparecer **Done**. Isso traz os pedidos de roteiro antigos e as suas correções. Não apague o banco antigo na Vercel antes disso.
+
+### How it works
+1. **Database:** Turso free plan (libSQL), on the owner's account, connected through Vercel → Storage. Variables: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`. `lib/db/schema.ts` is SQLite; migrations in `drizzle-turso/` (the old `drizzle/` folder is history). `lib/db/client.ts` opens it; `file:…` works for tests. Two triggers at the end of `0000_turso_start.sql` (`templates_gone`, `assets_gone`) do what Postgres' cascades did: append them again if that file is ever regenerated.
+2. **Limits (turso.tech/pricing, 25 Dec 2026):** 5 GB, 500 M rows read and 10 M rows written a month. The whole Library with 1,533 transcripts takes 69 MB. `lib/db/usage-meter.ts` counts the rows in Turso's own answers, `lib/db-usage.ts` adds them up per month; every Studio page warns at 50% and turns red at 75%.
+3. **Listeners use saved copies:** schedule and transcript lines come from the CDN and the data cache. Each day built is also kept with all its transcripts as a last good copy (`lib/last-good.ts`). Database down = last good copy, then `data/backup` (§25); tried again every 60 s. Text and Portuguese show in all three cases.
+4. **The backup renews itself:** every deploy with a working database writes `data/backup/library.json` and the owner's own transcripts into that deployment (`scripts/refresh-backup.ts`, `lib/backup-refresh.ts`), with the weeks as the Ready rule sees them. The copy in git is the fallback.
+5. **The move:** Neon refused every request, so nothing could be exported from it. The Library was rebuilt from the storage list, the owner's local MP3s and the script files: `data/rebuild/library.json`, 2,696 files, the same ids as the backup, counts equal to the 24 December deploy log. `scripts/move-to-turso.ts` loads it once. Rows have `origin = 'rebuilt'` until the owner edits them.
+6. **Neon later:** `lib/old-database.ts` first copies every table row by row, unchanged, into `old_database_copy` (compressed, goes on after an interruption), then adds only what Neon alone knew: script requests, owner's edits and approvals, templates. It never overwrites what the owner changed since the move, and never deletes. Deploys try it too.
+7. **Deploy** (`scripts/deploy-setup.ts`): no Turso or no answer = the deploy goes on and the station plays from its copies.
+8. **Login** checks `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` directly, so it works without a database.
+9. **Week 4 on 25 Dec 2026:** 345 lessons in storage. Missing: all 60 Sunday lessons and the 15 Saturday Advanced.
+10. **Tests:** `lib/turso.test.ts` (counts, readiness, 26 Dec to 10 Jan, uploads during the day, copy and merge of Neon, limits, renewed backup) and `lib/studio-turso.test.ts` (every Studio action on a real SQLite database).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -509,8 +555,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Clean titles for listeners (24 Dec 2026):** see §23; no migration.
 - **Quotes (24 Dec 2026):** see §24; migration `0014_quote_kind`.
 - **Repeats audit (24 Dec 2026):** strict rotation on special days (§22.3) and no quick repeat in the normal weeks (§17.4); the four levels planned together on special days and uploads caught up during the day (§17.4, §22.3); `RULES_VERSION` 7 (7 = quotes on special days), no migration.
-- **Database over its limit (24 Dec 2026):** see §25; the station plays from its backup until Neon answers again.
-- **Tests:** 522 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Database over its limit (24 Dec 2026):** see §25. **Moved to Turso (25 Dec 2026):** see §26; until the owner connects Turso on Vercel the station plays from its backup and the Studio waits.
+- **Tests:** 547 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

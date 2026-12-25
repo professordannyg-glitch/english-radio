@@ -1,10 +1,9 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { eq } from "drizzle-orm";
-import { getDb, schema } from "@/lib/db";
+import { serverEnv } from "@/lib/env";
 import { verifyPassword } from "@/lib/password";
 
-// Single admin, seeded from env by scripts/seed.ts. JWT sessions, no adapter.
+// Single admin, from the environment. JWT sessions, no adapter.
 export const { handlers, auth, signIn, signOut } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
@@ -15,13 +14,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const email = typeof credentials?.email === "string" ? credentials.email.trim().toLowerCase() : "";
         const password = typeof credentials?.password === "string" ? credentials.password : "";
         if (!email || !password) return null;
-        const [user] = await getDb()
-          .select({ id: schema.users.id, email: schema.users.email, passwordHash: schema.users.passwordHash })
-          .from(schema.users)
-          .where(eq(schema.users.email, email))
-          .limit(1);
-        if (!user || !(await verifyPassword(password, user.passwordHash))) return null;
-        return { id: user.id, email: user.email };
+        // Straight from the environment, so the owner can sign in even while no database answers.
+        if (email !== serverEnv.adminEmail().trim().toLowerCase()) return null;
+        if (!(await verifyPassword(password, serverEnv.adminPasswordHash().trim()))) return null;
+        return { id: "admin", email };
       },
     }),
   ],

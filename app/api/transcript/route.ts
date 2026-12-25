@@ -27,7 +27,7 @@ export interface TranscriptChunkResponse {
 /**
  * The live transcript, one chunk at a time (?id=&v=&chunk=). Complete scripts are sold (§15), so this never returns a
  * whole transcript: a chunk is served only while its lesson is on air and only near the live position. Reads the
- * cached day and the cached transcript (never Neon per request, §4); a short CDN cache lets listeners share chunks.
+ * cached day and the cached transcript (never the database per request, §4); a short CDN cache lets listeners share chunks.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
 
   // While the database refuses requests the same script comes from the backup copy (§25).
   const asked = url.searchParams.get("v");
-  const stored = databaseDown() ? null : await getTranscript(id);
+  const stored = await getTranscript(id, databaseDown());
   const transcript = stored?.version === asked ? stored : backupTranscript(id);
   if (!transcript || asked !== transcript.version) return NextResponse.json(null, { status: 404, ...DENIED });
 

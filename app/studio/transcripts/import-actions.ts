@@ -7,6 +7,7 @@ import { replanAutoDays } from "@/lib/auto-days";
 import { getDb, schema } from "@/lib/db";
 import { parseWeek } from "@/lib/library";
 import { WEEKDAYS, dayFits } from "@/lib/scheduler";
+import { scriptHash } from "@/lib/script-hash";
 import { SCHEDULE_TAG } from "@/lib/station";
 import { retimeScript } from "@/lib/sync-approval";
 import { MAX_TRANSCRIPT_LINES, hasPortuguese, prepareTranscript, transcriptVersion } from "@/lib/transcript";
@@ -94,6 +95,8 @@ export async function saveImportedLesson(input: ImportedLessonInput): Promise<{ 
   const row = {
     lines: made.lines,
     source: made.source,
+    sourceHash: scriptHash(made.source),
+    origin: null,
     version: transcriptVersion(made.lines),
     hasPortuguese: hasPortuguese(made.lines),
     estimatedLines: 0,
@@ -153,7 +156,7 @@ export async function setLineStart(input: { assetId: string; version: string; li
   const done = await getDb()
     .update(t)
     .set({
-      lines: prepared.lines, source: next.source, version: transcriptVersion(prepared.lines), estimatedLines: prepared.estimated,
+      lines: prepared.lines, source: next.source, sourceHash: scriptHash(next.source), origin: null, version: transcriptVersion(prepared.lines), estimatedLines: prepared.estimated,
       doubts: row.doubts.filter((d) => d.line !== input.line), syncProvenVersion: null, syncProof: null, updatedAt: new Date(),
     })
     .where(and(eq(t.assetId, input.assetId), eq(t.version, input.version)))
@@ -176,10 +179,10 @@ export async function approveSync(input: { assetId: string; version: string; mov
   if (prepared.estimated) return { ok: false, error: "This transcript has estimated times, so its sync can't be exact yet." };
   const t = schema.lessonTranscripts;
   // Without an offset the stored lines stay exactly as they were heard.
-  const moved = input.moveSec !== 0 ? { lines: prepared.lines, source: next.source, version: transcriptVersion(prepared.lines) } : {};
+  const moved = input.moveSec !== 0 ? { lines: prepared.lines, source: next.source, sourceHash: scriptHash(next.source), version: transcriptVersion(prepared.lines) } : {};
   const done = await getDb()
     .update(t)
-    .set({ ...moved, syncProvenVersion: moved.version ?? sql`${t.version}`, syncProof: "owner", doubts: [], updatedAt: new Date() })
+    .set({ ...moved, syncProvenVersion: moved.version ?? sql`${t.version}`, syncProof: "owner", origin: null, doubts: [], updatedAt: new Date() })
     .where(and(eq(t.assetId, input.assetId), eq(t.version, input.version), eq(t.estimatedLines, 0)))
     .returning({ id: t.assetId });
   if (!done.length) return { ok: false, error: "This transcript has estimated times, so its sync can't be exact yet." };

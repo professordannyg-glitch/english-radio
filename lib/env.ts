@@ -49,7 +49,12 @@ export function readStationConfig(raw: RawEnv = process.env) {
 }
 
 export const serverEnv = {
-  databaseUrl: () => required(process.env, "DATABASE_URL"),
+  /** Turso (§26): both are set by Vercel when the Turso database is connected to the project. */
+  tursoUrl: () => required(process.env, "TURSO_DATABASE_URL"),
+  tursoToken: () => process.env.TURSO_AUTH_TOKEN?.trim() || undefined,
+  databaseConnected: () => Boolean(process.env.TURSO_DATABASE_URL?.trim()),
+  /** The old Neon database: read once, to copy it (§26). */
+  oldDatabaseUrl: () => process.env.DATABASE_URL?.trim() || undefined,
   blobToken: () => required(process.env, "BLOB_READ_WRITE_TOKEN"),
   authSecret: () => required(process.env, "AUTH_SECRET"),
   adminEmail: () => required(process.env, "ADMIN_EMAIL"),

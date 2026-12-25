@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 import { SCHEDULE_TAG } from "@/lib/station";
+import { scriptHash } from "@/lib/script-hash";
 import { hasPortuguese, prepareTranscript, transcriptVersion } from "@/lib/transcript";
 import { replanAutoDays } from "@/lib/auto-days";
 import { TRANSCRIPT_TAG } from "@/lib/transcripts";
@@ -30,6 +31,8 @@ export async function saveTranscript(assetId: string, text: string): Promise<Tra
   const row = {
     lines: prepared.lines,
     source: text,
+    sourceHash: scriptHash(text),
+    origin: null,
     version: transcriptVersion(prepared.lines),
     hasPortuguese: hasPortuguese(prepared.lines),
     estimatedLines: prepared.estimated,

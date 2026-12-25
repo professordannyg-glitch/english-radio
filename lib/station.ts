@@ -1,15 +1,17 @@
 // The airable day, built once per day and cached, so listener traffic never wakes the database.
 import { createHash } from "node:crypto";
 import { unstable_cache } from "next/cache";
+import { after } from "next/server";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { autoDailyEnabled, ensureAutoDay } from "@/lib/auto-days";
 import { backupDay, isHeldDay } from "@/lib/backup-day";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
+import { keepCopy, lastCopy } from "@/lib/last-good";
 import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
 import { specialOfDay, specialOfTitle, type Special } from "@/lib/specials";
 import { attachTranscripts } from "@/lib/transcript";
-import { transcriptVersions } from "@/lib/transcripts";
+import { getTranscript, transcriptVersions } from "@/lib/transcripts";
 import { weeksForDay } from "@/lib/week-state";
 
 /** The station chime (app/audio/time-chime). The number changes with the sound: browsers keep the file for a year. */
@@ -146,21 +148,42 @@ function backupSchedule(dayIndex: number): DaySchedule | null {
 
 // Vercel's data cache outlives deployments, so the key includes the deployment: every deploy rebuilds the day
 // with its own rules and never serves a day an older version built. (Locally the id is absent: "local".)
-const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v9-backup", serverEnv.deploymentId()], {
+const cachedSchedule = unstable_cache(buildSchedule, ["day-schedule-v10-turso", serverEnv.deploymentId()], {
   tags: [SCHEDULE_TAG],
   revalidate: 6 * 3600,
 });
 
-/** Cached day; the backup day (§25) while the database is unreachable; null when nothing is programmed yet. */
-export async function getDaySchedule(dayIndex: number): Promise<DaySchedule | null> {
-  if (Date.now() < dbDownUntil) return backupSchedule(dayIndex);
+/** The day listeners were already hearing (§26), else the backup library's own day (§25). */
+const withoutDatabase = async (dayIndex: number) => (await lastCopy<DaySchedule>(`day-${dayIndex}`)) ?? backupSchedule(dayIndex);
+
+const keptDays = new Map<number, string>();
+/** After the answer is sent: this day and all its transcripts are kept as files, so nothing depends on the database later. */
+function keepForLater(day: DaySchedule): void {
+  if (keptDays.get(day.dayIndex) === day.version) return;
   try {
-    return await cachedSchedule(dayIndex);
+    after(async () => {
+      if (keptDays.get(day.dayIndex) === day.version) return;
+      const stored = await keepCopy(`day-${day.dayIndex}`, day.version, day);
+      for (const id of Object.keys(day.transcripts)) await getTranscript(id);
+      if (stored) keptDays.set(day.dayIndex, day.version);
+    });
+  } catch {
+    // Outside a request (tests, scripts).
+  }
+}
+
+/** Cached day; the last good copy or the backup day (§25) while the database is unreachable; null when nothing is programmed yet. */
+export async function getDaySchedule(dayIndex: number): Promise<DaySchedule | null> {
+  if (databaseDown()) return withoutDatabase(dayIndex);
+  try {
+    const day = await cachedSchedule(dayIndex);
+    keepForLater(day);
+    return day;
   } catch (error) {
     if (error instanceof NotProgrammedError) return null;
     console.error("[station] could not build the day schedule:", error instanceof Error ? error.message : error);
     dbDownUntil = Date.now() + DB_RETRY_MS;
-    return backupSchedule(dayIndex);
+    return withoutDatabase(dayIndex);
   }
 }
 

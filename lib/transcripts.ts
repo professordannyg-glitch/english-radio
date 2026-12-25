@@ -1,9 +1,10 @@
 // Server side of the live transcript (CLAUDE.md §18). Listener reads go through the data cache and the CDN, never
-// straight to Neon (§4). Any failure (e.g. the table not migrated yet) returns "no transcript": playback never depends on it.
+// straight to the database (§4). Any failure (e.g. the table not migrated yet) returns "no transcript": playback never depends on it.
 import { unstable_cache } from "next/cache";
 import { eq, inArray } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
+import { keepCopy, lastCopy } from "@/lib/last-good";
 import type { TranscriptLine } from "@/lib/transcript";
 
 export const TRANSCRIPT_TAG = "transcripts";
@@ -51,12 +52,15 @@ const cachedTranscript = unstable_cache(loadTranscript, ["lesson-transcript-v2",
   revalidate: 6 * 3600,
 });
 
-/** A lesson's transcript for listeners; null when it has none or anything fails. */
-export async function getTranscript(assetId: string): Promise<PublicTranscript | null> {
+/** A lesson's transcript for listeners: from the cache, else the last good copy (§26); null when there is none. */
+export async function getTranscript(assetId: string, databaseDown = false): Promise<PublicTranscript | null> {
+  if (databaseDown) return lastCopy<PublicTranscript>(`transcript-${assetId}`);
   try {
-    return await cachedTranscript(assetId);
+    const t = await cachedTranscript(assetId);
+    if (t) await keepCopy(`transcript-${assetId}`, t.version, t);
+    return t;
   } catch (error) {
     console.error("[transcripts] could not load:", error instanceof Error ? error.message : error);
-    return null;
+    return lastCopy<PublicTranscript>(`transcript-${assetId}`);
   }
 }

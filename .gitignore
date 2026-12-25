@@ -33,6 +33,10 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# made during a deploy (scripts/refresh-backup.ts)
+/data/backup/transcripts/
+/local.db*
+
 # vercel
 .vercel
 

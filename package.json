@@ -18,6 +18,7 @@
     "setup-secrets": "node scripts/setup-secrets.ts"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@neondatabase/serverless": "^1.2.2",
     "@radix-ui/react-slot": "^1.5.4",
     "@vercel/blob": "^3.0.0",

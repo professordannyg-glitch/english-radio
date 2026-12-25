@@ -7,14 +7,14 @@ works out where the day is from the clock and plays the right lesson at the righ
 - **Listeners:** `/`: live player, current level, the next 24 hours in their own time zone. Can be installed on a phone (PWA).
 - **Studio (you only):** `/studio`: upload audio, give lessons a level, auto-program a day, edit the 24-hour timeline.
 
-Built with Next.js 15, Neon Postgres (Drizzle), Vercel Blob and Auth.js. It runs on the **free tiers** of Vercel, Neon and Vercel Blob.
+Built with Next.js 15, Turso (Drizzle), Vercel Blob and Auth.js. The database runs on Turso's **free plan**.
 
 ---
 
 ## 1. What you need
 
 - A computer with **Node.js 24 or newer** and **pnpm** (`npm install -g pnpm`).
-- Free accounts at **[vercel.com](https://vercel.com)** (sign in with GitHub) and **[neon.com](https://neon.com)**.
+- Free accounts at **[vercel.com](https://vercel.com)** (sign in with GitHub) ; the Turso database is created from inside Vercel.
 - A **GitHub** account and this project in a GitHub repository (Vercel deploys from GitHub).
 
 ## 2. Audio rules (read before recording)
@@ -25,9 +25,8 @@ Built with Next.js 15, Neon Postgres (Drizzle), Vercel Blob and Auth.js. It runs
 
 ## 3. First launch, step by step
 
-### 3.1 Create the database (Neon)
-1. In Neon, create a project (any name, region close to Brazil, e.g. *AWS São Paulo* if offered, otherwise *US East*).
-2. Open **Connection details**, choose **Pooled connection**, and copy the connection string (starts with `postgresql://`).
+### 3.1 Create the database (Turso)
+After 3.2: open [vercel.com/marketplace/tursocloud](https://vercel.com/marketplace/tursocloud), press **Install**, choose the free plan, and connect the database to this project. Vercel adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for you.
 
 ### 3.2 Create the Vercel project and the Blob store
 1. Push this repository to GitHub.
@@ -40,7 +39,6 @@ Every variable is explained in [`.env.example`](.env.example).
 
 | Name | Value |
 |---|---|
-| `DATABASE_URL` | the Neon connection string from 3.1 |
 | `AUTH_SECRET` | a long random text, e.g. from `openssl rand -base64 32` or any password generator (40+ characters) |
 | `ADMIN_EMAIL` | the email you will sign in with |
 | `ADMIN_PASSWORD_HASH` | the line printed by `pnpm hash-password` (step 3.4; it asks for the password with hidden typing); never the plain password |
@@ -54,10 +52,8 @@ pnpm install
 pnpm dlx vercel link          # choose the project you created
 pnpm dlx vercel env pull .env.local
 pnpm hash-password            # asks for your password (hidden); paste the printed value into Vercel as ADMIN_PASSWORD_HASH
-pnpm db:migrate               # creates the tables
-pnpm db:seed                  # admin account, silent station bed, an empty "Demo day"
 ```
-Then in Vercel → **Deployments**, **Redeploy** the latest deployment so it picks up the settings.
+Then in Vercel → **Deployments**, **Redeploy** the latest deployment. It picks up the settings, creates the tables and fills the Library.
 
 ### 3.5 Program the first day
 1. Open `https://your-project.vercel.app/studio` and sign in.
@@ -73,7 +69,7 @@ A lesson does not repeat in a day until every lesson of that level has played. F
 | Service | Free per month | What breaks first |
 |---|---|---|
 | Vercel Blob | 1 GB storage, **10 GB data transfer** | **Listening.** About 460 listener-hours a month at 48 kbps. When it runs out, audio stops for up to 30 days. |
-| Neon | 100 compute-hours, 1 GB storage | Only your studio work uses it: listeners read a cached copy of the day. |
+| Turso | 5 GB, 500 million rows read and 10 million rows written a month | Only your studio work uses it: listeners read saved copies. Studio → Database shows the use. |
 | Vercel Hobby | 100 GB transfer, 1 M function calls | Each listener checks the clock once a minute (≈ 60 calls per hour of listening). |
 
 What already saves bandwidth: small mono files, browsers keep each audio file for a year (a returning listener doesn't download it again), and the schedule is cached, so listeners never wake the database.

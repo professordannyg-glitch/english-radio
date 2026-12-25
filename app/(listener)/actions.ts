@@ -34,7 +34,7 @@ export async function createScriptRequest(raw: Record<string, unknown>): Promise
 
     const dayAgo = new Date(Date.now() - 24 * 3600 * 1000);
     const [{ open } = { open: 0 }] = await db
-      .select({ open: sql<number>`count(*)::int` })
+      .select({ open: sql<number>`count(*)` })
       .from(schema.scriptRequests)
       .where(and(eq(schema.scriptRequests.email, email), eq(schema.scriptRequests.status, "pending_payment"), gt(schema.scriptRequests.createdAt, dayAgo)));
     if (open >= MAX_PENDING_PER_EMAIL) {

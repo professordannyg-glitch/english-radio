@@ -3,11 +3,12 @@
 // "Import transcripts" button). Rules: ambiguous and unmatched titles are only reported; an existing transcript is
 // never overwritten, except an untouched earlier import that now has measured times and lines with broken letters; audio is never touched.
 import { and, eq, inArray, sql } from "drizzle-orm";
-import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import type { Db } from "./db/client.ts";
 import * as schema from "./db/schema.ts";
+import { scriptHash } from "./script-hash.ts";
 import { SPECIALS } from "./specials.ts";
 import { hasPortuguese, prepareTranscript, transcriptVersion } from "./transcript.ts";
 import {
@@ -24,6 +25,8 @@ import {
 } from "./transcript-import.ts";
 
 const DATA_DIR = "data/transcripts";
+/** Transcripts saved in one request (each is about 50 KB). */
+const ROWS_AT_ONCE = 20;
 /** Audio files downloaded at the same time to compare them with the checked ones. */
 const PROOFS_AT_ONCE = 8;
 export interface NamedImportFile {
@@ -71,8 +74,6 @@ export interface ImportSummary {
   failed: number;
 }
 
-const md5 = (text: string) => createHash("md5").update(text, "utf8").digest("hex");
-
 async function sha256Of(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { cache: "no-store" });
@@ -83,9 +84,9 @@ async function sha256Of(url: string): Promise<string | null> {
 }
 
 export async function importTranscripts(
-  db: NeonHttpDatabase<typeof schema>,
+  db: Db,
   files: readonly NamedImportFile[],
-  options: { log?: (line: string) => void; onlyAssetId?: string } = {},
+  options: { log?: (line: string) => void; onlyAssetId?: string; alreadyProven?: ReadonlySet<string> } = {},
 ): Promise<ImportSummary> {
   const log = options.log ?? (() => {});
   const sum: ImportSummary = { saved: 0, retimed: 0, proven: 0, repaired: 0, kept: 0, unmatched: 0, ambiguous: 0, failed: 0 };
@@ -100,7 +101,7 @@ export async function importTranscripts(
     .from(assets)
     .where(own?.level && own.week !== null ? and(eq(assets.kind, "lesson"), eq(assets.level, own.level), eq(assets.week, own.week)) : eq(assets.kind, "lesson"));
   const wanted = options.onlyAssetId ? [options.onlyAssetId] : library.map((l) => l.id);
-  const columns = { assetId: lessonTranscripts.assetId, hash: sql<string>`md5(${lessonTranscripts.source})`, broken: sql<string | null>`case when position(${"\uFFFD"} in ${lessonTranscripts.source}) > 0 then ${lessonTranscripts.source} end`, version: lessonTranscripts.version, proven: lessonTranscripts.syncProvenVersion };
+  const columns = { assetId: lessonTranscripts.assetId, hash: lessonTranscripts.sourceHash, broken: sql<string | null>`case when instr(${lessonTranscripts.source}, ${"\uFFFD"}) > 0 then ${lessonTranscripts.source} end`, version: lessonTranscripts.version, proven: lessonTranscripts.syncProvenVersion };
   const existing = new Map(
     wanted.length === 0
       ? []
@@ -124,6 +125,12 @@ export async function importTranscripts(
     sum.proven++;
   };
 
+  // New transcripts are saved in groups: a new week has hundreds.
+  const fresh: (typeof lessonTranscripts.$inferInsert)[] = [];
+  const saveFresh = async () => {
+    if (fresh.length) await db.insert(lessonTranscripts).values(fresh.splice(0)).onConflictDoNothing();
+  };
+
   for (const { name, file } of files) {
     for (const r of matchLessons(file, library)) {
       const title = r.lesson.pdfTitle;
@@ -140,7 +147,7 @@ export async function importTranscripts(
       }
       const stored = existing.get(r.asset.id);
       // Untouched earlier import (estimated times): replaced by the measured times. Studio-edited ones never match.
-      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.hash === md5(importScriptText(file, r.lesson, { times: false }));
+      const upgrade = stored !== undefined && measuredTimesFit(r.lesson, r.asset.durationSec) && stored.hash === scriptHash(importScriptText(file, r.lesson, { times: false }));
       if (stored !== undefined && !upgrade) {
         const repaired = stored.broken === null ? null : repairBrokenLetters(stored.broken, importScriptText(file, r.lesson));
         const again = repaired === null ? null : prepareTranscript(repaired, r.asset.durationSec);
@@ -150,16 +157,16 @@ export async function importTranscripts(
           const proven = stored.proven === stored.version ? version : null;
           await db
             .update(lessonTranscripts)
-            .set({ lines: again.lines, source: repaired, version, hasPortuguese: hasPortuguese(again.lines), syncProvenVersion: proven, updatedAt: new Date() })
+            .set({ lines: again.lines, source: repaired, sourceHash: scriptHash(repaired), version, hasPortuguese: hasPortuguese(again.lines), syncProvenVersion: proven, updatedAt: new Date() })
             .where(and(eq(lessonTranscripts.assetId, r.asset.id), eq(lessonTranscripts.version, stored.version)));
-          existing.set(r.asset.id, { ...stored, hash: md5(repaired), broken: null, version, proven });
+          existing.set(r.asset.id, { ...stored, hash: scriptHash(repaired), broken: null, version, proven });
           sum.repaired++;
           log(`  ✎ "${title}" → ${r.asset.title}: broken letters corrected, times unchanged${proven ? ", sync still approved" : ""}`);
           continue;
         }
         sum.kept++;
         // Already imported (and unchanged) but not proven yet: check it now.
-        if (stored.proven !== stored.version && r.lesson.syncProof && stored.hash === md5(importScriptText(file, r.lesson))) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));
+        if (stored.proven !== stored.version && r.lesson.syncProof && stored.hash === scriptHash(importScriptText(file, r.lesson))) proofs.push(() => prove(r.asset.id, r.lesson, stored.version));
         continue;
       }
       const t = importedTranscript(file, r.lesson, r.asset.durationSec);
@@ -171,20 +178,29 @@ export async function importTranscripts(
       const row = {
         lines: t.lines,
         source: t.source,
+        sourceHash: scriptHash(t.source),
+        origin: "import" as const,
         version: transcriptVersion(t.lines),
         hasPortuguese: hasPortuguese(t.lines),
         estimatedLines: t.estimated,
         updatedAt: new Date(),
       };
       if (upgrade) await db.update(lessonTranscripts).set(row).where(eq(lessonTranscripts.assetId, r.asset.id));
-      else await db.insert(lessonTranscripts).values({ assetId: r.asset.id, ...row }).onConflictDoNothing();
-      existing.set(r.asset.id, { assetId: r.asset.id, hash: md5(t.source), broken: null, version: row.version, proven: null });
-      if (t.estimated === 0) proofs.push(() => prove(r.asset.id, r.lesson, row.version));
+      else {
+        // Proven before (§26): the very same uploaded file was compared with the checked one on 24 December.
+        const proven = t.estimated === 0 && options.alreadyProven?.has(r.asset.id);
+        fresh.push({ assetId: r.asset.id, ...row, ...(proven ? { syncProvenVersion: row.version, syncProof: "audio" } : {}) });
+        if (fresh.length >= ROWS_AT_ONCE) await saveFresh();
+        if (proven) sum.proven++;
+      }
+      existing.set(r.asset.id, { assetId: r.asset.id, hash: scriptHash(t.source), broken: null, version: row.version, proven: null });
+      if (t.estimated === 0 && !options.alreadyProven?.has(r.asset.id)) proofs.push(() => prove(r.asset.id, r.lesson, row.version));
       if (upgrade) sum.retimed++;
       else sum.saved++;
       log(`  ${upgrade ? "↻" : "✓"} "${title}" → ${r.asset.title} (${r.method}, ${t.lines.length} lines, ${t.estimated ? `${t.estimated} ESTIMATED` : "exact times"})`);
     }
   }
+  await saveFresh();
   const queue = proofs.values();
   await Promise.all(Array.from({ length: PROOFS_AT_ONCE }, async () => {
     for (const check of queue) await check();

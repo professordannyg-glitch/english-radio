@@ -4,9 +4,9 @@
 // Run by hand: node --env-file-if-exists=.env.local scripts/import-transcripts.ts [--dry]
 // (plain Node with type stripping, so imports are relative with .ts extensions)
 import { list } from "@vercel/blob";
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
 import { and, eq, gt, ne } from "drizzle-orm";
+import { openDatabase } from "../lib/db/client.ts";
+import { flushUsage } from "../lib/db-usage.ts";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
 import { quoteTitle } from "../lib/quotes.ts";
@@ -21,12 +21,12 @@ async function main() {
   const files = readImportFiles();
   for (const { name, file } of files) log(`${name}: ${file.lessons.length} scripts (${file.special ?? `week ${file.week ?? 1}`}, ${file.level}, ${file.weekday})`);
   if (process.argv.includes("--dry") || files.length === 0) return;
-  const url = process.env.DATABASE_URL;
+  const url = process.env.TURSO_DATABASE_URL;
   if (!url) {
-    log("DATABASE_URL is not set: skipping the import.");
+    log("TURSO_DATABASE_URL is not set: skipping the import.");
     return;
   }
-  const db = drizzle(neon(url), { schema });
+  const { db } = openDatabase(url, process.env.TURSO_AUTH_TOKEN);
   const sum = await importTranscripts(db, files, { log });
   log(`✓ ${sum.saved} new transcript(s) saved, ${sum.retimed} re-timed, ${sum.repaired} with broken letters corrected, ${sum.proven} proven in sync, ${sum.kept} already there, ${sum.unmatched} unmatched, ${sum.ambiguous} ambiguous, ${sum.failed} failed`);
 
@@ -163,6 +163,7 @@ async function main() {
   log(`Lessons in a week whose title names another level: ${misfiled.length}${misfiled.length ? ` (${misfiled.map((a) => a.title).join(", ")})` : ""}`);
   log(`Auto-program every day (needed for the Monday change): ${(settings[0]?.on ?? true) ? "ON" : "OFF"}`);
   log(`Active week records: ${weeks.map((w) => `day ${w.dayIndex}+${w.fromSec}s → week ${w.week} (${w.source})`).join("; ")}`);
+  await flushUsage(db);
 }
 
 main().catch((error: unknown) => {

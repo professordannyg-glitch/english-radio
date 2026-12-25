@@ -1,9 +1,8 @@
 // Seeds the admin user, the silent station bed and a "Demo day" template. Safe to run again.
 // Run: pnpm db:seed   (plain Node with type stripping, so imports are relative with .ts extensions)
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
 import { eq } from "drizzle-orm";
 import { put } from "@vercel/blob";
+import { openDatabase } from "../lib/db/client.ts";
 import * as schema from "../lib/db/schema.ts";
 import { serverEnv } from "../lib/env.ts";
 import { silentWav } from "../lib/audio/silent-wav.ts";
@@ -14,7 +13,7 @@ const DEMO_TEMPLATE = "Demo day";
 const DAY_SECONDS = 86_400;
 
 async function main() {
-  const db = drizzle(neon(serverEnv.databaseUrl()), { schema });
+  const { db } = openDatabase(serverEnv.tursoUrl(), serverEnv.tursoToken());
   const { users, assets, templates, templateSegments } = schema;
 
   // 1. Admin user, from env. The hash comes from `pnpm hash-password`.

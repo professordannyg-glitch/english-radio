@@ -1,55 +1,32 @@
-// Runs on every Vercel build, before `next build`: applies database migrations, then seeds
-// (admin user from env, silent station bed, "Demo day"), and imports lesson scripts. All safe to repeat.
-// Locally it does nothing unless DATABASE_URL is set.
-import { list } from "@vercel/blob";
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
-import { migrate } from "drizzle-orm/neon-http/migrator";
+// Runs on every Vercel build, before `next build`: applies the Turso database's migrations, finishes the move from Neon
+// (CLAUDE.md §26), imports lesson scripts, seeds (admin user from env, station bed) and renews the station's backup.
+// All safe to repeat. Nothing here can take the station off air: without a database it plays from its backup (§25).
 import { spawnSync } from "node:child_process";
+import { migrate } from "drizzle-orm/libsql/migrator";
+import { openDatabase } from "../lib/db/client.ts";
 
-/** The audio files in storage, for the backup library (only while the database can't tell). */
-async function listStorage() {
-  try {
-    let cursor: string | undefined;
-    do {
-      const page = await list({ limit: 1000, cursor });
-      for (let i = 0; i < page.blobs.length; i += 20) console.log(`[storage] ${page.blobs.slice(i, i + 20).map((b) => `${b.pathname}*${b.size}*${b.uploadedAt.getTime()}`).join("|")}`);
-      cursor = page.cursor;
-    } while (cursor);
-  } catch (error) {
-    console.log("[storage] could not list:", error instanceof Error ? error.message : error);
-  }
-}
+const run = (script: string) => spawnSync(process.execPath, [`scripts/${script}`], { stdio: "inherit" }).status === 0;
+const log = (line: string) => console.log(`[deploy-setup] ${line}`);
 
 async function main() {
-  const url = process.env.DATABASE_URL;
+  const url = process.env.TURSO_DATABASE_URL;
   if (!url) {
-    console.log("[deploy-setup] DATABASE_URL is not set: skipping migrations and seed.");
+    log("⚠ Turso is not connected yet (TURSO_DATABASE_URL is missing): the station plays from its backup.");
     return;
   }
   try {
-    await migrate(drizzle(neon(url)), { migrationsFolder: "drizzle" });
+    await migrate(openDatabase(url, process.env.TURSO_AUTH_TOKEN).db, { migrationsFolder: "drizzle-turso" });
   } catch (error) {
-    // Neon's free plan refuses everything (HTTP 402) once its monthly limit is used up. The station then plays from its
-    // backup (CLAUDE.md §25), so the deploy goes on; any other failure still stops it.
-    const why = [error, (error as { cause?: unknown })?.cause].map(String).join(" ");
-    if (!why.includes("HTTP status 402")) throw error;
-    console.log("[deploy-setup] ⚠ the database is over its limit: no migrations, seed or transcript import. The station plays from its backup.");
-    await listStorage();
+    log(`⚠ the database could not be prepared, so nothing was changed in it; the station plays from its backup: ${error instanceof Error ? error.message : error}`);
     return;
   }
-  console.log("[deploy-setup] ✓ database migrations applied");
-
-  // Lesson scripts from data/transcripts (§18.11). Never blocks a deploy: a failure only leaves those transcripts out.
-  const scripts = spawnSync(process.execPath, ["scripts/import-transcripts.ts"], { stdio: "inherit" });
-  if (scripts.status !== 0) console.log("[deploy-setup] transcript import failed (see above); the station deploys without them.");
-
-  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH) {
-    console.log("[deploy-setup] ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing: skipping seed (run `pnpm setup-secrets`).");
-    return;
-  }
-  const seed = spawnSync(process.execPath, ["scripts/seed.ts"], { stdio: "inherit" });
-  if (seed.status !== 0) throw new Error("Seeding failed (see above).");
+  log("✓ database migrations applied");
+  if (!run("move-to-turso.ts")) log("⚠ the move to Turso isn't finished (see above); the next deploy goes on with it.");
+  // Lesson scripts from data/transcripts (§18.11): a failure only leaves those transcripts out.
+  if (!run("import-transcripts.ts")) log("transcript import failed (see above); the station deploys without them.");
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH) log("ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing: skipping seed (run `pnpm setup-secrets`).");
+  else if (!run("seed.ts")) throw new Error("Seeding failed (see above).");
+  if (!run("refresh-backup.ts")) log("the backup of the station stays as it is in the repository.");
 }
 
 main().catch((error: unknown) => {
