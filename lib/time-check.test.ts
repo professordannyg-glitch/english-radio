@@ -40,7 +40,7 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
   const week = [0, 1, 2, 3, 4, 5, 6].map((d) => airedDay(lib, MON + d));
 
   it("airs exactly at every :00 and :30, 48 times a day, all week with the real lesson lengths", () => {
-    expect(LESSONS).toHaveLength(430);
+    expect(LESSONS).toHaveLength(431);
     for (const day of week) {
       const checks = day.filter((s) => s.kind === "time");
       expect(checks.map((s) => s.startSec)).toEqual(Array.from({ length: 48 }, (_, i) => i * HALF_HOUR_SEC));
@@ -83,7 +83,7 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
   });
 
   it("15 shorter lessons (Week 2 lengths) each air exactly once before any repeat in both halves", () => {
-    const short = LESSONS.map((l, i) => ({ ...l, durationSec: 380 + ((i * 37) % 150) }));
+    const short = LESSONS.filter((l) => l.id !== "friday-intermediate.json-15").map((l, i) => ({ ...l, durationSec: 380 + ((i * 37) % 150) })); // the made-up lengths go by position: a lesson added later must not move them
     const day = airedDay(library(short), MON);
     for (const level of LEVELS) {
       for (const half of [0, 1]) {
@@ -92,6 +92,20 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
       }
     }
   });
+
+  it("every pool as it really is (15 to 17 lessons), with short lessons: none airs again before all have aired as often", () => {
+    for (let shift = 0; shift < 12; shift++) {
+      const short = LESSONS.map((l, i) => ({ ...l, durationSec: 380 + (((i + shift) * 37) % 150) }));
+      const day = airedDay(library(short), MON);
+      for (const level of LEVELS) {
+        const plays = new Map(short.filter((l) => l.level === level && l.days === 1).map((l) => [l.id, 0]));
+        for (const s of day.filter((x) => x.kind === "lesson" && levelAt(x.startSec) === level)) {
+          expect(plays.get(s.assetId), `${level} ${s.assetId} shift ${shift}`).toBe(Math.min(...plays.values()));
+          plays.set(s.assetId, plays.get(s.assetId)! + 1);
+        }
+      }
+    }
+  }, 60_000);
 
   it("a lesson too long for half an hour is never cut: the :30 announcement waits for its end and says that time", () => {
     const long = LEVELS.map((level: Level) => asset(`long-${level}`, "lesson", 2400, { level }));

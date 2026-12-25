@@ -335,10 +335,10 @@ describe("the deploy import script", () => {
   });
 });
 
-/** Week 1 lessons per file: 15, plus the top-ups of 23 Dec 2026 (added at the end). */
+/** Week 1 lessons per file: 15, plus the top-ups of 23 and 25 Dec 2026 (added at the end). */
 const WEEK_1_TOP_UPS: Record<string, number> = {
   "monday-beginner.json": 2, "monday-elementary.json": 2, "monday-intermediate.json": 2, "monday-advanced.json": 1,
-  "tuesday-beginner.json": 1, "tuesday-elementary.json": 1, "friday-elementary.json": 1,
+  "tuesday-beginner.json": 1, "tuesday-elementary.json": 1, "friday-elementary.json": 1, "friday-intermediate.json": 1,
 };
 const lessonsIn = (name: string) => 15 + (WEEK_1_TOP_UPS[name] ?? 0);
 
@@ -355,11 +355,11 @@ describe("every import file in data/transcripts", () => {
     }
   });
 
-  it("has the four levels of every weekday: 28 files, 430 lessons, no title twice in a day and level", () => {
+  it("has the four levels of every weekday: 28 files, 431 lessons, no title twice in a day and level", () => {
     const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
     const levels = ["advanced", "beginner", "elementary", "intermediate"];
     expect(ALL_FILES.map((f) => f.name).sort()).toEqual(days.flatMap((d) => levels.map((l) => `${d}-${l}.json`)).sort());
-    expect(ALL_FILES.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(430);
+    expect(ALL_FILES.reduce((n, f) => n + f.file.lessons.length, 0)).toBe(431);
     for (const { name, file } of ALL_FILES) expect(new Set(file.lessons.map((l) => l.pdfTitle)).size).toBe(lessonsIn(name));
   });
 

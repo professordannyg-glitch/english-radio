@@ -70,7 +70,7 @@
 - [x] 6.6 Week 2 scripts (420 of 420): translate, measure starts, write `syncProof`, commit as `week-2-<weekday>-<level>.json`
 - [x] 6.8 Week 2 top-up scripts (143): translated, timed on the audio, sync proven, added to the same 28 files; all 563 rechecked with a fair listening test
 - [x] 6.9 Weeks 3 and 4: scripts, translation, sync proof (Week 4 Ready 25 Dec 2026)
-- [ ] 6.10 Week 1 top-ups: 10 of 11 scripts translated, timed, proven; Friday Intermediate (Night Market Electrician) waits for its MP3
+- [x] 6.10 Week 1 top-ups: all 11 scripts translated, timed, proven (Friday Intermediate "Night Market Electrician" added 25 Dec 2026)
 - [x] 6.11 Studio → Transcripts: the owner imports a week's script PDFs, gets a report, previews and approves the sync (CLAUDE.md §21)
 - [ ] 6.12 Owner: first import in Edge or Chrome on a computer (checks the quality of the browser's Portuguese)
 - [x] 6.13 34 lines of old Week 1 transcripts with a broken character (�) corrected from the PDFs

@@ -12155,6 +12155,670 @@
         }
       ],
       "audioDurationSec": 744.9611111111111
+    },
+    {
+      "pdfTitle": "Viral The Friday Night Market Electrician Who Lit the Whole Street Again",
+      "audio": "Intermediate-Viral-The-Friday-Night-Market-Electrician-Who-Lit-the-Whole-Street-Again.mp3",
+      "audioDurationSec": 721.37,
+      "syncProof": {
+        "sha256": "d765372deaf8c41d73eaaf7bb4cd20ff18ead6383360233f5229f570fae3098b",
+        "checkedLines": 93,
+        "earliestSec": 0,
+        "latestSec": 0.09000000000003183
+      },
+      "lines": [
+        {
+          "speaker": "Professor Denny",
+          "en": "When power failed at a Texas night market on its busiest Friday, one retired electrician climbed a ladder, and a hundred small businesses held their breath.",
+          "pt": "Quando a energia acabou num mercado noturno do Texas na sua sexta-feira mais movimentada, uma eletricista aposentada subiu numa escada, e cem pequenos negócios prenderam a respiração.",
+          "pause": null,
+          "startSec": 0.1
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "You are listening to Professor Denny English Radio. This is the Intermediate hour, B one to B two, Week 1, Friday top-up viral audio drama. I'm Professor Denny, with Teacher Anna. Today's story is The Friday Night Market Electrician Who Lit the Whole Street Again, from Texas.",
+          "pt": "Você está ouvindo a Professor Denny English Radio. Esta é a hora do Intermediário, B1 a B2, Semana 1, radionovela viral extra de sexta-feira. Eu sou o Professor Denny, com a Teacher Anna. A história de hoje é \"A eletricista do mercado noturno de sexta-feira que iluminou a rua inteira de novo\", do Texas.",
+          "pause": null,
+          "startSec": 10.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+          "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+          "pause": null,
+          "startSec": 30.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Hi everyone, I'm Teacher Anna. Tonight's Texas story is about a Friday night market, one fragile string of lights, and a woman who refused to let the evening go dark.",
+          "pt": "Oi, pessoal, eu sou a Teacher Anna. A história do Texas desta noite é sobre um mercado noturno de sexta-feira, um frágil cordão de luzes e uma mulher que se recusou a deixar a noite escurecer.",
+          "pause": null,
+          "startSec": 36.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Listen to the story first. Feel it. Then we learn the words together.",
+          "pt": "Primeiro, ouça a história. Sinta a história. Depois aprendemos as palavras juntos.",
+          "pause": null,
+          "startSec": 48
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Every Friday, the empty lot behind the old cotton gin in Marfa, Texas, transformed into a night market: forty stalls, food trucks, a fiddle band, and warm bulbs overhead like a second sky.",
+          "pt": "Toda sexta-feira, o terreno vazio atrás do velho descaroçador de algodão em Marfa, no Texas, virava um mercado noturno: quarenta barracas, food trucks, uma banda de rabeca e lâmpadas quentes lá em cima, como um segundo céu.",
+          "pause": null,
+          "startSec": 53.1
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "For vendors like Lucia Herrera, who sold tamales from her grandmother's recipe, Friday night was not entertainment. It was rent, school shoes, and the car payment, earned between six and eleven.",
+          "pt": "Para vendedores como Lucia Herrera, que vendia tamales com a receita da avó, a noite de sexta-feira não era diversão. Era o aluguel, os sapatos da escola e a prestação do carro, ganhos entre as seis e as onze.",
+          "pause": null,
+          "startSec": 66.1
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Dora Whitfield, sixty-eight and retired from thirty years as a commercial electrician, came weekly for Lucia's tamales and, unofficially, inspected every cable she passed.",
+          "pt": "Dora Whitfield, de sessenta e oito anos e aposentada depois de trinta anos como eletricista comercial, vinha toda semana pelos tamales de Lucia e, sem que ninguém pedisse, inspecionava cada cabo por onde passava.",
+          "pause": null,
+          "startSec": 79.2
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "That Friday in September, a thunderstorm rolled in at sunset. Rain hammered the roofs, and at seven fifteen, at the busiest moment, every light went out.",
+          "pt": "Naquela sexta-feira de setembro, uma tempestade chegou ao pôr do sol. A chuva martelava os telhados e, às sete e quinze, no momento mais movimentado, todas as luzes se apagaram.",
+          "pause": null,
+          "startSec": 91.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "For three seconds there was only rain and the hiss of cooling grills. Phones lit up like fireflies, children cried, and the fiddle band, to their credit, kept playing.",
+          "pt": "Por três segundos, só se ouviam a chuva e o chiado das grelhas esfriando. Os celulares se acenderam como vaga-lumes, crianças choraram, e a banda de rabeca, justiça seja feita, continuou tocando.",
+          "pause": null,
+          "startSec": 102.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The market manager, a kind young man named Cody, announced repairs by midnight. A groan moved through the crowd: a lost Friday for everyone.",
+          "pt": "O gerente do mercado, um jovem gentil chamado Cody, anunciou o conserto até a meia-noite. Um gemido percorreu a multidão: uma sexta-feira perdida para todos.",
+          "pause": null,
+          "startSec": 114
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Dora set down her tamales, pulled a headlamp from her truck, and asked Cody one question: 'Where's your main panel, and has anybody actually looked at it, or are we all just guessing?'",
+          "pt": "Dora largou os tamales, tirou uma lanterna de cabeça da caminhonete e fez uma pergunta a Cody: \"Onde fica o quadro de luz principal, e alguém de fato olhou para ele, ou estamos todos só adivinhando?\"",
+          "pause": null,
+          "startSec": 124.2
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The panel, she discovered, had not failed at all. A fallen branch had crushed a junction box behind the stage, and water crept toward connections that should never meet water.",
+          "pt": "O quadro de luz, ela descobriu, não tinha falhado. Um galho caído tinha esmagado uma caixa de derivação atrás do palco, e a água avançava para conexões que nunca deveriam encontrar água.",
+          "pause": null,
+          "startSec": 136.3
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "She shut off the damaged circuit, isolated the wet section, and rerouted power from the community hall across the alley, calculating loads while rain dripped off her hat.",
+          "pt": "Ela desligou o circuito danificado, isolou a parte molhada e redirecionou a energia do salão comunitário do outro lado do beco, calculando as cargas enquanto a chuva pingava do seu chapéu.",
+          "pause": null,
+          "startSec": 147.8
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Lucia held the flashlight. Two teenagers held a tarp over the panel. The fiddle player held an umbrella over Dora.",
+          "pt": "Lucia segurava a lanterna. Dois adolescentes seguravam uma lona sobre o quadro de luz. O músico da rabeca segurava um guarda-chuva sobre Dora.",
+          "pause": null,
+          "startSec": 158.8
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "It took forty minutes, and three trips to her truck for parts she had sworn she would never need again.",
+          "pt": "Levou quarenta minutos e três idas à caminhonete para buscar peças de que ela tinha jurado nunca mais precisar.",
+          "pause": null,
+          "startSec": 166.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Then Dora flipped the final breaker. The bulbs came back row by row, gold against the wet pavement, and four hundred people cheered.",
+          "pt": "Então Dora ligou o último disjuntor. As lâmpadas voltaram fileira por fileira, douradas contra o chão molhado, e quatrocentas pessoas comemoraram.",
+          "pause": null,
+          "startSec": 173.7
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Lucia refused Dora's money for a month. The other vendors took up a collection, but Dora redirected it to weatherproof junction boxes and a safety inspection.",
+          "pt": "Lucia recusou o dinheiro de Dora por um mês. Os outros vendedores fizeram uma vaquinha, mas Dora destinou o dinheiro a caixas de derivação à prova d'água e a uma inspeção de segurança.",
+          "pause": null,
+          "startSec": 183.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The following Friday, Cody presented her with an official title, painted on a wooden sign above the panel: Dora Whitfield, Keeper of the Lights, Friday Night Market, est. whenever she feels like it.",
+          "pt": "Na sexta-feira seguinte, Cody lhe entregou um título oficial, pintado numa placa de madeira acima do quadro de luz: Dora Whitfield, Guardiã das Luzes, Mercado Noturno de Sexta-feira, desde quando ela bem entender.",
+          "pause": null,
+          "startSec": 193.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "She pretended to be embarrassed, then rewired it with a solar lamp, because a sign about lights ought to be readable in the dark.",
+          "pt": "Ela fingiu ficar sem graça e depois ligou uma lâmpada solar na placa, porque uma placa sobre luzes deve poder ser lida no escuro.",
+          "pause": null,
+          "startSec": 206.3
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The story traveled, as good Friday stories do. A market in El Paso invited her to train vendors; a college asked her to teach women entering the trades.",
+          "pt": "A história correu, como fazem as boas histórias de sexta-feira. Um mercado em El Paso a convidou para treinar vendedores; uma faculdade lhe pediu que desse aulas a mulheres que entravam na profissão.",
+          "pause": null,
+          "startSec": 214.6
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Dora accepted both, on one condition: the class would meet at the market, with tamales, because people learn better when nobody is hungry.",
+          "pt": "Dora aceitou os dois convites, com uma condição: a aula seria no mercado, com tamales, porque as pessoas aprendem melhor quando ninguém está com fome.",
+          "pause": null,
+          "startSec": 225.1
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Six of her first students now hold electrical licenses. Lucia's daughter rewired her mother's truck, labeling circuits in English and Spanish.",
+          "pt": "Seis das primeiras alunas dela hoje têm licença de eletricista. A filha de Lucia refez a fiação da caminhonete da mãe, com etiquetas nos circuitos em inglês e espanhol.",
+          "pause": null,
+          "startSec": 234.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Dora still comes every Friday. She still inspects cables. Now she calls a student over: 'Look first. Then touch.'",
+          "pt": "Dora ainda vem toda sexta-feira. Ainda inspeciona os cabos. Agora ela chama uma aluna: \"Olhe primeiro. Depois toque\".",
+          "pause": null,
+          "startSec": 243.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "This Friday, consider the skills you think are finished. Somewhere, a street is dark, and you know where the panel is.",
+          "pt": "Nesta sexta-feira, pense nas habilidades que você acha que já acabaram. Em algum lugar, uma rua está escura, e você sabe onde fica o quadro de luz.",
+          "pause": null,
+          "startSec": 251.7
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Retirement, Dora likes to say, is just a change of employer. She works for the market now, pays herself in tamales, and is never late.",
+          "pt": "A aposentadoria, Dora gosta de dizer, é só uma mudança de patrão. Ela trabalha para o mercado agora, paga a si mesma em tamales e nunca se atrasa.",
+          "pause": null,
+          "startSec": 259.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "And when the bulbs come on at dusk, row by row, gold against the Texas sky, everyone remembers who climbed the ladder.",
+          "pt": "E quando as lâmpadas se acendem ao anoitecer, fileira por fileira, douradas contra o céu do Texas, todos se lembram de quem subiu na escada.",
+          "pause": null,
+          "startSec": 269
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "What a story. Now, vocabulary time. Seven key words from the story. Listen, then repeat out loud.",
+          "pt": "Que história! Agora, hora do vocabulário. Sete palavras-chave da história. Ouça e depois repita em voz alta.",
+          "pause": null,
+          "startSec": 276.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Word 1: fragile. easily broken or damaged; delicate.",
+          "pt": "Palavra 1: fragile (frágil). Que quebra ou se danifica com facilidade; delicado.",
+          "pause": null,
+          "startSec": 283.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The market depended on one fragile string of lights.",
+          "pt": "O mercado dependia de um frágil cordão de luzes.",
+          "pause": "repeat",
+          "startSec": 289.6
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Word 2: vendor. a person who sells goods at a market or stall.",
+          "pt": "Palavra 2: vendor (vendedor). Uma pessoa que vende produtos num mercado ou barraca.",
+          "pause": null,
+          "startSec": 296.1
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Every vendor needed Friday night to pay the rent.",
+          "pt": "Todo vendedor precisava da noite de sexta-feira para pagar o aluguel.",
+          "pause": "repeat",
+          "startSec": 302.1
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Word 3: junction box. an electrical box where wires connect.",
+          "pt": "Palavra 3: junction box (caixa de derivação). Uma caixa elétrica onde os fios se conectam.",
+          "pause": null,
+          "startSec": 307.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "A branch had crushed a junction box behind the stage.",
+          "pt": "Um galho tinha esmagado uma caixa de derivação atrás do palco.",
+          "pause": "repeat",
+          "startSec": 312.6
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Word 4: isolate. to separate something from the rest, often for safety.",
+          "pt": "Palavra 4: isolate (isolar). Separar uma coisa do resto, muitas vezes por segurança.",
+          "pause": null,
+          "startSec": 318.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "She isolated the wet section before touching anything.",
+          "pt": "Ela isolou a parte molhada antes de tocar em qualquer coisa.",
+          "pause": "repeat",
+          "startSec": 324.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Word 5: reroute. to send something along a different path.",
+          "pt": "Palavra 5: reroute (redirecionar). Mandar uma coisa por um caminho diferente.",
+          "pause": null,
+          "startSec": 331.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "She rerouted power from the community hall.",
+          "pt": "Ela redirecionou a energia do salão comunitário.",
+          "pause": "repeat",
+          "startSec": 336.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Word 6: breaker. a switch that stops electrical flow for safety.",
+          "pt": "Palavra 6: breaker (disjuntor). Um interruptor que corta a energia elétrica por segurança.",
+          "pause": null,
+          "startSec": 342.8
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "She flipped the final breaker and the lights returned.",
+          "pt": "Ela ligou o último disjuntor, e as luzes voltaram.",
+          "pause": "repeat",
+          "startSec": 348.3
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Word 7: collection. money gathered from many people for a purpose.",
+          "pt": "Palavra 7: collection (vaquinha). Dinheiro reunido de muitas pessoas para um fim.",
+          "pause": null,
+          "startSec": 354.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The vendors took up a collection for Dora.",
+          "pt": "Os vendedores fizeram uma vaquinha para Dora.",
+          "pause": "repeat",
+          "startSec": 359.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Now, daily common expressions from Texas. Real expressions, explained, with when to use them.",
+          "pt": "Agora, expressões comuns do dia a dia do Texas. Expressões de verdade, explicadas, e quando usá-las.",
+          "pause": null,
+          "startSec": 364.8
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "In Texas, people say: hold your breath. It means to wait anxiously for a result. Use it when everyone is nervous about an outcome. Do not use it when you are swimming underwater, literally.",
+          "pt": "No Texas, as pessoas dizem: hold your breath. Significa esperar ansiosamente por um resultado. Use quando todos estão nervosos com um desfecho. Não use quando você está nadando embaixo d'água, no sentido literal.",
+          "pause": null,
+          "startSec": 371.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "A hundred businesses held their breath.",
+          "pt": "Cem negócios prenderam a respiração.",
+          "pause": "repeat",
+          "startSec": 384.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "In Texas, people say: to their credit. It means they deserve praise for what they did. Use it when someone behaves well in a hard moment. Do not use it when you are paying with a credit card.",
+          "pt": "No Texas, as pessoas dizem: to their credit. Significa que elas merecem elogio pelo que fizeram. Use quando alguém age bem num momento difícil. Não use quando estiver pagando com cartão de crédito.",
+          "pause": null,
+          "startSec": 389.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "To their credit, the band kept playing.",
+          "pt": "Justiça seja feita, a banda continuou tocando.",
+          "pause": "repeat",
+          "startSec": 402
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "In Texas, people say: take up a collection. It means to gather money from a group to help someone. Use it after a fire, an illness, or a good deed. Do not use it when you collect stamps or coins as a hobby.",
+          "pt": "No Texas, as pessoas dizem: take up a collection. Significa juntar dinheiro de um grupo para ajudar alguém. Use depois de um incêndio, uma doença ou uma boa ação. Não use quando você coleciona selos ou moedas como passatempo.",
+          "pause": null,
+          "startSec": 406.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The vendors took up a collection.",
+          "pt": "Os vendedores fizeram uma vaquinha.",
+          "pause": "repeat",
+          "startSec": 421.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "In Texas, people say: est. whenever she feels like it. A humorous twist on established, meaning she works on her own terms. Use it joking about a beloved volunteer. Do not use it on a legal business document.",
+          "pt": "No Texas, as pessoas dizem: est. whenever she feels like it. Uma brincadeira com a palavra \"established\" (fundado em), que significa que ela trabalha do jeito dela. Use brincando sobre uma voluntária querida. Não use num documento comercial oficial.",
+          "pause": null,
+          "startSec": 426.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Keeper of the Lights, est. whenever she feels like it.",
+          "pt": "Guardiã das Luzes, desde quando ela bem entender.",
+          "pause": "repeat",
+          "startSec": 441.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "In Texas, people say: change of employer. Here it jokingly means retirement is not stopping work, just choosing who you work for. Use it talking warmly about an active retirement. Do not use it in a formal resignation letter.",
+          "pt": "No Texas, as pessoas dizem: change of employer. Aqui, em tom de brincadeira, significa que se aposentar não é parar de trabalhar, só escolher para quem você trabalha. Use falando com carinho de uma aposentadoria ativa. Não use numa carta formal de demissão.",
+          "pause": null,
+          "startSec": 448
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Retirement is just a change of employer.",
+          "pt": "A aposentadoria é só uma mudança de patrão.",
+          "pause": "repeat",
+          "startSec": 464.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Brief grammar: past perfect for earlier actions. Use had plus the past participle for an action completed before another past moment. The panel had not failed; the branch had crushed the box before Dora arrived. This ordering makes stories clear.",
+          "pt": "Gramática rápida: \"past perfect\" para ações anteriores. Use \"had\" mais o particípio passado para uma ação terminada antes de outro momento do passado. O quadro de luz não tinha falhado; o galho tinha esmagado a caixa antes de Dora chegar. Essa ordem deixa as histórias claras.",
+          "pause": null,
+          "startSec": 470.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The rain had started before the lights went out.",
+          "pt": "A chuva tinha começado antes de as luzes se apagarem.",
+          "pause": "repeat",
+          "startSec": 487.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Dora had retired, but she still carried her tools.",
+          "pt": "Dora tinha se aposentado, mas ainda carregava as suas ferramentas.",
+          "pause": "repeat",
+          "startSec": 493.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Lucia had sold out by the time the power returned.",
+          "pt": "Lucia já tinha vendido tudo quando a energia voltou.",
+          "pause": "repeat",
+          "startSec": 499.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Had the manager checked the panel yet?",
+          "pt": "O gerente já tinha verificado o quadro de luz?",
+          "pause": "repeat",
+          "startSec": 506
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Your turn. Complete the sentence: By the time Dora arrived, the crowd ___ already ___ waiting. Use had and been.",
+          "pt": "Sua vez. Complete a frase: \"By the time Dora arrived, the crowd ___ already ___ waiting\". Use \"had\" e \"been\".",
+          "pause": "answer",
+          "startSec": 511.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "The answer is: By the time Dora arrived, the crowd had already been waiting. Excellent!",
+          "pt": "A resposta é: \"By the time Dora arrived, the crowd had already been waiting.\" (Quando Dora chegou, a multidão já estava esperando.) Excelente!",
+          "pause": null,
+          "startSec": 525.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Now, small-talk practice. Three short conversations. Listen, and repeat the important lines in your head.",
+          "pt": "Agora, prática de bate-papo. Três conversas curtas. Ouça e repita mentalmente as falas importantes.",
+          "pause": null,
+          "startSec": 532.3
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The lights just went out everywhere.",
+          "pt": "As luzes acabaram de se apagar em toda parte.",
+          "pause": null,
+          "startSec": 539.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Stay calm. Where is the main panel?",
+          "pt": "Fique calmo. Onde fica o quadro de luz principal?",
+          "pause": null,
+          "startSec": 543.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Behind the stage, near the alley.",
+          "pt": "Atrás do palco, perto do beco.",
+          "pause": null,
+          "startSec": 546.8
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Hold the flashlight, please. Look first, then touch.",
+          "pt": "Segure a lanterna, por favor. Olhe primeiro, depois toque.",
+          "pause": null,
+          "startSec": 550
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "You got it. We have got your back.",
+          "pt": "Pode deixar. Pode contar com a gente.",
+          "pause": null,
+          "startSec": 553.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "How long until the power comes back?",
+          "pt": "Quanto tempo até a energia voltar?",
+          "pause": null,
+          "startSec": 556.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The company says midnight, unfortunately.",
+          "pt": "A empresa diz que só à meia-noite, infelizmente.",
+          "pause": null,
+          "startSec": 559.8
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "That would ruin our whole Friday.",
+          "pt": "Isso estragaria a nossa sexta-feira inteira.",
+          "pause": null,
+          "startSec": 562.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Wait, Dora is checking the panel now.",
+          "pt": "Espere, Dora está verificando o quadro de luz agora.",
+          "pause": null,
+          "startSec": 565.7
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Then we still have a chance.",
+          "pt": "Então ainda temos uma chance.",
+          "pause": null,
+          "startSec": 569.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Dora, the vendors collected this for you.",
+          "pt": "Dora, os vendedores juntaram isto para você.",
+          "pause": null,
+          "startSec": 572
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "That is kind, but spend it on safety boxes.",
+          "pt": "É muita gentileza, mas gaste com caixas de segurança.",
+          "pause": null,
+          "startSec": 575.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Are you sure? You saved the market.",
+          "pt": "Tem certeza? Você salvou o mercado.",
+          "pause": null,
+          "startSec": 579.2
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Then let us make sure it never happens again.",
+          "pt": "Então vamos garantir que nunca mais aconteça.",
+          "pause": null,
+          "startSec": 582.7
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Keeper of the Lights, indeed.",
+          "pt": "Guardiã das Luzes, de verdade.",
+          "pause": null,
+          "startSec": 586.6
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Now, our moral story. A short story with a lesson for your heart. Listen carefully.",
+          "pt": "Agora, a nossa história com moral. Uma história curta com uma lição para o seu coração. Ouça com atenção.",
+          "pause": null,
+          "startSec": 589.2
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "In a small town, an old clockmaker repaired the church tower clock every spring, although the council had stopped paying him.",
+          "pt": "Numa cidadezinha, um velho relojoeiro consertava o relógio da torre da igreja toda primavera, embora a prefeitura tivesse parado de lhe pagar.",
+          "pause": null,
+          "startSec": 595.5
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "His son asked why he climbed those narrow stairs for free, carrying oil and tools.",
+          "pt": "O filho perguntou por que ele subia aquelas escadas estreitas de graça, carregando óleo e ferramentas.",
+          "pause": null,
+          "startSec": 604.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "The clockmaker said, 'Because the town still tells its life by that bell. Weddings, funerals, lunch. Somebody must keep it honest.'",
+          "pt": "O relojoeiro disse: \"Porque a cidade ainda conta a vida por aquele sino. Casamentos, enterros, almoço. Alguém precisa mantê-lo honesto\".",
+          "pause": null,
+          "startSec": 610.4
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "When he died, the town discovered his notebook: forty years of repairs and every apprentice he had taught.",
+          "pt": "Quando ele morreu, a cidade descobriu o seu caderno: quarenta anos de consertos e todos os aprendizes que ele tinha ensinado.",
+          "pause": null,
+          "startSec": 619.5
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Three of those apprentices, now grown, took over the tower together, and the bell has not missed a Friday since, not once.",
+          "pt": "Três desses aprendizes, já adultos, assumiram a torre juntos, e o sino não perdeu uma sexta-feira desde então, nem uma única vez.",
+          "pause": null,
+          "startSec": 626.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Dora understood the same truth under the market lights. A skill kept only for yourself goes dark. A skill handed to others keeps a whole street lit.",
+          "pt": "Dora entendeu a mesma verdade sob as luzes do mercado. Uma habilidade guardada só para você se apaga. Uma habilidade passada aos outros mantém uma rua inteira acesa.",
+          "pause": null,
+          "startSec": 635.4
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Whatever you know, cooking, fixing, teaching, listening, somebody near you is in the dark, hoping you will show up.",
+          "pt": "Seja o que for que você saiba, cozinhar, consertar, ensinar, ouvir, alguém perto de você está no escuro, esperando que você apareça.",
+          "pause": null,
+          "startSec": 645.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "You do not need a title, a sign, or permission. You need a flashlight, a steady hand, and one more ladder.",
+          "pt": "Você não precisa de título, placa nem permissão. Precisa de uma lanterna, uma mão firme e mais uma escada.",
+          "pause": null,
+          "startSec": 653.9
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "And when you teach what you know, write it down and tell the story, so the light survives your own Fridays.",
+          "pt": "E quando você ensinar o que sabe, anote e conte a história, para que a luz sobreviva às suas próprias sextas-feiras.",
+          "pause": null,
+          "startSec": 662.2
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Because in the end, we are all keepers of some small light. The only question is whether we will pass the flashlight before the storm arrives.",
+          "pt": "Porque, no fim, todos nós somos guardiões de alguma pequena luz. A única questão é se vamos passar a lanterna adiante antes de a tempestade chegar.",
+          "pause": null,
+          "startSec": 669.8
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "A skill handed to others keeps a whole street lit.",
+          "pt": "Uma habilidade passada aos outros mantém uma rua inteira acesa.",
+          "pause": "repeat",
+          "startSec": 678.9
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Great work today. Your English is growing, one story at a time. If this free radio helps you, please donate via PayPal or PIX. Tap Donate. Thank you.",
+          "pt": "Ótimo trabalho hoje. O seu inglês está crescendo, uma história de cada vez. Se esta rádio gratuita ajuda você, faça uma doação por PayPal ou PIX. Toque em Donate. Obrigada.",
+          "pause": null,
+          "startSec": 686.1
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "This Friday, teach somebody one thing you know. Be a keeper of the lights.",
+          "pt": "Nesta sexta-feira, ensine a alguém uma coisa que você sabe. Seja um guardião das luzes.",
+          "pause": null,
+          "startSec": 696.7
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "You may request the complete audio script for this lesson. Each script is available for five dollars.",
+          "pt": "Você pode pedir o roteiro completo do áudio desta aula. Cada roteiro custa cinco dólares.",
+          "pause": null,
+          "startSec": 702.1
+        },
+        {
+          "speaker": "Professor Denny",
+          "en": "Keep listening to Professor Denny English Radio. New lessons every hour, every level, all day. I'm Professor Denny, with Teacher Anna. Bye-bye!",
+          "pt": "Continue ouvindo a Professor Denny English Radio. Aulas novas a cada hora, em todos os níveis, o dia todo. Eu sou o Professor Denny, com a Teacher Anna. Tchau, tchau!",
+          "pause": null,
+          "startSec": 708.6
+        },
+        {
+          "speaker": "Teacher Anna",
+          "en": "Bye-bye, everyone. Keep speaking English every day!",
+          "pt": "Tchau, pessoal. Continuem falando inglês todos os dias!",
+          "pause": null,
+          "startSec": 717.9
+        }
+      ]
     }
   ]
 }
