@@ -517,7 +517,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 6. **Neon later:** `lib/old-database.ts` first copies every table row by row, unchanged, into `old_database_copy` (compressed, goes on after an interruption), then adds only what Neon alone knew: script requests, owner's edits and approvals, templates. It never overwrites what the owner changed since the move, and never deletes. Deploys try it too.
 7. **Deploy** (`scripts/deploy-setup.ts`): no Turso or no answer = the deploy goes on and the station plays from its copies.
 8. **Login** checks `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` directly, so it works without a database.
-9. **Week 4 on 25 Dec 2026:** 346 lessons in storage (one Sunday Beginner lesson was the live upload test). Missing: the other 59 Sunday lessons and the 15 Saturday Advanced. All 420 transcripts are ready and attach by themselves on upload.
+9. **Week 4 is READY (25 Dec 2026, 12:14):** 420 lessons, all with transcript and proven sync. The last 74 (Sunday, Saturday Advanced) were uploaded through the Studio from the owner's folder. Due on air 11 Jan 2027. Week 1 still needs one more Friday Intermediate lesson before 18 Jan, or Week 4 plays again.
    - **Live since 25 Dec 2026, 10:46:** the owner connected Turso through Vercel; the deploy filled it in 12 s (2,696 items, 1,533 transcripts).
 10. **Tests:** `lib/turso.test.ts` (counts, readiness, 26 Dec to 10 Jan, uploads during the day, copy and merge of Neon, limits, renewed backup) and `lib/studio-turso.test.ts` (every Studio action on a real SQLite database).
 
