@@ -69,7 +69,7 @@
 - [x] 6.7 Live time announcement at :00 and :30 (CLAUDE.md §20)
 - [x] 6.6 Week 2 scripts (420 of 420): translate, measure starts, write `syncProof`, commit as `week-2-<weekday>-<level>.json`
 - [x] 6.8 Week 2 top-up scripts (143): translated, timed on the audio, sync proven, added to the same 28 files; all 563 rechecked with a fair listening test
-- [ ] 6.9 Weeks 3 and 4: audio, scripts, sync proof
+- [x] 6.9 Weeks 3 and 4: scripts, translation, sync proof (Week 4 still needs 74 lessons uploaded)
 - [ ] 6.10 Week 1 top-ups: 10 of 11 scripts translated, timed, proven; Friday Intermediate (Night Market Electrician) waits for its MP3
 - [x] 6.11 Studio → Transcripts: the owner imports a week's script PDFs, gets a report, previews and approves the sync (CLAUDE.md §21)
 - [ ] 6.12 Owner: first import in Edge or Chrome on a computer (checks the quality of the browser's Portuguese)
@@ -85,4 +85,4 @@
 - [x] 6.22 Quote of the Hour replaces the week songs: Quote kind, level and week rotation, clean Now Playing titles (CLAUDE.md §24)
 - [x] 6.23 Library upload takes a week's zip files and files every audio by its name (CLAUDE.md §24.11)
 - [x] 6.24 Turso instead of Neon: schema, move, saved copies first, usage warning, Studio → Database (CLAUDE.md §26)
-- [ ] 6.25 Owner: connect Turso on Vercel, one test upload; when Neon opens, "Copy the old database now"
+- [ ] 6.25 Turso connected (25 Dec 2026). Owner: one test upload; when Neon opens, "Copy the old database now"

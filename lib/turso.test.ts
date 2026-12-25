@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { asc, eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/libsql/migrator";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import backup from "../data/backup/library.json";
 import { ensureAutoDay, replanAutoDays } from "./auto-days";
 import { refreshedBackup } from "./backup-refresh";
@@ -41,7 +41,10 @@ describe("THE LIBRARY IN TURSO", () => {
   beforeAll(async () => {
     db = await empty();
     useDatabase(db);
+    // Week 4's sync is proven on the uploaded MP3s themselves; a test must not download hundreds of them.
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
     await rebuildLibrary(db);
+    vi.unstubAllGlobals();
   }, 240_000);
 
   it("holds every audio file of the storage, counted per week and kind", async () => {

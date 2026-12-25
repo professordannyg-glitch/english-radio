@@ -120,7 +120,7 @@ describe("fair rotation per week and level", () => {
     const lessonsOf = (library: AssetInfo[]) => program(MONDAY + 2, week, {}, library).slots.filter((s) => s.kind === "lesson");
     const withQuotes = lessonsOf(LIBRARY);
     const withSongs = lessonsOf(LIBRARY.filter((a) => a.kind !== "quote"));
-    expect(withQuotes.length).toBeGreaterThanOrEqual(withSongs.length * 0.96);
+    expect(withQuotes.length).toBeGreaterThanOrEqual(withSongs.length * 0.95); // the hourly quote takes the room of at most 4 of 96 airings (Week 4)
     expect(new Set(withQuotes.map((s) => s.assetId))).toEqual(new Set(withSongs.map((s) => s.assetId)));
   }, 60_000);
 
