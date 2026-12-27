@@ -12,6 +12,7 @@ import { ScriptRequestButton } from "@/components/listener/script-request";
 import { SCRIPT_PRICE_LABEL } from "@/lib/script-requests";
 import { Button } from "@/components/ui/button";
 import { displayTitle } from "@/lib/display-title";
+import { PAUSE_SOUND, volumeAt } from "@/lib/pause-sound";
 import { quoteTitle } from "@/lib/quotes";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import {
@@ -174,6 +175,7 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     if (!file) return;
     playingIdRef.current = seg.id;
     audio.loop = seg.loop;
+    audio.volume = volumeAt(seg.assetId, seg.endSec - v.secondsOfDay);
     const seekLive = () => {
       const live = viewAt(scheduleRef.current, now(), epochUTCms);
       audio.currentTime = audioOffsetSec(seg, Math.max(0, live.secondsOfDay - seg.startSec), file.durationSec);
@@ -252,6 +254,20 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     }, TICK_MS);
     return () => window.clearInterval(id);
   }, [epochUTCms, playLive, sync]);
+
+  // The soft sound of a pause (§28.6) fades away before the next item. Everything else plays at full volume (playLive).
+  const pauseId = current?.assetId === PAUSE_SOUND.id ? current.id : null;
+  useEffect(() => {
+    if (!pauseId) return;
+    const id = window.setInterval(() => {
+      const audio = audioRef.current;
+      const sch = scheduleRef.current;
+      const v = viewAt(sch, now(), epochUTCms);
+      const seg = sch.segments[v.index];
+      if (audio && seg && playingIdRef.current === seg.id) audio.volume = volumeAt(seg.assetId, seg.endSec - v.secondsOfDay);
+    }, 50);
+    return () => window.clearInterval(id);
+  }, [pauseId, epochUTCms]);
 
   // Browsers load their voices on first request; leaving the page stops the voice.
   useEffect(() => {

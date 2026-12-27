@@ -8,6 +8,7 @@ import { backupDay, isHeldDay } from "@/lib/backup-day";
 import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import { keepCopy, lastCopy } from "@/lib/last-good";
+import { withPauseSound } from "@/lib/pause-sound";
 import { TIME_CHECK_ID, TIME_CHECK_SEC, buildDay, weekdayOf, type AssetInfo, type DayWeeks, type PlannedSlot, type Segment } from "@/lib/scheduler";
 import { specialOfDay, specialOfTitle, type Special } from "@/lib/specials";
 import { attachTranscripts } from "@/lib/transcript";
@@ -110,7 +111,7 @@ async function buildSchedule(dayIndex: number): Promise<DaySchedule> {
   if (segments.some((s) => s.kind === "time")) audio[TIME_CHECK_ID] = { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC };
   // Transcripts ride along as versions only (the lines come from /api/transcript); {} if anything fails.
   const { transcripts } = attachTranscripts({ segments }, await transcriptVersions(ids));
-  return withVersion({ dayIndex, segments, audio, weeks, transcripts, special });
+  return withVersion(withPauseSound({ dayIndex, segments, audio, weeks, transcripts, special }));
 }
 
 /** The version is a hash of what airs, so any change to the day (a save, a retag, a delete) gives a new version and
@@ -137,7 +138,7 @@ function backupSchedule(dayIndex: number): DaySchedule | null {
     const built = backupDay(dayIndex);
     if (built) {
       const audio = { ...built.audio, [TIME_CHECK_ID]: { url: TIME_CHIME_URL, durationSec: TIME_CHECK_SEC } };
-      day = withVersion({ ...built, dayIndex, audio });
+      day = withVersion(withPauseSound({ ...built, dayIndex, audio }));
     }
   } catch (error) {
     console.error("[station] the backup day failed:", error instanceof Error ? error.message : error);
