@@ -47,6 +47,9 @@ describe("A WEEK'S ZIP FILES (§24.11)", () => {
     expect(filedByName("Station-ID-Week4-Sunday-Viral-02-Levels.mp3")).toEqual({ kind: "station_id", level: null });
     expect(filedByName("Phrase-Week4-Sunday-Viral-03-FL-The-Everglades.mp3")).toEqual({ kind: "phrase", level: null });
     expect(filedByName("Quote-Elementary-One-Moment-The-Buddha.mp3")).toEqual({ kind: "quote", level: "elementary" });
+    // New Year (§27): the special stands in front of the level.
+    expect(filedByName("NewYear-DEC31-Beginner-Texas-Leo-Counts-the-Last-Ten-Seconds-in-Austin.mp3")).toEqual({ kind: "lesson", level: "beginner" });
+    expect(filedByName("Quote-NewYear-NewYearsEve-Advanced-Begin-Anywhere-John-Cage.mp3")).toEqual({ kind: "quote", level: "advanced" });
     expect(filedByName("Music-Bed-Week4-Sunday-Viral-Sunday-River-Walk.mp3")).toBe("skip");
     expect(filedByName("recording-7.mp3")).toBeNull();
   });

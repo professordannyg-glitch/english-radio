@@ -16,7 +16,9 @@ export function filedByName(fileName: string): { kind: "lesson" | "station_id" |
   if (/^station[-_ ]?id/.test(name)) return { kind: "station_id", level: null };
   if (/^phrase/.test(name)) return { kind: "phrase", level: null };
   if (/^quote[-_ ]/.test(name)) return { kind: "quote", level: LEVELS.find((l) => name.includes(`-${l}-`)) ?? null };
-  const level = LEVELS.find((l) => name.startsWith(`${l}-`));
+  // "NewYear-DEC31-Beginner-…" (§27) carries its special in front of the level.
+  const lesson = name.replace(/^newyear[-_ ](dec31|jan1)[-_ ]/, "");
+  const level = LEVELS.find((l) => lesson.startsWith(`${l}-`));
   return level ? { kind: "lesson", level } : null;
 }
 
