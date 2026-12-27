@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { backupTranscript } from "@/lib/backup-day";
 import { serverEnv } from "@/lib/env";
 import { dayClock } from "@/lib/scheduler";
+import { withCurrentPrice } from "@/lib/script-requests";
 import { databaseDown, getDaySchedule } from "@/lib/station";
 import { chunkAllowed, hasPortuguese, liveOffsetForAsset, transcriptChunk } from "@/lib/transcript";
 import { getTranscript } from "@/lib/transcripts";
@@ -53,7 +54,7 @@ export async function GET(request: Request) {
     chunk,
     hasPortuguese: hasPortuguese(transcript.lines),
     exact: transcript.estimatedLines === 0,
-    lines: transcriptChunk(transcript.lines, chunk),
+    lines: withCurrentPrice(transcriptChunk(transcript.lines, chunk)),
   };
   return NextResponse.json(body, { headers: { "Cache-Control": "public, max-age=0, s-maxage=30" } });
 }

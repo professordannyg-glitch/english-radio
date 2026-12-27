@@ -6,7 +6,7 @@ import { changeRequestStatus } from "@/app/studio/requests/actions";
 import { Button } from "@/components/ui/button";
 import { LEVEL_STYLE } from "@/lib/level-style";
 import { LEVEL_LABELS, type Level } from "@/lib/scheduler";
-import { PAYMENT_METHOD_LABELS, REQUEST_STATUS_LABELS, type PaymentMethod, type RequestStatus, type StatusAction } from "@/lib/script-requests";
+import { PAYMENT_METHOD_LABELS, REQUEST_STATUS_LABELS, SCRIPT_OFFERS, splitTitles, type PaymentMethod, type RequestStatus, type StatusAction } from "@/lib/script-requests";
 import { cn } from "@/lib/utils";
 
 export interface RequestRowData {
@@ -19,6 +19,8 @@ export interface RequestRowData {
   lessonLevel: Level | null;
   paymentMethod: PaymentMethod;
   status: RequestStatus;
+  /** What this listener was asked to pay; older requests keep their old price. */
+  priceUsd: number;
 }
 
 const STATUS_STYLE: Record<RequestStatus, string> = {
@@ -35,8 +37,12 @@ export function RequestRow({ request: r }: { request: RequestRowData }) {
       const res = await changeRequestStatus(r.id, action);
       setError(res.ok ? null : res.error);
     });
-  const mailto = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(`Your script: ${r.lessonTitle} (${r.reference})`)}&body=${encodeURIComponent(
-    `Hi ${r.name},\n\nThank you for your payment. Your script for "${r.lessonTitle}" is attached.\n\nHappy learning!\nProfessor Denny English Radio`,
+  const titles = splitTitles(r.lessonTitle);
+  const what = titles.length > 1 ? `${titles.length} scripts` : r.lessonTitle;
+  const offer = Object.values(SCRIPT_OFFERS).find((o) => o.scripts === titles.length && o.usd === r.priceUsd);
+  const amount = r.paymentMethod === "pix" && offer ? offer.brlLabel : `US$${r.priceUsd.toFixed(2)}`;
+  const mailto = `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent(`${titles.length > 1 ? "Your" : "Your script:"} ${what} (${r.reference})`)}&body=${encodeURIComponent(
+    `Hi ${r.name},\n\nThank you for your payment. ${titles.length > 1 ? `Your ${what} are attached:\n${titles.map((t) => `- ${t}`).join("\n")}` : `Your script for "${r.lessonTitle}" is attached.`}\n\nHappy learning!\nProfessor Denny English Radio`,
   )}`;
 
   return (
@@ -46,9 +52,9 @@ export function RequestRow({ request: r }: { request: RequestRowData }) {
           <span className={cn("rounded-full border px-2.5 py-0.5 text-[11px] font-semibold", STATUS_STYLE[r.status])}>{REQUEST_STATUS_LABELS[r.status]}</span>
           <span className="font-mono text-xs text-muted-foreground">{r.reference}</span>
           <span className="text-xs text-muted-foreground">{r.createdLabel}</span>
-          <span className="text-xs text-muted-foreground">· {PAYMENT_METHOD_LABELS[r.paymentMethod]}</span>
+          <span className="text-xs text-muted-foreground">· {PAYMENT_METHOD_LABELS[r.paymentMethod]} · {amount}</span>
         </div>
-        <p className="mt-1.5 truncate text-sm font-medium">
+        <p className="mt-1.5 whitespace-pre-line break-words text-sm font-medium">
           {r.lessonTitle}
           {r.lessonLevel ? (
             <span className={cn("ml-2 rounded-full border px-2 py-0.5 align-middle text-[10px] font-semibold", LEVEL_STYLE[r.lessonLevel].chip)}>

@@ -39,6 +39,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
     lessonLevel: r.lessonLevel,
     paymentMethod: r.paymentMethod,
     status: r.status,
+    priceUsd: r.priceUsd,
   }));
   const tabs: (RequestStatus | null)[] = [null, ...REQUEST_STATUSES];
 

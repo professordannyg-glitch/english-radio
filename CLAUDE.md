@@ -16,7 +16,7 @@
 | Audience | English learners from all over the world, basic to advanced |
 | Home page one-liner | "Free English radio for learners everywhere: beginner to advanced, 24 hours a day." |
 | Content | The owner's own lesson audios and teacher-made segments only (see §7) |
-| Promotion | Donations (PayPal + PIX card) and **paid lesson scripts, US$5 each** (§15), both approved by the owner on **Vercel Pro** (19 Dec 2026). Still no ads and no falaemcena.com links unless the owner asks. |
+| Promotion | Donations (PayPal + PIX card) and **paid lesson scripts, US$1.99 / R$9,90 each or 5 for US$5 / R$24,90** (§15), both approved by the owner on **Vercel Pro** (19 Dec 2026). Still no ads and no falaemcena.com links unless the owner asks. |
 | Station timezone | America/Sao_Paulo (`STATION_TZ`). Store UTC, render in this zone. The listener page shows the next 24 hours in each listener's own zone. |
 | Budget | **Free tiers only** (see §8). Claude Pro with strict limits (see §12). |
 
@@ -180,6 +180,7 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Name everywhere:** "Professor Denny English Radio" (replaces "WAVE" in UI, metadata, manifest, README).
 - **Home page one-liner (English):** who it is for: English learners, beginner to advanced, 24 hours.
 - **Look (redesign 19 Dec 2026):** deep navy gradient `#050B1A → #0A1A3A`, glowing cyan `#22D3EE` accents and primary buttons, amber `#F5A524` for live elements (LIVE pill, play buttons), red `#EF4444` ON AIR badge with pulsing dot, glass cards (`glass` utility in `globals.css`), level colours A1 emerald / A2 cyan / B1–B2 violet / C1–C2 rose / Business amber (`lib/level-style.ts`). Hero: ON AIR badge + globe-and-mic motif with waveform bars (`components/listener/hero-visual.tsx`), tagline "Free English Radio — 24/7 — Beginner to Advanced". Player: glass Now Playing card, Next up preview, sticky mini-player when the card scrolls away (IntersectionObserver, design only). Keep: the frequency line (cyan, reacts to audio, doubles as progress), Geist UI + one expressive display face for the station name, 200–400 ms ease-out motion, `prefers-reduced-motion`, mobile-first thumb-reachable controls, skeletons + empty states, WCAG AA.
+- **Next 24 hours** (27 Dec 2026): closed by default with 4 hours, "See full 24 hours" / "Show less" (`today-list.tsx`).
 - The player shows the **current level** (Beginner/Elementary/Intermediate/Advanced) and when the next level starts.
 
 ---
@@ -265,7 +266,10 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
-## 15. Request a Script (US$5), added 19 Dec 2026
+## 15. Request a Script, added 19 Dec 2026
+
+> **Prices since 27 Dec 2026 (owner):** one script US$1.99 / R$9,90, five scripts US$5 / R$24,90. They live ONLY in `SCRIPT_OFFERS` (`lib/script-requests.ts`); older mentions of US$5 per script are history. PIX shows the price in reais. A pack is one request with five different lessons: `lesson_id` = the first, `lesson_title` = all five, one per line (`splitTitles`), payment note `5 scripts (SR-XXXXX)`.
+> **The announcement at the start and end of every lesson** is shown with the new price in the live text only (`withCurrentPrice` in `/api/transcript`). The recordings still say "five dollars", so stored transcripts and `data/transcripts` keep the recorded words: times, versions and sync proof belong to that audio. New recordings with the new sentence need nothing.
 
 - **Listener side:** "Request a Script — US$5" card next to the donation card, plus a button in the Now Playing card ("Get this lesson's script" pre-selects the lesson on air). One `<dialog>` per page (`components/listener/script-request.tsx`, opened with the `script-request:open` window event): lesson picker grouped by level (cached catalog `lib/lesson-catalog.ts`, tag `schedule`), name, email, PayPal or PIX, hidden honeypot field. Step 2 shows the payment: amount, a payment note `Script: <lesson> (SR-XXXXX)`, then a PayPal button or the PIX key (+ "send the equivalent in BRL", since PIX is reais only).
 - **Payment details live ONLY in `lib/payment-config.ts`** (shared with the donation card); never hardcode them elsewhere and never show more than the donation card does. PayPal uses a "Buy Now" link (`cmd=_xclick`, US$5.00, item = the note) to the same account, because PayPal's Donate links are for donations, not sales.

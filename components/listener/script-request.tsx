@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { displayTitle } from "@/lib/display-title";
 import { PIX_KEY, PIX_KEY_LABEL, PIX_NAME, copyText } from "@/lib/payment-config";
 import { LEVELS, LEVEL_LABELS, cefrLabel, type Level } from "@/lib/scheduler";
-import { SCRIPT_PRICE_LABEL, type PaymentMethod } from "@/lib/script-requests";
+import { SCRIPT_OFFERS, SCRIPT_PRICE_LABEL, type PaymentMethod, type ScriptOffer } from "@/lib/script-requests";
 import { cn } from "@/lib/utils";
 
 export interface RequestableLesson {
@@ -45,7 +45,16 @@ export function ScriptRequestCard({ className }: { className?: string }) {
       <p lang="pt-BR" className="mt-2 text-base leading-relaxed text-muted-foreground">
         Receba o roteiro de qualquer aula em PDF por e-mail
       </p>
-      <p className="mt-3 text-sm text-muted-foreground">{SCRIPT_PRICE_LABEL} per script · PayPal or PIX · sent as a PDF to your email after payment.</p>
+      <p className="mt-3 text-sm text-muted-foreground">PayPal or PIX · sent as a PDF to your email after payment.</p>
+      <ul className="mt-4 grid max-w-md grid-cols-2 gap-2">
+        {Object.values(SCRIPT_OFFERS).map((o) => (
+          <li key={o.name} className="rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3">
+            <span className="block text-xs text-muted-foreground">{o.name}</span>
+            <span className="block text-lg font-semibold text-amber">{o.usdLabel}</span>
+            <span className="block text-sm text-foreground">{o.brlLabel}</span>
+          </li>
+        ))}
+      </ul>
       <ScriptRequestButton className="mt-6" />
     </section>
   );
@@ -58,7 +67,8 @@ const field =
 export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [lessonId, setLessonId] = useState("");
+  const [offer, setOffer] = useState<ScriptOffer>("one");
+  const [lessonIds, setLessonIds] = useState<string[]>([]);
   const [method, setMethod] = useState<PaymentMethod>("paypal");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Extract<CreateRequestResult, { ok: true }> | null>(null);
@@ -69,7 +79,8 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
   useEffect(() => {
     const onOpen = (e: Event) => {
       const wanted = (e as CustomEvent<string | undefined>).detail;
-      setLessonId(wanted && lessons.some((l) => l.id === wanted) ? wanted : "");
+      setLessonIds(wanted && lessons.some((l) => l.id === wanted) ? [wanted] : []);
+      setOffer("one");
       setError(null);
       setDone(null);
       dialogRef.current?.showModal();
@@ -84,7 +95,15 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
     return () => window.clearTimeout(t);
   }, [copied]);
 
-  const chosen = lessons.find((l) => l.id === lessonId);
+  const wanted = SCRIPT_OFFERS[offer].scripts;
+  const chosen = lessonIds.flatMap((id) => lessons.filter((l) => l.id === id));
+  const missing = wanted - chosen.length;
+  const choose = (id: string) => setLessonIds((ids) => (offer === "one" ? [id] : ids.includes(id) || ids.length >= wanted ? ids : [...ids, id]));
+  const changeOffer = (o: ScriptOffer) => {
+    setOffer(o);
+    setLessonIds((ids) => ids.slice(0, SCRIPT_OFFERS[o].scripts));
+    setError(null);
+  };
   const close = () => dialogRef.current?.close();
   const submit = (form: FormData) =>
     startTransition(async () => {
@@ -107,7 +126,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
       <div className="p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">
-            {done ? "Almost done: pay to get your script" : `Request a Script — ${SCRIPT_PRICE_LABEL}`}
+            {done ? `Almost done: pay to get your ${done.offer === "five" ? "scripts" : "script"}` : "Request a Script"}
           </h2>
           <Button type="button" variant="ghost" size="icon" aria-label="Close" onClick={close} className="-mr-2 -mt-1 shrink-0">
             <X />
@@ -116,18 +135,45 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
 
         {!done ? (
           <form action={submit} className="mt-5 flex flex-col gap-4">
+            <fieldset className="text-sm">
+              <legend className="mb-1.5 text-muted-foreground">How many scripts?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {(Object.keys(SCRIPT_OFFERS) as ScriptOffer[]).map((o) => (
+                  <label
+                    key={o}
+                    className={cn(
+                      "cursor-pointer rounded-xl border px-3 py-2.5 text-center transition-colors duration-200 focus-within:ring-2 focus-within:ring-cyan/50",
+                      offer === o ? "border-cyan/70 bg-cyan/10 text-cyan" : "border-white/10 text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <input type="radio" name="offer" value={o} checked={offer === o} onChange={() => changeOffer(o)} className="sr-only" />
+                    <span className="block font-semibold">{SCRIPT_OFFERS[o].name}</span>
+                    <span className="block text-xs">
+                      {SCRIPT_OFFERS[o].usdLabel} / {SCRIPT_OFFERS[o].brlLabel}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <input type="hidden" name="lessonIds" value={lessonIds.join(",")} />
             <label className="flex flex-col gap-1.5 text-sm text-muted-foreground">
-              Lesson
-              <select name="lessonId" required value={lessonId} onChange={(e) => setLessonId(e.target.value)} className={field}>
+              {offer === "one" ? "Lesson" : missing > 0 ? `Lessons: choose ${missing} more` : "Lessons: all five chosen"}
+              <select
+                required={missing > 0}
+                disabled={offer === "five" && missing === 0}
+                value={offer === "one" ? (lessonIds[0] ?? "") : ""}
+                onChange={(e) => choose(e.target.value)}
+                className={field}
+              >
                 <option value="" disabled>
-                  {lessons.length ? "Choose a lesson" : "No lessons available yet"}
+                  {lessons.length ? offer === "five" && chosen.length > 0 ? "Add another lesson" : "Choose a lesson" : "No lessons available yet"}
                 </option>
                 {LEVELS.map((level) => {
                   const group = lessons.filter((l) => l.level === level);
                   return group.length ? (
                     <optgroup key={level} label={`${LEVEL_LABELS[level]} · ${cefrLabel(level)}`}>
                       {group.map((l) => (
-                        <option key={l.id} value={l.id}>
+                        <option key={l.id} value={l.id} disabled={offer === "five" && lessonIds.includes(l.id)}>
                           {displayTitle(l.title)}
                         </option>
                       ))}
@@ -136,8 +182,22 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
                 })}
               </select>
               {/* A closed list cuts long titles, so the chosen one is written out in full. */}
-              {chosen ? <span className="break-words text-foreground">{displayTitle(chosen.title)}</span> : null}
+              {offer === "one" && chosen[0] ? <span className="break-words text-foreground">{displayTitle(chosen[0].title)}</span> : null}
             </label>
+            {offer === "five" && chosen.length > 0 ? (
+              <ol className="flex flex-col gap-1.5 text-sm">
+                {chosen.map((l, i) => (
+                  <li key={l.id} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] py-1 pl-3 pr-1">
+                    <span className="min-w-0 flex-1 break-words">
+                      {i + 1}. {displayTitle(l.title)}
+                    </span>
+                    <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={`Remove ${displayTitle(l.title)}`} onClick={() => setLessonIds((ids) => ids.filter((id) => id !== l.id))}>
+                      <X />
+                    </Button>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
             <label className="flex flex-col gap-1.5 text-sm text-muted-foreground">
               Your name
               <input name="name" required maxLength={80} autoComplete="name" className={field} />
@@ -175,7 +235,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
               </div>
             </fieldset>
             <p className="text-xs leading-relaxed text-muted-foreground">
-              {SCRIPT_PRICE_LABEL} per script. Your name and email are used only to send this script. Nothing is charged automatically:
+              You pay {method === "pix" ? SCRIPT_OFFERS[offer].brlLabel : SCRIPT_OFFERS[offer].usdLabel} for {SCRIPT_OFFERS[offer].name}. Your name and email are used only to send {offer === "five" ? "these scripts" : "this script"}. Nothing is charged automatically:
               you pay on the next screen, and the PDF is emailed after Professor Denny confirms your payment.
             </p>
             {error ? (
@@ -183,24 +243,19 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
                 {error}
               </p>
             ) : null}
-            <Button type="submit" className="glow-cyan" disabled={pending || lessons.length === 0}>
+            <Button type="submit" className="glow-cyan" disabled={pending || lessons.length === 0 || missing > 0}>
               {pending ? "Saving…" : "Continue to payment"}
             </Button>
           </form>
         ) : (
           <div className="mt-5 flex flex-col gap-4 text-sm">
             <p className="text-muted-foreground">
-              Request <span className="font-mono text-foreground">{done.reference}</span> saved for <span className="text-foreground">{displayTitle(done.lessonTitle)}</span>.
+              Request <span className="font-mono text-foreground">{done.reference}</span> saved for <span className="text-foreground">{done.lessonTitles.map(displayTitle).join("; ")}</span>.
             </p>
             <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Amount</p>
-              <p className="mt-1 text-2xl font-semibold text-amber">{SCRIPT_PRICE_LABEL}</p>
-              {done.paymentMethod === "pix" ? (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  PIX is in reais: send the equivalent of {SCRIPT_PRICE_LABEL} in BRL at today&apos;s rate.{" "}
-                  <span lang="pt-BR">Envie o valor equivalente em reais.</span>
-                </p>
-              ) : null}
+              <p className="mt-1 text-2xl font-semibold text-amber">{done.paymentMethod === "pix" ? SCRIPT_OFFERS[done.offer].brlLabel : SCRIPT_OFFERS[done.offer].usdLabel}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{SCRIPT_OFFERS[done.offer].name}</p>
               <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Payment note (write this)</p>
               <div className="mt-1 flex items-center gap-2">
                 <p className="min-w-0 flex-1 break-words font-mono text-xs text-foreground select-all">{done.note}</p>
@@ -213,7 +268,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
             {done.paymentMethod === "paypal" && done.paypalUrl ? (
               <Button asChild className="glow-cyan">
                 <a href={done.paypalUrl} target="_blank" rel="noopener noreferrer">
-                  Pay {SCRIPT_PRICE_LABEL} with PayPal
+                  Pay {SCRIPT_OFFERS[done.offer].usdLabel} with PayPal
                 </a>
               </Button>
             ) : (
@@ -229,7 +284,7 @@ export function ScriptRequestDialog({ lessons }: { lessons: RequestableLesson[] 
             )}
 
             <p className="text-xs leading-relaxed text-muted-foreground">
-              After Professor Denny confirms your payment, the script PDF is emailed to <span className="text-foreground">{email}</span>. Keep your
+              After Professor Denny confirms your payment, {done.offer === "five" ? "the five script PDFs are" : "the script PDF is"} emailed to <span className="text-foreground">{email}</span>. Keep your
               reference <span className="font-mono">{done.reference}</span> in case you need to ask about it.
             </p>
             <Button type="button" variant="ghost" onClick={close}>

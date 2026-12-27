@@ -126,10 +126,10 @@ describe("THE OWNER'S STUDIO ON TURSO", () => {
 
   it("stores a listener's script request and the owner's steps with it", async () => {
     const lesson = (await db.select().from(schema.assets)).find((a) => a.kind === "lesson")!;
-    const ask = () => createScriptRequest({ name: "Ana", email: "ana@example.com", lessonId: lesson.id, paymentMethod: "pix", website: "" });
-    expect(await ask()).toMatchObject({ ok: true, lessonTitle: lesson.title });
+    const ask = () => createScriptRequest({ name: "Ana", email: "ana@example.com", lessonIds: lesson.id, offer: "one", paymentMethod: "pix", website: "" });
+    expect(await ask()).toMatchObject({ ok: true, lessonTitles: [lesson.title], offer: "one" });
     const [r] = await db.select().from(schema.scriptRequests);
-    expect(r).toMatchObject({ status: "pending_payment", priceUsd: 5 });
+    expect(r).toMatchObject({ status: "pending_payment", priceUsd: 1.99 });
     expect(await changeRequestStatus(r!.id, "mark_paid")).toEqual({ ok: true });
     expect((await db.select().from(schema.scriptRequests))[0]).toMatchObject({ status: "paid", paidAt: expect.any(Date) });
     for (let i = 0; i < 5; i++) await ask();

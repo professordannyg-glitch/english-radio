@@ -1,9 +1,25 @@
 // Pure helpers for "Request a Script" (CLAUDE.md §15): validation, payment notes and links, status changes. No I/O.
 import { PAYPAL_BUSINESS } from "./payment-config";
 
-/** Every script costs exactly this, in US dollars. */
-export const SCRIPT_PRICE_USD = 5;
-export const SCRIPT_PRICE_LABEL = "US$5";
+/** The only place with the prices (owner, 27 Dec 2026): PayPal charges dollars, PIX is paid in reais. */
+export const SCRIPT_OFFERS = {
+  one: { scripts: 1, usd: 1.99, usdLabel: "US$1.99", brlLabel: "R$9,90", name: "1 script" },
+  five: { scripts: 5, usd: 5, usdLabel: "US$5", brlLabel: "R$24,90", name: "5 scripts" },
+} as const;
+export type ScriptOffer = keyof typeof SCRIPT_OFFERS;
+export const SCRIPT_PRICE_LABEL = SCRIPT_OFFERS.one.usdLabel;
+
+/** The announcement the lessons open and close with, as recorded, and as listeners read it since the price changed. The stored
+ * transcripts keep the recorded words: their times were measured on that voice. */
+const RECORDED_ANNOUNCEMENT = "You may request the complete audio script for this lesson. Each script is available for five dollars.";
+export const SCRIPT_ANNOUNCEMENT = {
+  en: "You may request the complete audio script for this lesson for only one dollar ninety-nine, or five scripts for five dollars.",
+  pt: "Você pode pedir o roteiro completo do áudio desta aula por apenas um dólar e noventa e nove, ou cinco roteiros por cinco dólares.",
+};
+/** Transcript lines as listeners read them: the old price announcement in its new words, everything else and every time unchanged. */
+export function withCurrentPrice<T extends { en: string; pt: string | null }>(lines: readonly T[]): T[] {
+  return lines.map((l) => (l.en.trim() === RECORDED_ANNOUNCEMENT ? { ...l, en: SCRIPT_ANNOUNCEMENT.en, pt: l.pt === null ? null : SCRIPT_ANNOUNCEMENT.pt } : l));
+}
 
 export const PAYMENT_METHODS = ["paypal", "pix"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
@@ -27,7 +43,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export interface ScriptRequestInput {
   name: string;
   email: string;
-  lessonId: string;
+  /** One lesson, or five different ones. */
+  lessonIds: string[];
+  offer: ScriptOffer;
   paymentMethod: PaymentMethod;
 }
 
@@ -36,14 +54,17 @@ export function parseScriptRequest(raw: Record<string, unknown>): { ok: true; va
   if (typeof raw.website === "string" && raw.website.trim() !== "") return { ok: false, error: "Something went wrong. Please try again." };
   const name = String(raw.name ?? "").trim().replace(/\s+/g, " ");
   const email = String(raw.email ?? "").trim().toLowerCase();
-  const lessonId = String(raw.lessonId ?? "");
+  const offer: ScriptOffer = raw.offer === "five" ? "five" : "one";
+  const lessonIds = String(raw.lessonIds ?? "").split(",").filter(Boolean);
   const paymentMethod = raw.paymentMethod;
   if (!name) return { ok: false, error: "Please write your name." };
   if (name.length > MAX_NAME) return { ok: false, error: `Please keep your name under ${MAX_NAME} characters.` };
   if (!email || email.length > MAX_EMAIL || !EMAIL.test(email)) return { ok: false, error: "Please write a valid email: the script is sent there." };
-  if (!UUID.test(lessonId)) return { ok: false, error: "Please choose a lesson." };
+  if (lessonIds.length !== SCRIPT_OFFERS[offer].scripts || new Set(lessonIds).size !== lessonIds.length || !lessonIds.every((id) => UUID.test(id))) {
+    return { ok: false, error: offer === "five" ? "Please choose five different lessons." : "Please choose a lesson." };
+  }
   if (!PAYMENT_METHODS.includes(paymentMethod as PaymentMethod)) return { ok: false, error: "Please choose PayPal or PIX." };
-  return { ok: true, value: { name, email, lessonId, paymentMethod: paymentMethod as PaymentMethod } };
+  return { ok: true, value: { name, email, lessonIds, offer, paymentMethod: paymentMethod as PaymentMethod } };
 }
 
 /** Short code that ties a payment to its request, e.g. "SR-7KQ2M". No look-alike characters (0/O, 1/I/L). */
@@ -54,8 +75,14 @@ export function referenceCode(randomBytes: Uint8Array): string {
   return `SR-${code}`;
 }
 
-/** The note the listener writes on the payment: the lesson name and the reference (PayPal allows 127 characters). */
-export function paymentNote(lessonTitle: string, reference: string): string {
+/** A request for five scripts keeps its titles in one text, one per line (titles are file names: never a line break inside). */
+export const joinTitles = (titles: readonly string[]) => titles.join("\n");
+export const splitTitles = (stored: string) => stored.split("\n");
+
+/** The note the listener writes on the payment: the lesson name (or "5 scripts") and the reference (PayPal allows 127 characters). */
+export function paymentNote(lessonTitles: readonly string[], reference: string): string {
+  if (lessonTitles.length > 1) return `${lessonTitles.length} scripts (${reference})`;
+  const lessonTitle = lessonTitles[0] ?? "";
   const suffix = ` (${reference})`;
   const prefix = "Script: ";
   const room = 127 - prefix.length - suffix.length;
@@ -63,13 +90,13 @@ export function paymentNote(lessonTitle: string, reference: string): string {
   return `${prefix}${title}${suffix}`;
 }
 
-/** PayPal "Buy Now" link for exactly US$5 to the station's PayPal account (Donate links are for donations only). */
-export function paypalPaymentUrl(note: string): string {
+/** PayPal "Buy Now" link for exactly the offer's price to the station's PayPal account (Donate links are for donations only). */
+export function paypalPaymentUrl(note: string, offer: ScriptOffer): string {
   const params = new URLSearchParams({
     cmd: "_xclick",
     business: PAYPAL_BUSINESS,
     item_name: note,
-    amount: SCRIPT_PRICE_USD.toFixed(2),
+    amount: SCRIPT_OFFERS[offer].usd.toFixed(2),
     currency_code: "USD",
     no_shipping: "1",
   });
