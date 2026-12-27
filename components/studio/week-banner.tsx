@@ -17,7 +17,7 @@ export async function WeekBanner() {
     <section aria-label="Week on air" className="mb-8 grid gap-3">
       {o.special ? (
         <p className="rounded-xl border border-amber/60 bg-amber/10 px-4 py-3 text-sm">
-          <span className="font-semibold text-amber">🎄 {o.special.label} is on air today.</span> Merry Christmas! Only this special&apos;s lessons,
+          <span className="font-semibold text-amber">{o.special.emoji} {o.special.label} is on air today.</span> {o.special.wish} Only this special&apos;s lessons,
           station IDs, phrases and quotes play. Week {o.active} is untouched and returns by itself on {o.special.backLabel} at 00:00.
         </p>
       ) : null}

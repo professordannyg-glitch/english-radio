@@ -645,6 +645,8 @@ export interface HalfHour {
   level: Level;
   /** Time for lessons in this half hour. */
   roomSec: number;
+  /** Default half an hour; a full hour on days planned by the hour (`Special.byHour`). */
+  lengthSec?: number;
 }
 
 /** A new round of quotes opens with ones not heard in the level's last hour (5 hours back), else not in the last half hour. */
@@ -698,8 +700,8 @@ export function planStrictRotation(
     for (const half of inOrder) {
       const queue = queues.get(half.level) ?? [];
       const list: AssetInfo[] = [];
-      let at = half.startSec + HALF_HOUR_SEC - half.roomSec;
-      const end = half.startSec + HALF_HOUR_SEC;
+      const end = half.startSec + (half.lengthSec ?? HALF_HOUR_SEC);
+      let at = end - half.roomSec;
       while (queue.length > 0) {
         const fewest = Math.min(...queue.map((e) => e.plays));
         const next = queue.filter((e) => e.plays === fewest);
@@ -810,8 +812,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   };
   const ids = fillerBag("station_id", stationIdItems);
   const phrases = fillerBag("phrase", phraseItems);
-  // A special day plays the active week's quotes, like any other day (§22, §24).
-  const quoteItems = (input.quotes ?? []).filter((q) => q.kind === "quote" && q.level !== null && q.weight > 0 && q.durationSec > 0 && weekFits(q, week) && dayFits(q, weekday));
+  // A special with its own quotes at every level plays only those (New Year); else the active week's, like any other day
+  // (Christmas; §22, §24). A special's quotes never air on another day.
+  const realQuotes = (input.quotes ?? []).filter((q) => q.kind === "quote" && q.level !== null && q.weight > 0 && q.durationSec > 0);
+  const ownQuotes = special ? realQuotes.filter((q) => specialOfTitle(q.title)?.id === special.id) : [];
+  const quoteItems = LEVELS.every((l) => ownQuotes.some((q) => q.level === l))
+    ? ownQuotes
+    : realQuotes.filter((q) => specialOfTitle(q.title) === null && weekFits(q, week) && dayFits(q, weekday));
   /** Each level's quotes rotate on their own (and per week): all play once before any repeats, also over midnight. */
   const quotesOf = (level: Level) => fillerBag("quote", quoteItems.filter((q) => q.level === level), level);
   // No music on special days either (owner's rule, 24 Dec 2026): the Christmas songs never air.
@@ -862,7 +869,16 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     if (specialPlans) return specialPlans;
     const longest = (items: readonly AssetInfo[]) => Math.max(0, ...items.map((a) => a.durationSec));
     const halves: HalfHour[] = [];
-    for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
+    if (special?.byHour) {
+      const quote = (at: number) => longest(quoteItems.filter((q) => q.level === levelAt(at)));
+      for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; ) {
+        const whole = at % 3600 === 0;
+        const lengthSec = whole ? 3600 : HALF_HOUR_SEC;
+        const opening = whole ? TIME_CHECK_SEC + longest(stationIdItems) + longest(phraseItems) : 0;
+        halves.push({ startSec: at, level: levelAt(at), lengthSec, roomSec: lengthSec - TIME_CHECK_SEC - opening - quote(at) });
+        at += lengthSec;
+      }
+    } else for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
       const opening = at % 3600 === 0 ? longest(stationIdItems) + longest(phraseItems) : 0;
       // Every hour has room for a full quote between its first lessons.
       const quote = at % 3600 === 0 ? longest(quoteItems.filter((q) => q.level === levelAt(at))) : 0;
@@ -959,7 +975,53 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     }
     for (const q of queue) place(q);
   };
+  /** Special days with long lessons (`byHour`): the hour's lessons are chosen together. The :30 announcement airs at :30
+   * exactly when the lessons can be split there; else at the first break after it (§20.2), never inside a lesson. */
+  const programLongHour = (level: Level, hourStart: number) => {
+    const quoteSec = Math.max(0, ...quoteItems.filter((q) => q.level === level).map((q) => q.durationSec));
+    const hourEnd = hourStart + 3600;
+    const middle = hourStart + HALF_HOUR_SEC;
+    const whole = fromSec < middle - EPS;
+    const planned = specialPlan().get(whole ? hourStart : middle) ?? [];
+    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
+    const quotes = quotesOf(level);
+    timeCheckHere(hourEnd);
+    if (whole) {
+      const id = ids.next(middle - cursor, prev());
+      if (id) place(id);
+      const phrase = phrases.next(middle - cursor, prev());
+      if (phrase) place(phrase);
+    }
+    /** Lessons with quotes shared out between them, then station IDs and phrases up to `end`. */
+    const part = (lessons: readonly AssetInfo[], end: number, sayTime: boolean) => {
+      const said = takeFull(quotes, "quote", end - cursor - length(lessons) - (sayTime ? TIME_CHECK_SEC : 0), QUOTE_APART_SEC);
+      const share = (i: number) => Math.ceil((i * said.length) / Math.max(1, lessons.length));
+      let due = sayTime;
+      for (const [i, lesson] of lessons.entries()) {
+        place(lesson);
+        if (due && cursor >= middle - EPS) {
+          timeCheckHere(hourEnd);
+          due = false;
+        }
+        for (const quote of said.slice(share(i), share(i + 1))) place(quote);
+      }
+      if (lessons.length === 0) for (const quote of said) place(quote);
+      fillAfterQuotes(end);
+    };
+    if (!whole) return part(planned, hourEnd, false);
+    // Split at :30: both halves must hold their lessons, one of them a quote too, and neither may be mostly fillers.
+    const splits = planned.map((_, k) => k + 1).filter((k) => {
+      const free = [middle - cursor - length(planned.slice(0, k)), HALF_HOUR_SEC - TIME_CHECK_SEC - length(planned.slice(k))];
+      return Math.min(...free) >= -EPS && Math.max(...free) >= quoteSec - EPS && Math.max(...free) <= HALF_HOUR_SEC / 3;
+    });
+    const k = splits[0];
+    if (k === undefined) return part(planned, hourEnd, true);
+    part(planned.slice(0, k), middle, false);
+    timeCheckHere(hourEnd);
+    part(planned.slice(k), hourEnd, false);
+  };
   const programTimedHour = (level: Level, hourStart: number) => {
+    if (special?.byHour) return programLongHour(level, hourStart);
     const hourEnd = hourStart + 3600;
     for (const half of [0, 1]) {
       if (half === 0 && fromSec >= hourStart + HALF_HOUR_SEC - EPS) continue; // re-planned from :30

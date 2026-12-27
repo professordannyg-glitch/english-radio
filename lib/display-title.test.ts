@@ -58,7 +58,7 @@ describe("DISPLAY TITLES", () => {
       expect(shown, t).toMatch(/^[A-Z0-9]/);
       for (const part of shown.split(" — ")) expect(part, t).toMatch(/^[A-Z0-9]/);
       expect(displayTitle(shown), t).toBe(shown);
-      expect(letters(shown), t).toBe(letters(t.replace(/^Christmas-(?=Christmas)/, "")));
+      expect(letters(shown), t).toBe(letters(t.replace(/^Christmas-(?=Christmas)/, "").replace(/^New ?Year[- ]DEC ?31/i, "New Years Eve").replace(/^New ?Year[- ]JAN ?1(?!\d)/i, "New Years Day")));
     }
   });
 
@@ -88,6 +88,19 @@ describe("Christmas songs (CLAUDE.md §22)", () => {
     for (const song of songs) {
       const clean = `${song} Professor Denny English Radio Choir`;
       for (const stored of [clean, `${clean}.mp3`, `Music-Bed-${clean.replace(/[ ()]+/g, "-")}`, `Music-Bed-Christmas-ChristmasEve-${clean}`]) expect(displayTitle(stored), stored).toBe(clean);
+    }
+  });
+});
+
+describe("NEW YEAR titles (CLAUDE.md §27)", () => {
+  it("shows clean titles for every New Year file", () => {
+    expect(displayTitle("NewYear DEC31 Elementary Texas Colt s Ranch New Year")).toBe("New Year's Eve — Elementary — Texas — Colt's Ranch New Year");
+    expect(displayTitle("Station-ID-NewYear-NewYearsDay-01")).toBe("Station ID — New Year's Day");
+    const files = Object.keys(JSON.parse(readFileSync("lib/fixtures/new-year-lengths.json", "utf8")) as Record<string, number>);
+    for (const f of files.filter((n) => !n.startsWith("Quote"))) for (const stored of [f, f.replace(/\.mp3$/, "").replace(/-/g, " ")]) {
+      const shown = displayTitle(stored);
+      expect(displayTitle(shown)).toBe(shown);
+      expect(shown).not.toMatch(/[-_]|DEC31|JAN1|NewYear/);
     }
   });
 });

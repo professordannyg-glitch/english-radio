@@ -4,11 +4,16 @@
 // Also loaded by plain Node (deploy import): no imports with runtime code from here.
 
 export interface Special {
-  id: "christmas-eve" | "christmas-day";
+  id: "christmas-eve" | "christmas-day" | "new-years-eve" | "new-years-day";
   /** Station date (America/Sao_Paulo). */
   date: string;
   label: string;
   greeting: string;
+  /** Shown in the Studio next to the label. */
+  emoji: string;
+  wish: string;
+  /** Lessons of 13 to 17 minutes: planned by the full hour, so one may run past :30 (§22). */
+  byHour?: true;
 }
 
 export const SPECIALS: readonly Special[] = [
@@ -17,12 +22,34 @@ export const SPECIALS: readonly Special[] = [
     date: "2026-12-24",
     label: "Christmas Eve Special",
     greeting: "Merry Christmas! Today every hour brings you Christmas lessons from Professor Denny and Teacher Anna.",
+    emoji: "🎄",
+    wish: "Merry Christmas!",
   },
   {
     id: "christmas-day",
     date: "2026-12-25",
     label: "Christmas Day Special",
     greeting: "Merry Christmas to you and your family! Today every hour brings you Christmas Day lessons from Professor Denny and Teacher Anna.",
+    emoji: "🎄",
+    wish: "Merry Christmas!",
+  },
+  {
+    id: "new-years-eve",
+    date: "2026-12-31",
+    label: "New Year's Eve Special",
+    greeting: "Happy New Year! Today every hour brings you New Year's Eve lessons from Professor Denny and Teacher Anna.",
+    emoji: "🎆",
+    wish: "Happy New Year!",
+    byHour: true,
+  },
+  {
+    id: "new-years-day",
+    date: "2027-01-01",
+    label: "New Year's Day Special",
+    greeting: "Happy New Year to you and your family! Today every hour brings you New Year's Day lessons from Professor Denny and Teacher Anna.",
+    emoji: "🎆",
+    wish: "Happy New Year!",
+    byHour: true,
   },
 ];
 
@@ -35,7 +62,7 @@ export function specialOfDay(dayIndex: number, epochUTCms: number): Special | nu
 const CHOIR = "Professor Denny English Radio Choir";
 /** The station's own gospel carols (owner request, 24 Dec 2026): full songs, original arrangements of traditional
  * public-domain carols. Uploaded as Music bed under these names; each list airs only on its own day. */
-export const SPECIAL_SONGS: Readonly<Record<Special["id"], readonly string[]>> = {
+export const SPECIAL_SONGS: Readonly<Record<"christmas-eve" | "christmas-day", readonly string[]>> = {
   "christmas-eve": [
     "God Rest Ye Merry Gentlemen (Joy)", "Silent Night (Peace)", "Joy to the World (Joy)", "Hark The Herald Angels Sing (Glory)",
     "O Come All Ye Faithful (Worship)", "Angels We Have Heard on High (Gloria)", "Away in a Manger (Peace)", "O Holy Night (Hope)",
@@ -47,7 +74,7 @@ export const SPECIAL_SONGS: Readonly<Record<Special["id"], readonly string[]>> =
 };
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 const SONGS = new Map(
-  SPECIALS.flatMap((special) => SPECIAL_SONGS[special.id].map((name) => [letters(name + CHOIR), { special, title: `${name} ${CHOIR}` }] as const)),
+  SPECIALS.flatMap((special) => (special.id === "christmas-eve" || special.id === "christmas-day" ? SPECIAL_SONGS[special.id] : []).map((name) => [letters(name + CHOIR), { special, title: `${name} ${CHOIR}` }] as const)),
 );
 
 /** The choir song a file holds, with the exact title listeners see; null for everything else. The day comes from the song
@@ -57,14 +84,19 @@ export function songOfTitle(title: string): { special: Special; title: string } 
   return SONGS.get(key) ?? null;
 }
 
-/** The special an item was made for, from its file name: "Christmas-ChristmasEve-…", "Phrase-Christmas-ChristmasDay-…".
+/** The special an item was made for, from its file name: "Christmas-ChristmasEve-…", "Phrase-Christmas-ChristmasDay-…", "NewYear-DEC31-…".
  * Such an item airs only on that date, and never counts for a normal week. */
 export function specialOfTitle(title: string): Special | null {
   const song = songOfTitle(title);
   if (song) return song.special;
   const name = letters(title);
   const found = /^(?:stationid|phrase|musicbed)?christmaschristmas(eve|day)/.exec(name);
-  return found ? (SPECIALS.find((s) => s.id === `christmas-${found[1]}`) ?? null) : null;
+  if (found) return SPECIALS.find((s) => s.id === `christmas-${found[1]}`) ?? null;
+  // "NewYear-DEC31-Beginner-…", "NewYear-JAN1-…", and the fillers "Station-ID-NewYear-NewYearsEve-01", "Quote-NewYear-NewYearsDay-…".
+  const newYear = /^newyear(dec31|jan1)(?:beginner|elementary|intermediate|advanced)/.exec(name) ?? /^(?:stationid|phrase|quote)newyearnewyears(eve|day)/.exec(name);
+  if (!newYear) return null;
+  const id = newYear[1] === "dec31" || newYear[1] === "eve" ? "new-years-eve" : "new-years-day";
+  return SPECIALS.find((s) => s.id === id) ?? null;
 }
 
 /** Whether an item may air on a day: a special's items only on their own date, normal items by their usual rules. */

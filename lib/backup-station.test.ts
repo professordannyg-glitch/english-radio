@@ -53,7 +53,9 @@ describe("THE STATION WITHOUT ITS DATABASE", () => {
   it("no lesson repeats before every lesson of its level has aired that day, on any day (owner rule, 24 Dec 2026)", () => {
     const station = createBackupStation(library, EPOCH);
     for (let d = 357; d <= 374; d++) {
-      const special = specialOfDay(d, EPOCH);
+      // The copy in git holds no New Year audio (each deploy renews the live copy, §26.4): the normal week then plays (§22.5).
+      const today = specialOfDay(d, EPOCH);
+      const special = today && library.assets.some((a) => a.kind === "lesson" && specialOfTitle(a.title)?.id === today.id) ? today : null;
       const week = d < 361 ? 1 : d < 368 ? 2 : 3;
       for (const l of LEVELS) {
         const pool = library.assets.filter((a) => a.kind === "lesson" && a.level === l && (special ? specialOfTitle(a.title)?.id === special.id : specialOfTitle(a.title) === null && a.week === week && dayFits(a, weekdayOf(d, EPOCH))));

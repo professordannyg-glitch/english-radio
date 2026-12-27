@@ -523,6 +523,22 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 27. New Year special (owner request, 26 Dec 2026)
+
+> 31 December 2026 (day 364) and 1 January 2027 (day 365). Everything in §22 holds; only what is new is written here.
+
+1. **Same rule as Christmas:** two entries in `SPECIALS` (`new-years-eve`, `new-years-day`), chosen by station date and file name (`NewYear-DEC31-…`, `…-NewYearsEve-…`, `NewYear-JAN1-…`, `…-NewYearsDay-…`). Nothing is stored, switched or deleted. 2 January 00:00 is normal Week 2 programming by itself.
+2. **Audio (owner's folder, measured):** 15 lessons per level and day, no top-ups. Dec 31: 202.3 / 214.8 / 206.6 / 229.9 minutes; Jan 1: 218.6 / 203.9 / 203.8 / 251.0. Eight station IDs and eight phrases a day.
+3. **Whole hours (`byHour`, `programLongHour` in `lib/scheduler.ts`):** these lessons are 13 to 17 minutes long, so three of them never fit two half hours. The hour is planned as one piece: time at :00, then lessons with quotes, IDs and phrases between. The :30 announcement airs exactly at :30 when the lessons can split there, else at the first break after it (up to 7.7 minutes later in the rehearsal). A lesson is never interrupted (§20).
+4. **Quotes:** a special with quotes of its own at all four levels plays only those; until they are uploaded the active week's play. A special's quotes never air on another day.
+5. **Rotation:** as §22.3, one queue per level. Rehearsal: all 15 of a level air before any repeats, closest repeat 12.7 hours.
+6. **Transcripts:** `data/transcripts/new-years-<eve|day>-<level>.json`, `syncProof` on every MP3. **How sync was proven:** two independent timing methods agree on all but 41 of 10,170 lines; those were settled by the recognizer or by hand. 9,460 lines were heard at their time by the speech recognizer, at least 76% of every beginning, middle and end third of every lesson. No line lights early, none more than 0.2 s late. Tools: `.timing/ny`.
+7. **Upload order:** the code and the scripts of a day are deployed first, then its MP3s: the script attaches to each file as it arrives.
+8. **`RULES_VERSION` stays 7:** normal days are programmed exactly as before, and each upload plans the coming days again (§22.3), so today is not disturbed by the deploy.
+9. **Tests:** `lib/new-year.test.ts` (real names and lengths in `lib/fixtures/new-year-lengths.json`).
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -557,7 +573,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Quotes (24 Dec 2026):** see §24; migration `0014_quote_kind`.
 - **Repeats audit (24 Dec 2026):** strict rotation on special days (§22.3) and no quick repeat in the normal weeks (§17.4); the four levels planned together on special days and uploads caught up during the day (§17.4, §22.3); `RULES_VERSION` 7 (7 = quotes on special days), no migration.
 - **Database over its limit (24 Dec 2026):** see §25. **Moved to Turso (25 Dec 2026):** see §26; live since that day.
-- **Tests:** 551 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **New Year special (26 Dec 2026):** see §27; no migration.
+- **Tests:** 563 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

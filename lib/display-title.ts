@@ -38,7 +38,9 @@ function wordsOf(title: string): string[] {
     .split(/[\s_\-‐-―]+/)
     .filter(Boolean)
     .flatMap((w) => (JOINED_NAMES[w.toLowerCase()] ?? w).split(" "))
-    .flatMap((w) => (/^(Mc|Mac|O')[A-Z]/.test(w) || w === "TopUp" ? [w] : w.replace(/([a-z])([A-Z][a-z])/g, "$1 $2").split(" ")));
+    .flatMap((w) => (/^(Mc|Mac|O')[A-Z]/.test(w) || w === "TopUp" ? [w] : w.replace(/([a-z])([A-Z][a-z])/g, "$1 $2").split(" ")))
+    // A file name has no apostrophe: "Colt-s-Ranch" is "Colt's Ranch".
+    .reduce<string[]>((out, w) => (w === "s" && out.length > 0 ? [...out.slice(0, -1), `${out[out.length - 1]}'s`] : [...out, w]), []);
 }
 
 function capital(word: string): string {
@@ -98,6 +100,16 @@ export function displayTitle(title: string): string {
       i += 2;
       special = true;
     }
+  }
+  // New Year (§22): "NewYear-DEC31-Beginner-…", "Station-ID-NewYear-NewYearsEve-01", and the clean title itself.
+  const newYear = starts("new", "year", "dec31") ? ["Eve", 3] : starts("new", "year", "jan1") ? ["Day", 3]
+    : starts("new", "year", "new", "years", "eve") ? ["Eve", 5] : starts("new", "year", "new", "years", "day") ? ["Day", 5]
+    : (filler || LEVEL_WORDS.has(low(i + 3) ?? "")) && starts("new", "year's", "eve") ? ["Eve", 3]
+    : (filler || LEVEL_WORDS.has(low(i + 3) ?? "")) && starts("new", "year's", "day") ? ["Day", 3] : null;
+  if (newYear) {
+    parts.push(`New Year's ${newYear[0]}`);
+    i += Number(newYear[1]);
+    special = true;
   }
   // "Beginner — …", but not "Advanced" as the only word.
   if (!filler && LEVEL_WORDS.has(low(i) ?? "") && i < words.length - 1) parts.push(capital(words[i++]!.toLowerCase()));

@@ -11,6 +11,7 @@ import { readImportFiles, weekOfFileName } from "@/lib/transcript-store";
 import { programDay, specialOnAir, weekReadiness } from "@/lib/weeks";
 
 const EPOCH = Date.UTC(2026, 0, 1, 3); // midnight of 1 Jan 2026 in America/Sao_Paulo
+const CHRISTMASES = SPECIALS.filter((s) => s.id.startsWith("christmas"));
 const EVE = 357;
 const DAY = 358;
 const WEEK_1: DayWeeks = [{ fromSec: 0, week: 1 }];
@@ -76,8 +77,8 @@ describe("CHRISTMAS SPECIAL: the dates", () => {
     expect(at("2026-12-25T00:00:00-03:00")).toBe("Christmas Day Special");
     expect(at("2026-12-25T23:59:59-03:00")).toBe("Christmas Day Special");
     expect(at("2026-12-26T00:00:00-03:00")).toBeNull();
-    for (let d = 0; d < 1500; d++) expect(specialOfDay(d, EPOCH) !== null).toBe(d === EVE || d === DAY);
-    for (const s of SPECIALS) expect(s.greeting).toContain("Merry Christmas");
+    for (let d = 0; d < 1500; d++) expect(specialOfDay(d, EPOCH)?.id.startsWith("christmas") ?? false).toBe(d === EVE || d === DAY);
+    for (const s of CHRISTMASES) expect(s.greeting).toContain("Merry Christmas");
   });
 
   it("knows its own audio by file name, and nothing else", () => {
@@ -292,7 +293,7 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
   const library: LibraryLesson[] = CHRISTMAS.filter(isLesson).map((a, i) => ({ id: a.id, title: a.title, kind: a.kind, level: a.level as Level, days: 1 << i % 7, week: (i % 4) + 1, durationSec: a.durationSec }));
 
   it("has 8 files: 15 lessons per level on Christmas Eve and on Christmas Day, 120 in all", () => {
-    expect(FILES.map((f) => f.name).sort()).toEqual(SPECIALS.flatMap((s) => LEVELS.map((l) => `${s.id}-${l}.json`)).sort());
+    expect(FILES.map((f) => f.name).sort()).toEqual(CHRISTMASES.flatMap((s) => LEVELS.map((l) => `${s.id}-${l}.json`)).sort());
     for (const { name, file } of FILES) {
       expect(importFileErrors(file)).toEqual([]);
       expect(name).toBe(`${file.special}-${file.level}.json`);
@@ -305,7 +306,7 @@ describe("CHRISTMAS SPECIAL: transcripts", () => {
       }
     }
     // Offered for an uploaded lesson whatever week and day it is filed under, but never part of a week's own import.
-    expect(readImportFiles({ week: 4, level: "beginner", days: ["mon"], specials: true }).map((f) => f.name).sort()).toEqual(["christmas-day-beginner.json", "christmas-eve-beginner.json", "week-4-monday-beginner.json"]);
+    expect(readImportFiles({ week: 4, level: "beginner", days: ["mon"], specials: true }).map((f) => f.name).filter((n) => !n.startsWith("new-years")).sort()).toEqual(["christmas-day-beginner.json", "christmas-eve-beginner.json", "week-4-monday-beginner.json"]);
     expect(readImportFiles({ week: 1 }).some((f) => f.file.special)).toBe(false);
     expect(FILES.every((f) => weekOfFile(f.file) === 0 && weekOfFileName(f.name) === 0)).toBe(true);
   });
@@ -378,7 +379,7 @@ describe("CHRISTMAS QUOTES: the week's quotes play on 24 and 25 December, never 
   const CHOIR = "Professor Denny English Radio Choir";
   /** The Library as it is: the active week's quotes, another week's, and songs that must never air. */
   const QUOTES = ([1, 2] as const).flatMap((week) => LEVELS.flatMap((level, l) => Array.from({ length: 8 }, (_, i) => make(`q${week}-${level}-${i}`, "quote", `Quote ${i} — Author`, 87 + l * 7 + i * 2, { level, week }))));
-  const SONGS = SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-${i}`, "music_bed", `${t} ${CHOIR}`, 145 + i * 5)));
+  const SONGS = (["christmas-eve", "christmas-day"] as const).flatMap((id) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-${i}`, "music_bed", `${t} ${CHOIR}`, 145 + i * 5)));
   const live = [...ALL, ...QUOTES, ...SONGS];
   const byId = new Map([...live, bed].map((a) => [a.id, a]));
   const eve = program(EVE, live);
@@ -387,7 +388,7 @@ describe("CHRISTMAS QUOTES: the week's quotes play on 24 and 25 December, never 
   const quotesOf = (slots: readonly PlannedSlot[], level: Level) => slots.filter((s) => s.kind === "quote" && levelAt(s.startSec) === level).map((s) => s.assetId!);
 
   it("knows all 16 songs by name, however the file name is written, and the day each belongs to", () => {
-    for (const { id } of SPECIALS) {
+    for (const id of ["christmas-eve", "christmas-day"] as const) {
       expect(SPECIAL_SONGS[id]).toHaveLength(8);
       for (const song of SPECIAL_SONGS[id]) {
         const clean = `${song} ${CHOIR}`;

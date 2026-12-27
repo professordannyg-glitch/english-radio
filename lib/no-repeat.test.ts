@@ -2,7 +2,7 @@
 // normal day in every week, title by title, also when the day is planned again (upload, transcript import, new rules).
 import { describe, expect, it } from "vitest";
 import { ALL_DAYS, LEVELS, WEEKS, dayBit, levelAt, weekdayOf, type AssetInfo, type Level, type PlannedSlot, type SegmentKind, type Week } from "@/lib/scheduler";
-import { SPECIALS, SPECIAL_SONGS, specialOfDay, specialOfTitle, storyOfTitle } from "@/lib/specials";
+import { SPECIAL_SONGS, specialOfDay, specialOfTitle, storyOfTitle } from "@/lib/specials";
 import { weekOfFile } from "@/lib/transcript-import";
 import { readImportFiles } from "@/lib/transcript-store";
 import { programDay } from "@/lib/weeks";
@@ -36,7 +36,7 @@ const LIBRARY: AssetInfo[] = [
   ]),
 ];
 const QUOTES = WEEKS.flatMap((week) => LEVELS.flatMap((level, l) => Array.from({ length: 8 }, (_, i) => make(`q-${week}-${level}-${i}`, "quote", `Quote ${i} — Author`, 87 + l * 7 + i * 2, { level, week }))));
-const SONGS = SPECIALS.flatMap(({ id }) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-song-${i}`, "music_bed", `${t} Professor Denny English Radio Choir`, 145 + i * 5)));
+const SONGS = (["christmas-eve", "christmas-day"] as const).flatMap((id) => SPECIAL_SONGS[id].map((t, i) => make(`${id}-song-${i}`, "music_bed", `${t} Professor Denny English Radio Choir`, 145 + i * 5)));
 /** As the live Library is: quotes, and songs that must never air. */
 const WITH_QUOTES = [...LIBRARY, ...QUOTES, ...SONGS];
 

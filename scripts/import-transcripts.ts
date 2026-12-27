@@ -57,7 +57,7 @@ async function main() {
     const mine = assets.filter((x) => specialOfTitle(x.title)?.id === s.id);
     const n = (k: string) => mine.filter((x) => x.kind === k).length;
     const own = mine.filter((x) => x.kind === "lesson");
-    log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("music_bed")} songs`);
+    log(`${s.label}: ${LEVELS.map((l) => `${l} ${own.filter((x) => x.level === l).length}`).join(", ")} lessons; ${own.filter((x) => facts.get(x.id)?.proven && facts.get(x.id)?.portuguese).length} of ${own.length} with a proven transcript; ${n("station_id")} station IDs, ${n("phrase")} phrases, ${n("quote")} quotes, ${n("music_bed")} songs`);
   }
   // Choir songs (§22), one line each: the log cuts long lines.
   for (const x of assets.filter((y) => /choir/i.test(y.title) || songOfTitle(y.title))) {
@@ -91,7 +91,7 @@ async function main() {
   }
   // Quotes (§24): what each week and level holds, and a normal week of it rehearsed on the live Library.
   if (bed) for (const w of WEEKS) {
-    const quotes = assets.filter((x) => x.kind === "quote" && x.week === w);
+    const quotes = assets.filter((x) => x.kind === "quote" && x.week === w && specialOfTitle(x.title) === null);
     const songs = assets.filter((x) => x.kind === "music_bed" && x.week === w && specialOfTitle(x.title) === null);
     if (!quotes.length && !songs.length) continue;
     const reachable = (await Promise.all(quotes.map((q) => fetch(q.url, { method: "HEAD" }).then((r) => r.ok, () => false)))).filter(Boolean).length;

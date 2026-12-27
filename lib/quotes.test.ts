@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { EDIT_KINDS, KIND_LABELS, UPLOAD_KINDS, filedAs, nameMismatch } from "@/lib/library";
 import { quoteFile, quoteTitle } from "@/lib/quotes";
 import { ALL_DAYS, LEVELS, WEEKS, buildDay, dayBit, levelAt, validateDay, weekdayOf, type AssetInfo, type Level, type PlannedSlot, type RotationState, type SegmentKind, type Week } from "@/lib/scheduler";
-import { SPECIALS, SPECIAL_SONGS } from "@/lib/specials";
+import { SPECIAL_SONGS } from "@/lib/specials";
 import { weekOfFile } from "@/lib/transcript-import";
 import { readImportFiles } from "@/lib/transcript-store";
 import { programDay, weekReadiness } from "@/lib/weeks";
@@ -53,7 +53,7 @@ describe("the Quote kind on screen", () => {
     expect(filedAs("music_bed", null, ["Quote-Elementary-A-Kind-Heart-Washington-Irving.mp3"])).toEqual({ kind: "quote", level: "elementary" });
     expect(filedAs("quote", "intermediate", ["my-own-quote.mp3"])).toEqual({ kind: "quote", level: "intermediate" });
     expect(filedAs("quote", null, ["my-own-quote.mp3"]).level).toBeNull(); // refused: a quote needs a level
-    for (const s of SPECIALS) for (const t of SPECIAL_SONGS[s.id]) expect(filedAs("quote", "beginner", [`${t} Professor Denny English Radio Choir.mp3`])).toEqual({ kind: "music_bed", level: null });
+    for (const t of Object.values(SPECIAL_SONGS).flat()) expect(filedAs("quote", "beginner", [`${t} Professor Denny English Radio Choir.mp3`])).toEqual({ kind: "music_bed", level: null });
     expect(filedAs("lesson", "beginner", ["Beginner-Greetings.mp3"])).toEqual({ kind: "lesson", level: "beginner" });
     expect(nameMismatch("Quote-Beginner-It-Goes-On-Robert-Frost.mp3", "lesson", "beginner")).toMatch(/name says Quote/);
     expect(quoteFile("Beginner-Quote-Story.mp3")).toBeNull();

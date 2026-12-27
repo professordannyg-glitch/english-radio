@@ -20,7 +20,7 @@ export interface WeekOverview {
   readiness: Record<Week, WeekReadiness>;
   autoDaily: boolean;
   /** The special on air today (§22), and when the normal week is back. */
-  special: { label: string; greeting: string; backLabel: string } | null;
+  special: { label: string; greeting: string; emoji: string; wish: string; backLabel: string } | null;
 }
 
 /** Shared by the banner and the page within one request. */
@@ -46,6 +46,6 @@ export const getWeekOverview = cache(async (): Promise<WeekOverview> => {
     planned: chosen?.week ?? decideMonday(before, readiness[nextWeek(before)], autoDaily).week,
     readiness,
     autoDaily,
-    special: special && { label: special.label, greeting: special.greeting, backLabel: formatStationDate(back, epochUTCms, timeZone) },
+    special: special && { label: special.label, greeting: special.greeting, emoji: special.emoji, wish: special.wish, backLabel: formatStationDate(back, epochUTCms, timeZone) },
   };
 });

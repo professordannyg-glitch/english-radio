@@ -30,7 +30,7 @@ export const LEVELLED_KINDS: readonly UploadKind[] = ["lesson", "quote"];
  */
 export function filedAs(kind: UploadKind, level: Level | null, names: readonly string[]): { kind: UploadKind; level: Level | null } {
   if (kind !== "quote" && kind !== "music_bed") return { kind, level: kind === "lesson" ? level : null };
-  if (names.some((n) => songOfTitle(n) !== null || specialOfTitle(n) !== null)) return { kind: "music_bed", level: null };
+  if (names.some((n) => songOfTitle(n) !== null || (specialOfTitle(n) !== null && quoteFile(n) === null))) return { kind: "music_bed", level: null };
   return { kind: "quote", level: names.map((n) => quoteFile(n)?.level).find(Boolean) ?? level };
 }
 
@@ -58,7 +58,7 @@ const NAME_KINDS: readonly [RegExp, UploadKind][] = [
   [/^phrase[-_ ]/i, "phrase"],
   [/^music[-_ ]?bed[-_ ]/i, "music_bed"],
   [/^quote[-_ ]/i, "quote"],
-  [/^(beginner|elementary|intermediate|advanced)[-_ ]/i, "lesson"],
+  [/^(?:new[-_ ]?year[-_ ]+(?:dec31|jan1)[-_ ]+)?(beginner|elementary|intermediate|advanced)[-_ ]/i, "lesson"],
 ];
 
 /**
@@ -70,7 +70,7 @@ export function nameMismatch(fileName: string, kind: UploadKind, level: Level | 
   const named = NAME_KINDS.find(([re]) => re.test(fileName));
   if (!named) return null;
   if (named[1] !== kind) return `This file's name says ${KIND_LABELS[named[1]]}, but you chose ${KIND_LABELS[kind]}. Not uploaded.`;
-  const inName = LEVELS.find((l) => fileName.toLowerCase().startsWith(l));
+  const inName = LEVELS.find((l) => fileName.toLowerCase().replace(/^new[-_ ]?year[-_ ]+(?:dec31|jan1)[-_ ]+/, "").startsWith(l));
   if (kind === "lesson" && inName && level && inName !== level) {
     return `This file's name says ${LEVEL_LABELS[inName]}, but you chose ${LEVEL_LABELS[level]}. Not uploaded.`;
   }
