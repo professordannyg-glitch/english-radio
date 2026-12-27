@@ -68,7 +68,7 @@ async function main() {
     const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
     const byId = new Map([...assets, bed].map((x) => [x.id, x]));
     const of = (k: string) => assets.filter((x) => x.kind === k);
-    for (let d = now; d < now + 7; d++) {
+    for (let d = now; d < now + 8; d++) {
       const special = specialOfDay(d, station);
       if (!special && !specialOfDay(d - 1, station)) continue;
       const active = weeksOfDay(changes, d);
@@ -76,7 +76,7 @@ async function main() {
       const day = buildDay(slots, byId, bed, weekdayOf(d, station), active, special);
       const aired = day.filter((x) => x.kind === "lesson");
       const wrong = validateDay(day, byId, weekdayOf(d, station), active, special).filter((v) => v.kind !== "back-to-back").length;
-      log(`Rehearsal of day ${d} (${special?.label ?? `normal, Week ${active[0]!.week}`}): ${aired.length} lessons air, ${aired.filter((x) => specialOfTitle(x.title)).length} of them special; ${wrong} rule problems`);
+      log(`Rehearsal of day ${d} (${special?.label ?? `normal, Week ${active[0]!.week}`}): ${aired.length} lessons air, ${aired.filter((x) => specialOfTitle(x.title)).length} of them special; ${wrong} rule problems; ${day.filter((x) => { const own = specialOfTitle(x.title); return own && own.id !== special?.id; }).length} items of another special`);
     }
     // Every week, day and level of the live Library: does any lesson repeat before the others of its level (§17)?
     const audit = (name: string, slots: Parameters<typeof auditRepeats>[0]) => {
