@@ -159,7 +159,8 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   }, []);
 
   const current: Segment | undefined = schedule.segments[view.index];
-  const next: Segment | null = schedule.segments[view.index + 1] ?? schedule.nextDayFirst;
+  // The short pauses between items (§28) are not worth announcing.
+  const next: Segment | null = schedule.segments.slice(view.index + 1).find((s) => s.kind !== "bed") ?? schedule.nextDayFirst;
 
   /** Points the audio element at the live position of the current segment. */
   const playLive = useCallback(() => {

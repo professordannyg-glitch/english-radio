@@ -6,8 +6,10 @@ import { getDb, schema } from "@/lib/db";
 import { serverEnv } from "@/lib/env";
 import {
   DAY_SEC,
+  FILLER_MEMORY_KEY,
   HALF_HOUR_SEC,
   dayClock,
+  fillerMemory,
   type AssetInfo,
   type AutoProgramInput,
   type PlannedSlot,
@@ -55,9 +57,9 @@ async function loadLibrary(): Promise<Library | null> {
 /** Raised when the programming rules change: a stored day with an older number is programmed again from the next hour.
  * Kept inside the stored rotation, where no pool reads it. 1 = live time announcements (§20),
  * 2 = special days (§22), 3 = a special never plays a lesson twice in one hour, 4 = strict rotation on special days and
- * no quick repeat when a new round begins (§17, §22), 5 = choir songs instead of music beds on special days (§22), 6 = the four levels planned together on special days, the same carol kept apart (§22), 7 = quotes instead of songs on special days too (§22, §24). Days before 24 December 2026 are never touched. */
+ * no quick repeat when a new round begins (§17, §22), 5 = choir songs instead of music beds on special days (§22), 6 = the four levels planned together on special days, the same carol kept apart (§22), 7 = quotes instead of songs on special days too (§22, §24), 8 = one filler at a time, never at the same clock time two days running (§28). Days before 24 December 2026 are never touched. */
 const RULES_KEY = "_rules";
-const RULES_VERSION = 7;
+const RULES_VERSION = 8;
 const withRules = (rotation: RotationState): RotationState => ({ ...rotation, [RULES_KEY]: { cycle: RULES_VERSION, played: [] } });
 const rulesOf = (rotation: unknown) => (rotation as RotationState | null)?.[RULES_KEY]?.cycle ?? 0;
 
@@ -73,7 +75,7 @@ async function loadSlots(templateId: string): Promise<PlannedSlot[]> {
 /** Rotation at the start of `dayIndex`: the stored end state of the latest earlier day, advanced through any skipped days. */
 async function startRotation(dayIndex: number, library: Library, changes: readonly WeekChange[]): Promise<RotationState> {
   const [prev] = await getDb()
-    .select({ dayIndex: schema.stationDays.dayIndex, rotation: schema.stationDays.rotation })
+    .select({ dayIndex: schema.stationDays.dayIndex, rotation: schema.stationDays.rotation, templateId: schema.stationDays.templateId })
     .from(schema.stationDays)
     .where(lt(schema.stationDays.dayIndex, dayIndex))
     .orderBy(desc(schema.stationDays.dayIndex))
@@ -82,6 +84,11 @@ async function startRotation(dayIndex: number, library: Library, changes: readon
   const from = Math.max(prev.dayIndex + 1, dayIndex - MAX_CATCH_UP_DAYS);
   // Skipped days advance with the week that was active on each of them (§19).
   let state = prev.rotation as RotationState;
+  // A day stored before §28 didn't note which fillers aired when: read them from its own slots.
+  if (state[FILLER_MEMORY_KEY]?.cycle !== prev.dayIndex) {
+    const fillers = [...library.stationIds, ...library.phrases, ...(library.quotes ?? [])];
+    state = { ...state, [FILLER_MEMORY_KEY]: fillerMemory(await loadSlots(prev.templateId), prev.dayIndex, fillers) };
+  }
   for (let d = from; d < dayIndex; d++) state = programDay({ ...library, dayIndex: d, rotation: state }, weeksOfDay(changes, d)).rotation;
   return state;
 }

@@ -1,6 +1,7 @@
 // Station scheduler: the ONLY place with scheduling and date math.
 // Pure functions: no DB, no network, no Date.now(). The current time is always passed in.
 
+import { quoteTitle } from "./quotes.ts";
 import { songOfTitle, specialOfTitle, storyOfTitle, type Special } from "./specials.ts";
 
 export const DAY_SEC = 86_400;
@@ -594,24 +595,30 @@ export class ShuffleBag {
    * Never starts a new cycle early: an empty list means nothing unplayed fits. `avoid` = sets of ids to leave out, the
    * strictest first: a looser set is used only when the stricter one would leave FILL_LOSS_SEC more of the time empty. */
   takeBest(maxSec: number, avoid: readonly ReadonlySet<string>[] = []): AssetInfo[] {
-    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
-    let best: AssetInfo[] = [];
-    for (const [i, leaveOut] of (avoid.length ? avoid : [new Set<string>()]).entries()) {
-      const fit = this.bestFit(maxSec, leaveOut);
-      if (i === 0 || (fit.length > 0 && best.length === 0) || (i < avoid.length - 1 && length(fit) > length(best) + FILL_LOSS_SEC)) best = fit;
-      if (best.length > 0 && maxSec - length(best) <= FILL_LOSS_SEC) break; // nothing looser could fill it much better
-    }
+    const best = this.bestOf(maxSec, avoid);
     for (const item of best) this.mark(item.id);
     return best;
   }
 
-  private bestFit(maxSec: number, leaveOut: ReadonlySet<string>): AssetInfo[] {
+  /** What `takeBest` would take, without taking it. `eachSec` = time kept free next to every item (its filler, §28). */
+  bestOf(maxSec: number, avoid: readonly ReadonlySet<string>[] = [], eachSec = 0): AssetInfo[] {
+    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec + eachSec, 0);
+    let best: AssetInfo[] = [];
+    for (const [i, leaveOut] of (avoid.length ? avoid : [new Set<string>()]).entries()) {
+      const fit = this.bestFit(maxSec, leaveOut, eachSec);
+      if (i === 0 || (fit.length > 0 && best.length === 0) || (i < avoid.length - 1 && length(fit) > length(best) + FILL_LOSS_SEC)) best = fit;
+      if (best.length > 0 && maxSec - length(best) <= FILL_LOSS_SEC) break; // nothing looser could fill it much better
+    }
+    return best;
+  }
+
+  private bestFit(maxSec: number, leaveOut: ReadonlySet<string>, eachSec: number): AssetInfo[] {
     const room = Math.floor(maxSec + EPS);
     const sums = new Map<number, AssetInfo[]>([[0, []]]);
     for (const item of this.unplayed()) {
       if (leaveOut.has(item.id)) continue;
       for (const [sum, list] of [...sums]) {
-        const total = sum + Math.ceil(item.durationSec - EPS);
+        const total = sum + Math.ceil(item.durationSec + eachSec - EPS);
         if (total <= room && !sums.has(total)) sums.set(total, [...list, item]);
       }
     }
@@ -647,10 +654,10 @@ export interface HalfHour {
   roomSec: number;
   /** Default half an hour; a full hour on days planned by the hour (`Special.byHour`). */
   lengthSec?: number;
+  /** Time kept free next to every lesson for its filler (§28). */
+  eachSec?: number;
 }
 
-/** A new round of quotes opens with ones not heard in the level's last hour (5 hours back), else not in the last half hour. */
-const QUOTE_APART_SEC = [5 * 3600, HALF_HOUR_SEC] as const;
 /** Orders tried when planning a special day; the best one wins. */
 const ROTATION_TRIES = 1500;
 /** The same carol at another level should come back only after this long. */
@@ -680,7 +687,7 @@ export function planStrictRotation(
       const e = { item, story: storyOfTitle(item.title), plays: times.length, last: Math.max(-Infinity, ...times) };
       stories.set(e.story, Math.max(stories.get(e.story) ?? -Infinity, e.last));
       return e;
-    }).filter((e) => e.item.durationSec <= widest + EPS));
+    }).filter((e) => e.item.durationSec <= widest + EPS)); // its filler may give way, the lesson never
   }
   const inOrder = [...halves].sort((a, b) => a.startSec - b.startSec);
 
@@ -702,6 +709,7 @@ export function planStrictRotation(
       const list: AssetInfo[] = [];
       const end = half.startSec + (half.lengthSec ?? HALF_HOUR_SEC);
       let at = end - half.roomSec;
+      const each = half.eachSec ?? 0;
       while (queue.length > 0) {
         const fewest = Math.min(...queue.map((e) => e.plays));
         const next = queue.filter((e) => e.plays === fewest);
@@ -709,16 +717,16 @@ export function planStrictRotation(
         const rank = (e: Entry) => Math.max(heard.get(e.story) ?? 0, -DAY_SEC) + seed.get(e.item.id)! * (mix + 1);
         // Not aired yet: any of them may come next, best the carol heard longest ago. Else strictly the lesson heard longest ago.
         const pick = unheard.length > 0
-          ? unheard.reduce<Entry | null>((a, b) => (at + b.item.durationSec > end + EPS || (a && rank(a) <= rank(b)) ? a : b), null)
+          ? unheard.reduce<Entry | null>((a, b) => (at + b.item.durationSec + each > end + EPS || (a && rank(a) <= rank(b)) ? a : b), null)
           : next.reduce((a, b) => (b.last < a.last ? b : a));
-        if (!pick || at + pick.item.durationSec > end + EPS) break;
+        if (!pick || at + pick.item.durationSec + each > end + EPS) break;
         const gap = at - (heard.get(pick.story) ?? -Infinity);
         score += pick.item.durationSec - Math.max(0, 1 - gap / STORY_GAP_SEC) * 1800 - (gap < STORY_GAP_SEC / 2 ? 6000 : 0);
         heard.set(pick.story, at);
         pick.plays += 1;
         pick.last = at;
         list.push(pick.item);
-        at += pick.item.durationSec;
+        at += pick.item.durationSec + each;
       }
       tried.set(half.startSec, list);
     }
@@ -728,6 +736,159 @@ export function planStrictRotation(
     }
   }
   return plan;
+}
+
+// ---- Fillers: one at a time, never the same clock hour two days running (CLAUDE.md §28) ----
+
+/** Station ID, Phrase of the Hour and Quote of the Hour: what plays between lessons. */
+export const FILLER_KINDS = ["station_id", "phrase", "quote"] as const satisfies readonly SegmentKind[];
+export function isFillerKind(kind: SegmentKind): boolean {
+  return (FILLER_KINDS as readonly SegmentKind[]).includes(kind);
+}
+
+/** What listeners recognise a filler by. Weeks 1 and 2 hold copies of the same 32 quotes: a copy is the same quote. */
+export function fillerKey(a: { kind: SegmentKind; title: string }): string {
+  return `${a.kind}:${(a.kind === "quote" ? quoteTitle(a.title) : a.title).toLowerCase().replace(/\.(mp3|m4a|wav|ogg|aac)$/, "").replace(/[^a-z0-9]+/g, "")}`;
+}
+
+/** Leftover time longer than this is shared out as short pauses instead of one long silence. */
+const PAUSE_SPLIT_SEC = 12;
+/** The same filler should come back only after this long, the longest that works. */
+const FILLER_APART_SEC = [12 * 3600, 9 * 3600, 7 * 3600, 5 * 3600, 3 * 3600, 2 * 3600, 3600, 0] as const;
+/** Kept inside the stored rotation: every filler that aired on a day ("startSec|key"); `cycle` = that day. */
+export const FILLER_MEMORY_KEY = "_fillers";
+
+interface FillerAiring { key: string; startSec: number }
+
+export function fillerMemory(slots: readonly PlannedSlot[], dayIndex: number, assets: readonly AssetInfo[]): BagState {
+  const byId = new Map(assets.map((a) => [a.id, a]));
+  return {
+    cycle: dayIndex,
+    played: slots.flatMap((s) => {
+      const a = s.assetId ? byId.get(s.assetId) : undefined;
+      return a && isFillerKind(s.kind) ? [`${Math.round(s.startSec)}|${fillerKey(a)}`] : [];
+    }),
+  };
+}
+
+/** What aired the day before `dayIndex`; empty when that day isn't known. */
+function readFillerMemory(rotation: RotationState, dayIndex: number): FillerAiring[] {
+  const kept = rotation[FILLER_MEMORY_KEY];
+  if (kept?.cycle !== dayIndex - 1) return [];
+  return kept.played.map((x) => ({ startSec: Number(x.slice(0, x.indexOf("|"))), key: x.slice(x.indexOf("|") + 1) }));
+}
+
+/** Two moments of consecutive days are "the same clock time" in the same hour, or less than half an hour apart. */
+const sameClock = (a: number, b: number) => Math.floor(a / 3600) === Math.floor(b / 3600) || Math.abs(a - b) < HALF_HOUR_SEC;
+
+/**
+ * Chooses one pool's fillers for the places `at` (seconds of the day, in order). Round by round: all of the pool airs before
+ * any airs again today (what already aired `today` counts), and none at a clock time where it aired `yesterday`. Within that,
+ * the same filler comes back as late as possible. A round is a matching of fillers and places, so it is found whenever it
+ * exists. Seeded: the same for every listener.
+ */
+export function assignFillers(seed: string, items: readonly AssetInfo[], at: readonly number[], today: readonly FillerAiring[], yesterday: readonly FillerAiring[]): AssetInfo[] {
+  const heard = [...today];
+  const out: AssetInfo[] = [];
+  const oneEach = new Map(items.map((a) => [fillerKey(a), a]));
+  for (let round = 0; oneEach.size > 0 && out.length < at.length; round++) {
+    const plays = (key: string) => heard.filter((h) => h.key === key).length;
+    const fewest = Math.min(...[...oneEach.keys()].map(plays));
+    const due = cycleOrder(seed, round, [...oneEach.keys()].filter((k) => plays(k) === fewest));
+    // Those that aired least yesterday come first when the round can't finish today.
+    const often = (key: string) => yesterday.filter((y) => y.key === key).length;
+    due.sort((a, b) => often(a) - often(b));
+    const places = at.slice(out.length, out.length + due.length);
+    let found: string[] | null = null;
+    // Only on a day that began under other rules can a round be impossible: then the clock time counts first, the round second.
+    const all = [...oneEach.keys()].sort((a, b) => plays(a) - plays(b));
+    for (const [strict, from] of [[true, due], [true, all], [false, due]] as const) {
+      for (const apart of FILLER_APART_SEC) {
+        const fits = (key: string, sec: number) =>
+          !(strict && yesterday.some((y) => y.key === key && sameClock(y.startSec, sec))) &&
+          !heard.some((h) => h.key === key && sec - h.startSec < apart) &&
+          !yesterday.some((y) => y.key === key && sec + DAY_SEC - y.startSec < apart);
+        found = matchPlaces(places, from, fits);
+        if (found) break;
+      }
+      if (found) break;
+    }
+    for (const [i, key] of (found ?? due.slice(0, places.length)).entries()) {
+      out.push(oneEach.get(key)!);
+      heard.push({ key, startSec: places[i]! });
+    }
+  }
+  return out;
+}
+
+/** One different key for every place, or null when impossible (augmenting paths; earlier keys are preferred). */
+function matchPlaces(places: readonly number[], keys: readonly string[], fits: (key: string, sec: number) => boolean): string[] | null {
+  const placeOf = new Map<string, number>();
+  const tryPlace = (i: number, seen: Set<string>): boolean => {
+    for (const key of keys) {
+      if (seen.has(key) || !fits(key, places[i]!)) continue;
+      seen.add(key);
+      const taken = placeOf.get(key);
+      if (taken === undefined || tryPlace(taken, seen)) {
+        placeOf.set(key, i);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (let i = 0; i < places.length; i++) if (!tryPlace(i, new Set())) return null;
+  const out: string[] = [];
+  for (const [key, i] of placeOf) out[i] = key;
+  return out;
+}
+
+export interface FillerAudit {
+  /** Fillers with no lesson since the filler before: must be 0. */
+  inSequence: number;
+  /** Fillers of the same kind as the filler before: must be 0. */
+  sameKind: number;
+  /** Fillers that aired again before all of their kind (quotes: of their level) had: must be 0. */
+  early: number;
+  /** Fillers that aired at the same clock time the day before: must be 0. */
+  sameTime: number;
+  fillers: number;
+  songs: number;
+  silentSec: number;
+  longestPauseSec: number;
+}
+
+/** Checks a day's fillers by the rules of §28. `pool` = the fillers that could air that day; `before` = the day before. */
+export function auditFillers(
+  day: readonly Pick<Segment, "kind" | "title" | "startSec" | "durationSec">[],
+  pool: readonly AssetInfo[],
+  before: readonly Pick<Segment, "kind" | "title" | "startSec">[] = [],
+): FillerAudit {
+  const r: FillerAudit = { inSequence: 0, sameKind: 0, early: 0, sameTime: 0, fillers: 0, songs: 0, silentSec: 0, longestPauseSec: 0 };
+  const plays = new Map(pool.filter((a) => isFillerKind(a.kind)).map((a) => [fillerKey(a), { group: `${a.kind}:${a.kind === "quote" ? a.level : ""}`, n: 0 }]));
+  const last = before.filter((s) => isFillerKind(s.kind)).map((s) => ({ key: fillerKey(s), startSec: s.startSec }));
+  let lesson = true;
+  let kind: SegmentKind | null = null;
+  for (const s of day) {
+    if (s.kind === "lesson") lesson = true;
+    if (s.kind === "music_bed") r.songs++;
+    if (s.kind === "bed") {
+      r.silentSec += s.durationSec;
+      r.longestPauseSec = Math.max(r.longestPauseSec, s.durationSec);
+    }
+    if (!isFillerKind(s.kind)) continue;
+    r.fillers++;
+    if (!lesson) r.inSequence++;
+    if (s.kind === kind) r.sameKind++;
+    lesson = false;
+    kind = s.kind;
+    const key = fillerKey(s);
+    if (last.some((y) => y.key === key && sameClock(y.startSec, s.startSec))) r.sameTime++;
+    const me = plays.get(key);
+    if (!me) continue;
+    if ([...plays.values()].some((p) => p.group === me.group && p.n < me.n)) r.early++;
+    me.n++;
+  }
+  return r;
 }
 
 export interface AutoProgramInput {
@@ -862,27 +1023,18 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   }
 
   let cursor = fromSec;
-  let fillerTurn = 0;
   /** Special days: every level's lessons for every half hour left today (§22), planned once. What aired this morning counts. */
   let specialPlans: Map<number, AssetInfo[]> | null = null;
   const specialPlan = (): Map<number, AssetInfo[]> => {
     if (specialPlans) return specialPlans;
-    const longest = (items: readonly AssetInfo[]) => Math.max(0, ...items.map((a) => a.durationSec));
     const halves: HalfHour[] = [];
-    if (special?.byHour) {
-      const quote = (at: number) => longest(quoteItems.filter((q) => q.level === levelAt(at)));
-      for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; ) {
-        const whole = at % 3600 === 0;
-        const lengthSec = whole ? 3600 : HALF_HOUR_SEC;
-        const opening = whole ? TIME_CHECK_SEC + longest(stationIdItems) + longest(phraseItems) : 0;
-        halves.push({ startSec: at, level: levelAt(at), lengthSec, roomSec: lengthSec - TIME_CHECK_SEC - opening - quote(at) });
-        at += lengthSec;
-      }
-    } else for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; at += HALF_HOUR_SEC) {
-      const opening = at % 3600 === 0 ? longest(stationIdItems) + longest(phraseItems) : 0;
-      // Every hour has room for a full quote between its first lessons.
-      const quote = at % 3600 === 0 ? longest(quoteItems.filter((q) => q.level === levelAt(at))) : 0;
-      halves.push({ startSec: at, level: levelAt(at), roomSec: HALF_HOUR_SEC - TIME_CHECK_SEC - opening - quote });
+    for (let at = Math.ceil(fromSec / HALF_HOUR_SEC - EPS) * HALF_HOUR_SEC; at < DAY_SEC; ) {
+      const top = at % 3600 === 0;
+      const lengthSec = special?.byHour && top ? 3600 : HALF_HOUR_SEC;
+      // Every hour has room for a quote, and every lesson for the filler before it (§28).
+      const quote = top || special?.byHour ? quoteExtra(levelAt(at)) : 0;
+      halves.push({ startSec: at, level: levelAt(at), lengthSec, eachSec: shortSec, roomSec: lengthSec - TIME_CHECK_SEC - quote });
+      at += lengthSec;
     }
     const aired = slots.flatMap((s) => (s.kind === "lesson" && s.assetId ? [{ assetId: s.assetId, startSec: s.startSec }] : []));
     specialPlans = planStrictRotation(`${input.dayIndex}:${special?.id}`, new Map(LEVELS.map((l) => [l, levelLessons(l)])), aired, halves);
@@ -892,17 +1044,6 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
   const place = (asset: AssetInfo, durationSec = asset.durationSec) => {
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: asset.kind, assetId: asset.id, startSec: cursor, durationSec });
     cursor = Math.round((cursor + durationSec) * 1000) / 1000;
-  };
-  /** Full quotes that fit `room` best: each of the pool once before any repeats, a new round opening with ones not heard lately. */
-  const takeFull = (pool: ShuffleBag, kind: SegmentKind, room: number, apartSec: readonly number[]): AssetInfo[] => {
-    const taken: AssetInfo[] = [];
-    while (pool.size > 0) {
-      const heard = (sec: number) => new Set([...slots.filter((s) => s.kind === kind && s.startSec > cursor - sec).map((s) => s.assetId ?? ""), ...taken.map((a) => a.id)]);
-      const fit = pool.takeBest(room - taken.reduce((n, a) => n + a.durationSec, 0), apartSec.map(heard));
-      if (fit.length === 0) break;
-      taken.push(...fit);
-    }
-    return taken;
   };
   /** After quotes nothing loops: the station IDs and phrases that together end closest to the announcement. */
   const fillAfterQuotes = (end: number) => {
@@ -943,11 +1084,112 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     slots.push({ id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, kind: "time", assetId: null, startSec: cursor, durationSec: TIME_CHECK_SEC });
     cursor = Math.round((cursor + TIME_CHECK_SEC) * 1000) / 1000;
   };
-  /** Special days: a phrase or station ID between two lessons, whenever the lessons still end on time. */
-  const placeBetween = (latestEnd: number) => {
-    const [first, second] = fillerTurn++ % 2 === 0 ? [phrases, ids] : [ids, phrases];
-    const filler = first.next(latestEnd - cursor, prev()) ?? second.next(latestEnd - cursor, prev());
-    if (filler) place(filler);
+  // ---- One filler at a time (§28): exactly one between two lessons, kinds alternating; which one is chosen at the end. ----
+  const isLastFiller = () => {
+    const last = [...slots].reverse().find((s) => s.kind !== "time" && s.kind !== "bed");
+    return last && last.kind !== "lesson" ? last.kind : null;
+  };
+  const lastFillerKind = () => [...slots].reverse().find((s) => isFillerKind(s.kind))?.kind ?? null;
+  const longestOf = (items: readonly AssetInfo[]) => Math.max(0, ...items.map((a) => a.durationSec));
+  const quotesAt = (level: Level) => quoteItems.filter((q) => q.level === level);
+  const poolOf = (kind: SegmentKind, level: Level) => (kind === "station_id" ? stationIdItems : kind === "phrase" ? phraseItems : quotesAt(level));
+  /** Room every lesson leaves for the filler before it, and the extra a quote needs. */
+  const shortSec = Math.max(longestOf(stationIdItems), longestOf(phraseItems));
+  const quoteExtra = (level: Level) => Math.max(0, longestOf(quotesAt(level)) - shortSec);
+  /** The kinds before `count` lessons: never the same kind as the one before, the kinds this hour still lacks first, then as
+   * much of `room` as possible. The first lesson gets none when a filler was the last thing heard. */
+  const chooseKinds = (count: number, level: Level, room: number, hourStart: number): (SegmentKind | null)[] => {
+    const kinds = FILLER_KINDS.filter((k) => poolOf(k, level).length > 0);
+    const cost = new Map(kinds.map((k) => [k, longestOf(poolOf(k, level))]));
+    const heard = new Set(slots.filter((s) => s.startSec >= hourStart - EPS).map((s) => s.kind));
+    let best: { list: (SegmentKind | null)[]; score: number } = { list: Array.from({ length: count }, () => null), score: -Infinity };
+    const go = (list: (SegmentKind | null)[], prevKind: SegmentKind | null, left: number) => {
+      if (list.length === count) {
+        const had = new Set(list);
+        const missing = FILLER_KINDS.reduce((n, k) => n + (had.has(k) && !heard.has(k) ? (k === "quote" ? 4000 : 2000) : 0), 0);
+        // Station ID first, at the top of the hour, when it makes no other difference.
+        const score = missing + list.filter(Boolean).length * 1000 - left + (list[0] === "station_id" && !heard.has("station_id") ? 1 : 0);
+        if (score > best.score + EPS) best = { list, score };
+        return;
+      }
+      if (list.length === 0 && isLastFiller() !== null) return go([null], prevKind, left);
+      for (const k of kinds) if (k !== prevKind && cost.get(k)! <= left + EPS) go([...list, k], k, left - cost.get(k)!);
+      go([...list, null], prevKind, left);
+    };
+    go([], lastFillerKind(), room);
+    return best.list;
+  };
+  /** Lessons with their fillers up to `end`; `timeAfter` = the lesson after which the :30 announcement airs;
+   * `tight` = the last lesson ends exactly at `end`. The fillers are
+   * places only (longest length of their kind) until `settle` chooses them. */
+  const blocks: { from: number; to: number; endSec: number; tight: boolean }[] = [];
+  const layOut = (lessons: readonly AssetInfo[], end: number, level: Level, hourStart: number, timeAfter = -1, tight = false) => {
+    const from = slots.length;
+    const room = end - cursor - lessons.reduce((n, l) => n + l.durationSec, 0) - (timeAfter >= 0 ? TIME_CHECK_SEC : 0);
+    const kinds = chooseKinds(lessons.length, level, room, hourStart);
+    for (const [i, lesson] of lessons.entries()) {
+      const kind = kinds[i];
+      if (kind) {
+        slots.push({ id: "", kind, assetId: null, startSec: cursor, durationSec: longestOf(poolOf(kind, level)) });
+        cursor += longestOf(poolOf(kind, level));
+      }
+      place(lesson);
+      if (i === timeAfter) timeCheckHere(end);
+    }
+    blocks.push({ from, to: slots.length, endSec: end, tight });
+    cursor = end;
+  };
+  /** Chooses every filler of the rest of the day, then writes the blocks with their real lengths. What is left of a block is
+   * shared out as short pauses around the fillers and lessons, never one long hole. */
+  const settle = () => {
+    const places = slots.filter((s) => s.startSec >= fromSec - EPS && isFillerKind(s.kind) && s.assetId === null);
+    const heardToday = slots.filter((s) => isFillerKind(s.kind) && s.assetId !== null);
+    const pools = new Map<string, { items: readonly AssetInfo[]; at: PlannedSlot[] }>();
+    for (const p of places) {
+      const level = levelAt(p.startSec);
+      const key = p.kind === "quote" ? `quote:${level}` : p.kind;
+      const pool = pools.get(key) ?? { items: poolOf(p.kind, level), at: [] };
+      pool.at.push(p);
+      pools.set(key, pool);
+    }
+    const yesterday = readFillerMemory(rotation, input.dayIndex);
+    const chosen = new Map<PlannedSlot, AssetInfo>();
+    for (const [key, pool] of pools) {
+      const today = heardToday.flatMap((s) => {
+        const item = pool.items.find((a) => a.id === s.assetId);
+        return item ? [{ key: fillerKey(item), startSec: s.startSec }] : [];
+      });
+      const seed = `${key}:w${week ?? 0}:${weekday}:d${input.dayIndex}${special ? `:${special.id}` : ""}`;
+      assignFillers(seed, pool.items, pool.at.map((p) => p.startSec), today, yesterday).forEach((item, i) => chosen.set(pool.at[i]!, item));
+    }
+    const out: PlannedSlot[] = [];
+    let at = 0;
+    const push = (s: Omit<PlannedSlot, "id">) => {
+      out.push({ ...s, id: `auto-${input.dayIndex}-${Math.round(s.startSec * 1000)}` });
+      at = Math.round((s.startSec + s.durationSec) * 1000) / 1000;
+    };
+    let next = 0;
+    for (const block of blocks) {
+      out.push(...slots.slice(next, block.from));
+      next = block.to;
+      const items = slots.slice(block.from, block.to).map((s) => {
+        const item = chosen.get(s);
+        return item ? { ...s, assetId: item.id, durationSec: item.durationSec } : s;
+      });
+      const last = out[out.length - 1];
+      at = items[0]?.startSec ?? (last ? last.startSec + last.durationSec : fromSec);
+      const free = block.endSec - at - items.reduce((n, s) => n + s.durationSec, 0);
+      const pause = items.length > 0 && free > PAUSE_SPLIT_SEC && !block.tight ? Math.floor((free / items.length) * 1000) / 1000 : 0;
+      for (const [i, s] of items.entries()) {
+        if (block.tight && i === items.length - 1 && free > EPS) push({ kind: "bed", assetId: input.bed.id, startSec: at, durationSec: Math.round((block.endSec - s.durationSec - at) * 1000) / 1000 });
+        push({ kind: s.kind, assetId: s.assetId, startSec: at, durationSec: s.durationSec });
+        const rest = i === items.length - 1 ? Math.round((block.endSec - at) * 1000) / 1000 : pause;
+        if (rest > EPS) push({ kind: "bed", assetId: input.bed.id, startSec: at, durationSec: rest });
+      }
+      if (items.length === 0 && block.endSec - at > EPS) push({ kind: "bed", assetId: input.bed.id, startSec: at, durationSec: block.endSec - at });
+    }
+    out.push(...slots.slice(next));
+    slots.splice(0, slots.length, ...out);
   };
   /** Lessons a new round must not open with (§17): heard in the last 11 hours, else 7 hours, else only the last item. */
   const avoidRecent = (): ReadonlySet<string>[] => {
@@ -963,62 +1205,30 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     pool.catchUp(plays);
     return pool;
   };
-  /** Puts quotes between the lessons of this half hour (all of them stay): lesson, quote, lesson, quote. */
-  const placeQuotes = (taken: readonly AssetInfo[], firstLesson: number) => {
-    const lessons = slots.splice(firstLesson);
-    if (lessons.length > 0) cursor = lessons[0]!.startSec;
-    const queue = [...taken];
-    for (const [i, l] of lessons.entries()) {
-      slots.push({ ...l, id: `auto-${input.dayIndex}-${Math.round(cursor * 1000)}`, startSec: cursor });
-      cursor = Math.round((cursor + l.durationSec) * 1000) / 1000;
-      for (const q of i === lessons.length - 1 ? queue.splice(0) : queue.splice(0, 1)) place(q);
-    }
-    for (const q of queue) place(q);
-  };
   /** Special days with long lessons (`byHour`): the hour's lessons are chosen together. The :30 announcement airs at :30
    * exactly when the lessons can be split there; else at the first break after it (§20.2), never inside a lesson. */
   const programLongHour = (level: Level, hourStart: number) => {
-    const quoteSec = Math.max(0, ...quoteItems.filter((q) => q.level === level).map((q) => q.durationSec));
     const hourEnd = hourStart + 3600;
     const middle = hourStart + HALF_HOUR_SEC;
     const whole = fromSec < middle - EPS;
     const planned = specialPlan().get(whole ? hourStart : middle) ?? [];
-    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
-    const quotes = quotesOf(level);
+    const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec + shortSec, 0);
     timeCheckHere(hourEnd);
-    if (whole) {
-      const id = ids.next(middle - cursor, prev());
-      if (id) place(id);
-      const phrase = phrases.next(middle - cursor, prev());
-      if (phrase) place(phrase);
-    }
-    /** Lessons with quotes shared out between them, then station IDs and phrases up to `end`. */
-    const part = (lessons: readonly AssetInfo[], end: number, sayTime: boolean) => {
-      const said = takeFull(quotes, "quote", end - cursor - length(lessons) - (sayTime ? TIME_CHECK_SEC : 0), QUOTE_APART_SEC);
-      const share = (i: number) => Math.ceil((i * said.length) / Math.max(1, lessons.length));
-      let due = sayTime;
-      for (const [i, lesson] of lessons.entries()) {
-        place(lesson);
-        if (due && cursor >= middle - EPS) {
-          timeCheckHere(hourEnd);
-          due = false;
-        }
-        for (const quote of said.slice(share(i), share(i + 1))) place(quote);
-      }
-      if (lessons.length === 0) for (const quote of said) place(quote);
-      fillAfterQuotes(end);
-    };
-    if (!whole) return part(planned, hourEnd, false);
-    // Split at :30: both halves must hold their lessons, one of them a quote too, and neither may be mostly fillers.
-    const splits = planned.map((_, k) => k + 1).filter((k) => {
+    if (!whole) return layOut(planned, hourEnd, level, hourStart);
+    // Split at :30: both halves must hold their lessons with their fillers, one of them a quote too, and neither may be mostly empty.
+    const split = planned.map((_, k) => k + 1).find((k) => {
       const free = [middle - cursor - length(planned.slice(0, k)), HALF_HOUR_SEC - TIME_CHECK_SEC - length(planned.slice(k))];
-      return Math.min(...free) >= -EPS && Math.max(...free) >= quoteSec - EPS && Math.max(...free) <= HALF_HOUR_SEC / 3;
+      return Math.min(...free) >= -EPS && Math.max(...free) >= quoteExtra(level) - EPS && Math.max(...free) <= HALF_HOUR_SEC / 3;
     });
-    const k = splits[0];
-    if (k === undefined) return part(planned, hourEnd, true);
-    part(planned.slice(0, k), middle, false);
-    timeCheckHere(hourEnd);
-    part(planned.slice(k), hourEnd, false);
+    if (split !== undefined) {
+      layOut(planned.slice(0, split), middle, level, hourStart);
+      timeCheckHere(hourEnd);
+      return layOut(planned.slice(split), hourEnd, level, hourStart);
+    }
+    // One piece: the announcement airs at the first break after :30.
+    let at = cursor;
+    const crossing = planned.findIndex((l) => (at += l.durationSec + shortSec) >= middle - EPS);
+    layOut(planned, hourEnd, level, hourStart, crossing);
   };
   const programTimedHour = (level: Level, hourStart: number) => {
     if (special?.byHour) return programLongHour(level, hourStart);
@@ -1026,54 +1236,47 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     for (const half of [0, 1]) {
       if (half === 0 && fromSec >= hourStart + HALF_HOUR_SEC - EPS) continue; // re-planned from :30
       const end = half === 0 ? hourStart + HALF_HOUR_SEC : hourEnd;
+      if (cursor > end - TIME_CHECK_SEC + EPS) continue;
       timeCheckHere(hourEnd);
-      if (half === 0) {
-        const id = ids.next(end - cursor, prev());
-        if (id) place(id);
-        const phrase = phrases.next(end - cursor, prev());
-        if (phrase) place(phrase);
+      if (special) {
+        layOut(specialPlan().get(hourStart + half * HALF_HOUR_SEC) ?? [], end, level, hourStart);
+        continue;
       }
       const pool = lessonsDue(level);
-      const quotes = quotesOf(level);
-      let placed = 0;
-      if (special) {
-        const planned = specialPlan().get(hourStart + half * HALF_HOUR_SEC) ?? [];
-        const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
-        const said = takeFull(quotes, "quote", end - cursor - length(planned), QUOTE_APART_SEC);
-        // The quotes are shared out after the lessons, in their own order: lesson, quote, quote, lesson, quote …
-        const share = (i: number) => Math.ceil((i * said.length) / Math.max(1, planned.length));
-        const after = (i: number) => said.slice(share(i), share(i + 1));
-        for (const [i, lesson] of planned.entries()) {
-          if (i > 0 && after(i - 1).length === 0) {
-            placeBetween(end - length(planned.slice(i)) - planned.slice(i).reduce((n, _, k) => n + length(after(i + k)), 0));
-          }
-          if (cursor + lesson.durationSec > end + EPS) break;
-          place(lesson);
-          placed++;
-          for (const quote of after(i)) place(quote);
-        }
-      }
       // Every hour has a quote (§24): when the first half had no time for one, the second half keeps some free.
       const quoted = slots.some((s) => s.kind === "quote" && s.startSec >= hourStart - EPS);
-      const keepFree = half === 1 && !quoted && quotes.size > 0 ? Math.min(...quotes.unplayed().map((q) => q.durationSec)) : 0;
-      const firstLesson = slots.length;
-      while (!special && pool.size > 0) {
-        const fit = lessonsDue(level).takeBest(end - keepFree - cursor, avoidRecent());
+      const keepFree = half === 1 && !quoted ? quoteExtra(level) : 0;
+      const [first, startSec] = [slots.length, cursor];
+      while (pool.size > 0) {
+        // Best: a filler before every lesson, and the hour's quote. Fillers give way before a lesson does: with too little time
+        // for that the lessons still air, with fewer or shorter fillers, and in the last resort without this hour's quote.
+        const room = end - cursor;
+        const due = lessonsDue(level);
+        const quoteSec = keepFree > 0 ? longestOf(quotesAt(level)) : 0;
+        const plans = [
+          due.bestOf(room - (slots.length - first) * shortSec - keepFree, avoidRecent(), shortSec),
+          ...(room > FILL_LOSS_SEC ? [due.bestOf(room - quoteSec, avoidRecent()), due.bestOf(room, avoidRecent())] : []),
+        ];
+        const length = (list: readonly AssetInfo[]) => list.reduce((n, a) => n + a.durationSec, 0);
+        const most = Math.max(...plans.map(length));
+        const fit = plans.find((p) => length(p) >= most - FILL_LOSS_SEC)!;
         if (fit.length === 0) break;
+        for (const lesson of fit) pool.mark(lesson.id);
         for (const lesson of fit) place(lesson);
-        placed += fit.length;
       }
-      if (half === 0 && placed === 0 && pool.size > 0) {
-        const long = pool.next(hourEnd - cursor - TIME_CHECK_SEC, prev());
-        if (long) place(long);
+      const byId = new Map(levelLessons(level).map((l) => [l.id, l]));
+      const lessons = slots.splice(first).map((s) => byId.get(s.assetId!)!);
+      cursor = startSec;
+      if (half === 0 && lessons.length === 0 && pool.size > 0) {
+        // Too long for half an hour: it crosses :30, and the announcement airs when it ends.
+        const long = pool.next(hourEnd - cursor - TIME_CHECK_SEC - shortSec, prev()) ?? pool.next(hourEnd - cursor - TIME_CHECK_SEC, prev());
+        if (long) {
+          layOut([long], cursor + long.durationSec + (isLastFiller() === null ? shortSec : 0), level, hourStart, -1, true);
+          if (cursor < end) cursor = end;
+          continue;
+        }
       }
-      if (cursor > end - EPS) continue; // a long lesson crossed :30
-      if (quotes.size > 0) placeQuotes(takeFull(quotes, "quote", end - cursor, QUOTE_APART_SEC), firstLesson);
-      if (pool.size > 0 || quoteItems.length > 0) fillRest(end);
-      else {
-        const mb = music.size > 0 ? (music.next() ?? music.unplayed()[0] ?? null) : null;
-        if (end - cursor > EPS) place(mb ?? input.bed, end - cursor);
-      }
+      layOut(lessons, end, level, hourStart);
     }
   };
 
@@ -1100,11 +1303,13 @@ export function autoProgramDayWithState(input: AutoProgramInput): AutoProgramRes
     for (let lesson = nextLesson(level, hourEnd - cursor, prev()); lesson; lesson = nextLesson(level, hourEnd - cursor, prev())) place(lesson);
     fillRest(hourEnd);
   }
+  if (input.timeCheck) settle();
 
   // Fillers carry across days; lesson pools are per day (seeded), so their state is not kept.
   const end: RotationState = {};
   for (const [key, st] of Object.entries(rotation)) if (!key.startsWith("lesson:")) end[key] = st;
   for (const [key, b] of bags) if (!key.startsWith("lesson:")) end[key] = b.state();
+  if (input.timeCheck) end[FILLER_MEMORY_KEY] = fillerMemory(slots, input.dayIndex, [...input.stationIds, ...input.phrases, ...(input.quotes ?? [])]);
   return { slots, rotation: end };
 }
 

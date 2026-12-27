@@ -539,6 +539,21 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 
 ---
 
+## 28. PERMANENT INVARIANT: one filler at a time (owner rule, 27 Dec 2026)
+
+> Changes these older rules, by the owner's request: the station ID and the phrase no longer open the hour together (§5.4, §13.1, §20.2), hour ends are no longer filled with chains of fillers (§14.6), fillers rotate by day instead of in bags over midnight (§14.3, §17.6, §22.4, §24.4), and long gaps are no longer allowed to be filled at any price ("never gaps", §24.3). Lessons, levels, weeks, days, specials and the time announcement stay as they were.
+
+1. **Fillers** = station ID, Phrase of the Hour, Quote of the Hour. **At most one between two lessons, never two in a row** (the time announcement between them doesn't count as a break), **never the same kind twice running**. Usually: time, station ID, lesson, quote, lesson · time, phrase, lesson, quote, lesson.
+2. **Never at the same clock time two days running:** a filler never airs in a clock hour (or within half an hour of a time) where it aired the day before. Weeks 1 and 2 hold copies of the same 32 quotes: `fillerKey` knows a quote by its title and author, not its file.
+3. **Never early within a day:** all of the day's station IDs, phrases, and quotes of the level air before any of them repeats; what already aired today counts. After that the longest possible time passes before one returns.
+4. **How** (`lib/scheduler.ts`): lessons first; `chooseKinds` gives every gap its kind (the hour's missing kinds first); at the end of the day `settle` → `assignFillers` picks the items, seeded by kind, level, week, weekday and day (a matching, so a solution is found whenever one exists). `rotation["_fillers"]` keeps when each filler aired that day, for the next one; for a day stored before this rule `startRotation` reads its slots.
+5. **A filler gives way before a lesson does.** With two very long lessons in both halves an hour may have no quote (a few hours a week in Weeks 3 and 4).
+6. **Known cost: pauses.** One filler per lesson can't fill the hour, because the lessons are 8 to 17 minutes long. What is left is shared out as short pauses of the silent bed: about 40 to 105 minutes a day in Weeks 2 to 4 (up to 132 on one day), 115 to 165 in Week 1, 105 to 135 on the New Year days; the longest single pause is about 2 minutes. Before: about 3 minutes a day. "Next up" skips the pauses. Any sound under them needs the owner's OK (§7).
+7. **Songs:** none is scheduled on any day; the 19 Christmas files stay in the Library and never air (§22.3, §24.7).
+8. **Tests:** `lib/fillers.test.ts` (real Library, 24 December to 24 January, day by day). `auditFillers` checks a day; the deploy log prints it for the next 15 days (`Fillers, day …`) and lists any song slot in a stored programme.
+
+---
+
 ## 12. Current state
 
 > Rewrite this section at the end of every phase.
@@ -574,7 +589,8 @@ Render in `STATION_TZ` via scheduler helpers (`formatStationTime`, `formatStatio
 - **Repeats audit (24 Dec 2026):** strict rotation on special days (§22.3) and no quick repeat in the normal weeks (§17.4); the four levels planned together on special days and uploads caught up during the day (§17.4, §22.3); `RULES_VERSION` 7 (7 = quotes on special days), no migration.
 - **Database over its limit (24 Dec 2026):** see §25. **Moved to Turso (25 Dec 2026):** see §26; live since that day.
 - **New Year special (26 Dec 2026):** see §27; no migration. **Both days are uploaded (26 Dec 2026, 22:25):** 92 files each (60 lessons, 8 station IDs, 8 phrases, 16 quotes), 120 of 120 lessons with a proven transcript, filed under Week 2 Thursday and Friday.
-- **Tests:** 563 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
+- **Fillers one at a time (27 Dec 2026):** see §28; `RULES_VERSION` 8, no migration.
+- **Tests:** 599 passing (incl. exact measured line starts, §18.5, and the plain-Node load check for the deploy import) (transcript, import + share tests from §18; scheduler covers strict level matching (§13), the level cycle, local times and the learning-block auto-program; library covers levels and the size warning).
 - **Verified in the browser (with a temporary page and test tone, deleted before commit):** playback in sync with the clock, seamless segment hand-off, pause/play rejoins live, level pill and Today list correct, mobile layout. L2: auto-program in the timeline with test data (hour order and level bands correct, no gaps). L3: production build checked in the browser (manifest + icons serve, no layout shift, contrast 10.1 and 6.7 : 1). **Not verified:** Lighthouse score (CLI couldn't launch Edge here), the analyser wave with real Blob audio (needs CORS on the storage), the autoplay overlay (the pane allows autoplay), Media Session on a phone, and upload and save on the live site (owner's step).
 - **Known issues:** the Elements drive (D:) can disconnect; check `git status` after reconnecting. Dev server can't fetch Google Fonts on this PC (TLS inspection); fine on Vercel. Don't run `pnpm build` while the dev server is running (shared `.next`; stop it or delete `.next`). pnpm on D: can hit a transient `copyfile UNKNOWN`; rerun.
 - **Owner decisions made (19 Dec 2026):** stay on Vercel Blob; moved to Vercel Pro; donation card approved (PayPal + PIX, `components/listener/donate-card.tsx`); CEFR badges (A1–C2 + Business English) under the headline (`components/listener/level-badges.tsx`) and CEFR chips per hour (`LEVEL_CEFR` / `cefrLabel` in `lib/scheduler.ts`: Beginner A1, Elementary A2, Intermediate B1–B2, Advanced C1–C2).

@@ -39,7 +39,7 @@ describe("THE STATION WITHOUT ITS DATABASE", () => {
       for (const s of day.segments) if (s.kind !== "time") expect(day.audio[s.assetId]?.url).toMatch(/^https:\/\//);
       // Every level has at least 15 lessons a day, and silence stays short.
       for (const l of LEVELS) expect(new Set(day.segments.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === l).map((s) => s.title)).size).toBeGreaterThanOrEqual(15);
-      expect(Math.max(...day.segments.filter((s) => s.kind === "bed").map((s) => s.durationSec), 0)).toBeLessThan(40);
+      expect(Math.max(...day.segments.filter((s) => s.kind === "bed").map((s) => s.durationSec), 0)).toBeLessThan(120);
     }
   }, 60_000);
 

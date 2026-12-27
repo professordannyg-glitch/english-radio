@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ImportFile } from "@/lib/transcript-import";
 import {
-  DAY_SEC, HALF_HOUR_SEC, LEVELS, TIME_CHECK_ID, TIME_CHECK_SEC, WEEKDAYS,
+  auditRepeats, DAY_SEC, HALF_HOUR_SEC, LEVELS, TIME_CHECK_ID, TIME_CHECK_SEC, WEEKDAYS,
   autoProgramDay, autoProgramDayWithState, buildDay, clockTime12, dayStartUTCms, levelAt, lessonCapacitySec, timeCheckAt, timeCheckOf, validateDay, weekdayOf,
   type AssetInfo, type Level, type RotationState,
 } from "@/lib/scheduler";
@@ -58,10 +58,10 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
     }
   });
 
-  it("keeps the older rules: level, day, week, no gaps, no early repeats, never silent", () => {
+  it("keeps the older rules: level, day, week, no gaps, no early repeats, only short pauses", () => {
     week.forEach((day, d) => {
       expect(validateDay(day, assetMap(lib), weekdayOf(MON + d, EPOCH), [{ fromSec: 0, week: 1 }])).toEqual([]);
-      expect(day.some((s) => s.kind === "bed")).toBe(false);
+      for (const s of day) if (s.kind === "bed") expect(s.durationSec).toBeLessThan(120); // one filler at a time leaves pauses (§28)
       for (const level of LEVELS) {
         const aired = day.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === level).map((s) => s.assetId);
         expect(new Set(aired.slice(0, 15)).size).toBe(15); // all 15 before any repeat
@@ -82,14 +82,12 @@ describe("LIVE TIME ANNOUNCEMENT (permanent invariant, CLAUDE.md §20)", () => {
     expect(autoProgramDay({ ...reversed, dayIndex: MON })).toEqual(autoProgramDay({ ...lib, dayIndex: MON }));
   });
 
-  it("15 shorter lessons (Week 2 lengths) each air exactly once before any repeat in both halves", () => {
+  it("15 shorter lessons (Week 2 lengths): all air before any repeats, all day long", () => {
     const short = LESSONS.filter((l) => l.id !== "friday-intermediate.json-15").map((l, i) => ({ ...l, durationSec: 380 + ((i * 37) % 150) })); // the made-up lengths go by position: a lesson added later must not move them
     const day = airedDay(library(short), MON);
-    for (const level of LEVELS) {
-      for (const half of [0, 1]) {
-        const aired = day.filter((s) => s.kind === "lesson" && levelAt(s.startSec) === level && Math.floor(s.startSec / 43_200) === half).map((s) => s.assetId);
-        expect(new Set(aired.slice(0, 15)).size).toBe(15);
-      }
+    for (const r of auditRepeats(day)) {
+      expect(r.early).toBe(0);
+      expect(r.lessons).toBeGreaterThanOrEqual(15);
     }
   });
 

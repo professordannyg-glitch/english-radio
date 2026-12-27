@@ -10,9 +10,9 @@ import { flushUsage } from "../lib/db-usage.ts";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
 import { quoteTitle } from "../lib/quotes.ts";
-import { LEVELS, levelAt, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekdayOf } from "../lib/scheduler.ts";
+import { LEVELS, levelAt, WEEKDAYS, WEEKDAY_SHORT, WEEKS, auditFillers, auditRepeats, buildDay, dayClock, dayFits, validateDay, weekFits, weekdayOf } from "../lib/scheduler.ts";
 import { SPECIALS, songOfTitle, specialOfDay, specialOfTitle } from "../lib/specials.ts";
-import { isWeek, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
+import { isWeek, missingMondays, programDay, totalMinutes, weekReadiness, weeksOfDay, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 import { importTranscripts, readImportFiles } from "../lib/transcript-store.ts";
 
 const log = (line: string) => console.log(`[transcripts] ${line}`);
@@ -116,12 +116,33 @@ async function main() {
         }
       }
     }
-    const early = LEVELS.reduce((n, l) => {
-      const list = aired.get(l)!, size = quotes.filter((q) => q.level === l).length;
-      for (let i = 0; i + size <= list.length; i += size) if (new Set(list.slice(i, i + size)).size !== size) n++;
-      return n;
-    }, 0);
-    log(`  7 days rehearsed: ${LEVELS.map((l) => `${l} ${new Set(aired.get(l)).size} quotes ${aired.get(l)!.length} airings`).join(", ")}; ${wrong} at a wrong level or week, ${early} rounds with a repeat, ${emptyHours} hours without a quote, ${oldSongs} old songs`);
+    log(`  7 days rehearsed: ${LEVELS.map((l) => `${l} ${new Set(aired.get(l)).size} quotes ${aired.get(l)!.length} airings`).join(", ")}; ${wrong} at a wrong level or week, ${emptyHours} hours without a quote, ${oldSongs} old songs`);
+  }
+  // Fillers (§28): the next two weeks in order on the live Library, checked against the day before.
+  if (bed) {
+    const changes = weeks.flatMap((w) => (isWeek(w.week) ? [{ dayIndex: w.dayIndex, fromSec: w.fromSec, week: w.week, source: w.source as WeekSource }] : []));
+    const byId = new Map([...assets, bed].map((x) => [x.id, x]));
+    const of = (k: string) => assets.filter((x) => x.kind === k);
+    const until = now + 15;
+    const known = [...changes, ...missingMondays(changes, until, station, (w) => weekReadiness(w, assets, facts))];
+    let rotation = {};
+    let before: ReturnType<typeof buildDay> = [];
+    for (let d = now; d <= until; d++) {
+      const active = weeksOfDay(known, d);
+      const special = specialOfDay(d, station);
+      const weekday = weekdayOf(d, station);
+      const r = programDay({ dayIndex: d, epochUTCms: station, timeCheck: true, rotation, lessons: of("lesson"), stationIds: of("station_id"), phrases: of("phrase"), quotes: of("quote"), bed }, active);
+      rotation = r.rotation;
+      const day = buildDay(r.slots, byId, bed, weekday, active, special);
+      const pool = assets.filter((x) => (special ? specialOfTitle(x.title)?.id === special.id : specialOfTitle(x.title) === null && weekFits(x, active[0]!.week) && dayFits(x, weekday)));
+      const f = auditFillers(day, pool, before);
+      before = day;
+      log(`Fillers, day ${d} (${special?.label ?? `Week ${active[0]!.week} ${weekday}`}): ${f.fillers} fillers, ${f.inSequence} in sequence, ${f.sameKind} same kind twice, ${f.early} repeated early, ${f.sameTime} at yesterday's time, ${f.songs} songs; ${Math.round(f.silentSec / 60)} min of pauses, longest ${Math.round(f.longestPauseSec)} s`);
+    }
+    const { templateSegments: seg, templates: tpl } = schema;
+    const songSlots = await db.select({ name: tpl.name, startSec: seg.startSec, assetId: seg.assetId }).from(seg).innerJoin(tpl, eq(seg.templateId, tpl.id)).where(eq(seg.kind, "music_bed"));
+    log(`Songs in stored programmes: ${songSlots.length}`);
+    for (const x of songSlots) log(`Song slot: ${x.name} ${new Date(x.startSec * 1000).toISOString().slice(11, 19)} ${x.assetId ? byId.get(x.assetId)?.title : "-"}`);
   }
   // Every quote, song and Week 1 Friday Intermediate lesson, one line each: the log cuts long lines. Two items of the same length to the byte are copies.
   const listed = assets.filter((x) => x.kind === "quote" || x.kind === "music_bed" || (x.kind === "lesson" && x.week === 1 && x.level === "intermediate" && dayFits(x, "fri") && !specialOfTitle(x.title)));

@@ -85,7 +85,7 @@ describe("NEW YEAR SPECIAL", () => {
       // Never cut.
       for (const s of hour) if (s.kind !== "time" && s.kind !== "bed") expect(s.durationSec).toBeCloseTo(byId.get(s.assetId)!.durationSec, 2);
     }
-    for (const s of built.filter((x) => x.kind === "bed")) expect(s.durationSec).toBeLessThan(35);
+    for (const s of built.filter((x) => x.kind === "bed")) expect(s.durationSec).toBeLessThan(130); // shared out as pauses (§28)
   });
 
   it("planning again at any hour never starts the rotation over", () => {
@@ -98,12 +98,14 @@ describe("NEW YEAR SPECIAL", () => {
     expect(validateDay(build(EVE, half), byId, "thu", WEEK_2, specialOfDay(EVE, EPOCH)).filter((v) => v.kind !== "back-to-back")).toEqual([]);
   });
 
-  it("changes nothing on other days: 27 to 30 December and 2 January are the normal Week programme, rotation included", () => {
+  it("changes nothing on other days: 27 to 30 December and 2 January play the normal Week's lessons", () => {
     const before = program(EVE - 1, ALL);
     expect(before).toEqual(program(EVE - 1, NORMAL));
     const e = program(EVE, ALL, { rotation: before.rotation });
     const n = program(DAY, ALL, { rotation: e.rotation });
-    expect(program(DAY + 1, ALL, { rotation: n.rotation }).slots).toEqual(program(DAY + 1, NORMAL, { rotation: before.rotation }).slots);
+    // Fillers look at the day before (§28), so they may differ; the lessons and their order don't.
+    const lessonsOf = (r: { slots: { kind: string; assetId: string | null }[] }) => r.slots.filter((s) => s.kind === "lesson").map((s) => s.assetId);
+    expect(lessonsOf(program(DAY + 1, ALL, { rotation: n.rotation }))).toEqual(lessonsOf(program(DAY + 1, NORMAL, { rotation: before.rotation })));
     for (const d of [EVE - 7, EVE - 1, DAY + 1, EVE + 7]) expect(program(d, ALL).slots.some((s) => s.assetId && s.assetId in lengths)).toBe(false);
     const facts = new Map(ALL.map((a) => [a.id, { portuguese: true, proven: true }]));
     for (const w of WEEKS) expect(weekReadiness(w, ALL, facts)).toEqual(weekReadiness(w, NORMAL, facts));

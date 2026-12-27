@@ -10,7 +10,7 @@ import { openDatabase } from "../lib/db/client.ts";
 import { flushUsage } from "../lib/db-usage.ts";
 import * as schema from "../lib/db/schema.ts";
 import { readStationConfig } from "../lib/env.ts";
-import { dayClock, type PlannedSlot } from "../lib/scheduler.ts";
+import { FILLER_MEMORY_KEY, dayClock, type PlannedSlot } from "../lib/scheduler.ts";
 import { readImportFiles, type NamedImportFile } from "../lib/transcript-store.ts";
 import { isWeek, weekReadiness, type TranscriptFacts, type WeekSource } from "../lib/weeks.ts";
 
@@ -29,7 +29,7 @@ async function main() {
     db.select({ id: t.assetId, version: t.version, estimated: t.estimatedLines, proven: t.syncProvenVersion, portuguese: t.hasPortuguese }).from(t),
     db.select().from(stationWeeks),
     db.select().from(stationSettings).limit(1),
-    db.select({ day: stationDays.dayIndex, templateId: stationDays.templateId }).from(stationDays).where(gte(stationDays.dayIndex, today)),
+    db.select({ day: stationDays.dayIndex, templateId: stationDays.templateId, rotation: stationDays.rotation }).from(stationDays).where(gte(stationDays.dayIndex, today)),
   ]);
   const versions = new Map(scripts.map((s) => [s.id, s.version]));
   const bed = rows.find((r) => r.isStationBed);
@@ -41,6 +41,8 @@ async function main() {
   const facts = new Map<string, TranscriptFacts>(scripts.map((s) => [s.id, { portuguese: s.portuguese, proven: s.estimated === 0 && s.proven === s.version }]));
   const planned = new Map<number, PlannedSlot[]>();
   for (const d of days) {
+    // A coming day planned before §28 is planned again by the new rules, here as on the station.
+    if (d.day > today && !(FILLER_MEMORY_KEY in ((d.rotation ?? {}) as object))) continue;
     const slots = await db.select().from(templateSegments).where(eq(templateSegments.templateId, d.templateId)).orderBy(asc(templateSegments.position));
     planned.set(d.day, slots.map((s) => ({ id: s.id, kind: s.kind, assetId: s.assetId, startSec: s.startSec, durationSec: s.durationSec })));
   }
