@@ -8,6 +8,7 @@ import type { Db } from "./db/client.ts";
 import * as schema from "./db/schema.ts";
 import { countLibrary, stepDone, type LibraryCounts } from "./rebuild-library.ts";
 import { scriptHash } from "./script-hash.ts";
+import { CLEAN_PREFIX } from "./spoken-names.ts";
 
 /** Runs one read on Neon. */
 export type OldQuery = (text: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
@@ -104,7 +105,11 @@ export async function mergeOldDatabase(db: Db, fileExists: (url: string) => Prom
   const r: MergeReport = { before, after: before, detailsCorrected: 0, added: 0, keptOwnersChanges: 0, fileGone: [], transcriptsTaken: 0, approvalsTaken: 0, requestsAdded: 0, templatesAdded: 0 };
 
   // Audio: the file's address says which item is which; ids may differ.
-  const mine = new Map((await db.select({ id: a.id, path: a.blobPathname, origin: a.origin }).from(a)).map((x) => [x.path, x]));
+  const library = await db.select({ id: a.id, path: a.blobPathname, origin: a.origin, title: a.title, level: a.level }).from(a);
+  const mine = new Map(library.map((x) => [x.path, x]));
+  // A lesson that plays its copy without the spoken names (§29) has another address: known by level and title, never added twice.
+  const titled = (level: unknown, title: unknown) => `${String(level)} ${String(title).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()}`;
+  const cleaned = new Map(library.filter((x) => x.path.startsWith(CLEAN_PREFIX)).map((x) => [titled(x.level, x.title), x]));
   const idOf = new Map<string, string>();
   const corrections = [];
   for (const o of await readCopy(db, "assets")) {
@@ -113,7 +118,7 @@ export async function mergeOldDatabase(db: Db, fileExists: (url: string) => Prom
       kind: o.kind as schema.AssetKind, level: o.level as schema.AssetLevel | null, days: Number(o.days), week: o.week === null ? null : Number(o.week),
       title: String(o.title), artist: text(o.artist), durationSec: Number(o.duration_sec), weight: Number(o.weight), createdAt: date(o.created_at) ?? new Date(), origin: null,
     };
-    const own = mine.get(path);
+    const own = mine.get(path) ?? cleaned.get(titled(o.level, o.title));
     if (own) {
       idOf.set(String(o.id), own.id);
       if (own.origin !== "rebuilt") r.keptOwnersChanges++;

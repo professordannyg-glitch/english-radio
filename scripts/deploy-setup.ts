@@ -24,6 +24,8 @@ async function main() {
   if (!run("move-to-turso.ts")) log("⚠ the move to Turso isn't finished (see above); the next deploy goes on with it.");
   // Lesson scripts from data/transcripts (§18.11): a failure only leaves those transcripts out.
   if (!run("import-transcripts.ts")) log("transcript import failed (see above); the station deploys without them.");
+  // Teacher names recorded before every turn (§29): a failure only leaves the lesson's present audio on air.
+  if (!run("remove-spoken-names.ts")) log("some spoken names could not be removed (see above); those lessons keep their audio.");
   if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD_HASH) log("ADMIN_EMAIL or ADMIN_PASSWORD_HASH is missing: skipping seed (run `pnpm setup-secrets`).");
   else if (!run("seed.ts")) throw new Error("Seeding failed (see above).");
   if (!run("refresh-backup.ts")) log("the backup of the station stays as it is in the repository.");

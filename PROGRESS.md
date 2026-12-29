@@ -87,3 +87,4 @@
 - [x] 6.24 Turso instead of Neon: schema, move, saved copies first, usage warning, Studio → Database (CLAUDE.md §26)
 - [ ] 6.25 Turso connected (25 Dec 2026). Owner: one test upload; when Neon opens, "Copy the old database now"
 - [x] 6.26 Fillers one at a time, never at the same clock time two days running (CLAUDE.md §28)
+- [x] 6.27 Teacher names: shown only when the speaker changes; spoken names silenced in the 21 Week 2 Tuesday top-ups (CLAUDE.md §29)

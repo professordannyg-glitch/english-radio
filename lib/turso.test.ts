@@ -181,6 +181,14 @@ describe("THE OLD NEON DATABASE", () => {
     expect(parts.filter((p) => p.tableName === "assets").reduce((n, p) => n + p.rowCount, 0)).toBe(1700);
   });
 
+  it("knows a lesson that plays its copy without the spoken names (§29) and doesn't add it twice", async () => {
+    const db = await empty();
+    await db.insert(schema.assets).values([asset("a", { origin: "rebuilt", title: "Beginner-Viral-Milo", blobUrl: "https://x/clean.mp3", blobPathname: "audio/lesson/names-removed/Beginner-Viral-Milo-1.mp3" })]);
+    await copyOldDatabase(db, neonWith({ assets: [old("a", { title: "Beginner Viral Milo" })] }));
+    expect(await mergeOldDatabase(db, async () => true)).toMatchObject({ detailsCorrected: 1, added: 0 });
+    expect(await db.select().from(schema.assets)).toMatchObject([{ id: "a", days: 2, blobUrl: "https://x/clean.mp3" }]);
+  });
+
   it("adds what only Neon knew and never overwrites the owner's work since the move", async () => {
     const db = await empty();
     await db.insert(schema.assets).values([asset("a", { origin: "rebuilt" }), asset("b"), asset("c", { origin: "rebuilt" }), asset("d", { origin: "rebuilt" })]);

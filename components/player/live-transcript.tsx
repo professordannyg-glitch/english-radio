@@ -16,6 +16,7 @@ import {
   mergeLines,
   maxBoxHeight,
   retryDelayMs,
+  startsSpeakerBlock,
   textPairs,
   textSizeOf,
   transcriptBoxHeight,
@@ -376,6 +377,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
           {lines.map((line, i) => {
             const { primary, secondary } = lineTexts(line, shown);
             const distance = i - index;
+            const named = startsSpeakerBlock(lines, i); // one name per block, only when the speaker changes
             const far = Math.abs(distance);
             const size = SIZES[textSizeOf(primary, secondary)];
             const lang = shown === "pt" && line.pt ? "pt-BR" : "en";
@@ -387,7 +389,8 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
                 }}
                 aria-current={distance === 0 ? "true" : undefined}
                 className={cn(
-                  "origin-left py-1.5 transition-[opacity,transform] duration-300 ease-wave motion-reduce:transition-none",
+                  "origin-left transition-[opacity,transform] duration-300 ease-wave motion-reduce:transition-none",
+                  named || !line.speaker ? "pt-3" : "pt-0", // lines of one teacher stand together
                   distance === 0 ? "opacity-100" : "scale-[0.94]",
                   distance !== 0 && (far > READABLE_LINES ? "opacity-0" : reading ? "opacity-85" : far === 1 ? "opacity-50" : "opacity-20"),
                 )}
@@ -398,7 +401,7 @@ export function LiveTranscript({ assetId, version, getLive, getLevel, className,
                     distance === 0 ? "border-cyan/30 bg-cyan/[0.13]" : "border-transparent",
                   )}
                 >
-                  {line.speaker ? <p className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-cyan">{line.speaker}</p> : null}
+                  {named ? <p data-speaker className="mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-cyan">{line.speaker}</p> : null}
                   {textPairs(primary, secondary).map((pair, p) => (
                     <div key={p} className={p > 0 ? "mt-3" : undefined}>
                       <p lang={lang} className={cn("font-bold text-white [overflow-wrap:anywhere]", size.main)}>

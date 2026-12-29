@@ -769,3 +769,18 @@ export function transcriptScrollTop(line: { top: number; height: number }, boxPx
 
 /** After the listener scrolls by hand, the text stays put this long, then returns to the current line. */
 export const READING_PAUSE_MS = 5000;
+
+/**
+ * Whether line i shows its teacher's name: only when the speaker changes (owner rule, 29 Dec 2026). Lines that follow by
+ * the same teacher belong to one block under one name; a line without a speaker doesn't end the block.
+ */
+export function startsSpeakerBlock(lines: readonly Pick<TranscriptLine, "speaker">[], i: number): boolean {
+  const name = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
+  const own = name(lines[i]?.speaker);
+  if (!own) return false;
+  for (let k = i - 1; k >= 0; k--) {
+    const before = name(lines[k]?.speaker);
+    if (before) return before !== own;
+  }
+  return true;
+}
