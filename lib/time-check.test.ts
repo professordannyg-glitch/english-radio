@@ -5,7 +5,8 @@ import {
   autoProgramDay, autoProgramDayWithState, buildDay, clockTime12, dayStartUTCms, levelAt, lessonCapacitySec, timeCheckAt, timeCheckOf, validateDay, weekdayOf,
   type AssetInfo, type Level, type RotationState,
 } from "@/lib/scheduler";
-import { TIME_VOICE_AT_SEC, TIME_VOICE_LATEST_SEC, TIME_VOICE_RATE, pickEnglishVoice, shouldSpeakTime } from "@/lib/time-voice";
+import { FRAME_BYTES, FRAME_SEC, timeCheckMp3 } from "@/lib/audio/time-check-mp3";
+import { TIME_VOICE_AT_SEC, parseTimeVoice, timeVoiceOf, timeVoiceUrl } from "@/lib/time-voice";
 import { readFileSync, readdirSync } from "node:fs";
 
 const EPOCH = Date.UTC(2026, 0, 1, 3); // Thursday 1 Jan 2026, midnight in Brazil
@@ -159,25 +160,42 @@ describe("time announcement: both time zones", () => {
 });
 
 describe("time announcement: voice", () => {
-  const at = (offsetSec: number, extra = {}) => shouldSpeakTime({ kind: "time", offsetSec, playing: true, alreadySpoken: false, ...extra });
-  it("speaks once, after the chime, only while playing", () => {
-    expect(at(1)).toBe(false);
-    expect(at(TIME_VOICE_AT_SEC)).toBe(true);
-    expect(at(TIME_VOICE_AT_SEC, { alreadySpoken: true })).toBe(false);
-    expect(at(TIME_VOICE_AT_SEC, { playing: false })).toBe(false);
-    expect(at(TIME_VOICE_AT_SEC, { kind: "lesson" })).toBe(false);
+  const name = (utcMs: number) => timeVoiceUrl(utcMs).split("/").pop()!;
+  it("asks for the audio of exactly the times in its sentence, all year, both US clock changes included", () => {
+    const say = (t: string) => `${Number(t.slice(0, 2)) % 12 || 12}:${t.slice(2)} ${Number(t.slice(0, 2)) < 12 ? "AM" : "PM"}`;
+    for (let i = 0; i < 365 * 24; i += 5) {
+      const at = EPOCH + i * 3_600_000 + (i % 60) * 60_000;
+      const times = parseTimeVoice(name(at));
+      const { brasilia, eastern } = timeCheckAt(at);
+      expect(times && { brasilia: say(times.brasilia), eastern: say(times.eastern) }).toEqual({ brasilia, eastern });
+    }
   });
-  it("a listener who joins too late hears no voice, so it never runs into the lesson", () => {
-    expect(at(TIME_VOICE_LATEST_SEC + 0.1)).toBe(false);
-    const words = timeCheckAt(Date.UTC(2026, 11, 23, 1, 30)).sentence.split(" ").length + 4; // 10:30 = two words
-    const spokenSec = words / ((170 / 60) * TIME_VOICE_RATE); // a normal 170 words a minute
-    expect(TIME_VOICE_AT_SEC + 0.25 + spokenSec).toBeLessThan(TIME_CHECK_SEC);
+  it("refuses times that can't be on air together", () => {
+    expect(parseTimeVoice("v1-1630-1430")).toEqual({ brasilia: "1630", eastern: "1430" });
+    for (const bad of ["v1-1630-1431", "v1-1630-1630", "v1-1630-1330", "v1-2460-2260", "v0-1630-1430", "../../etc"]) expect(parseTimeVoice(bad), bad).toBeNull();
   });
-  it("picks a clear US English voice, never another language", () => {
-    const v = (name: string, lang: string) => ({ name, lang });
-    expect(pickEnglishVoice([v("Google português do Brasil", "pt-BR"), v("Daniel", "en-GB"), v("Google US English", "en-US")])).toMatchObject({ name: "Google US English" });
-    expect(pickEnglishVoice([v("Luciana", "pt-BR"), v("Daniel", "en_GB")])).toMatchObject({ name: "Daniel" });
-    expect(pickEnglishVoice([v("Luciana", "pt-BR")])).toBeNull();
-    expect(pickEnglishVoice([])).toBe("default");
+  it("alternates the female and the male voice, day after day, never the same one twice running", () => {
+    const lib = library(LESSONS);
+    let last = "";
+    for (let d = 0; d < 7; d++) {
+      for (const s of airedDay(lib, MON + d).filter((x) => x.kind === "time")) {
+        const voice = timeVoiceOf(Math.floor(s.startSec / 60) % 60);
+        expect(voice, `day ${d}, ${s.startSec}`).not.toBe(last);
+        last = voice;
+      }
+    }
   });
+  it("has the whole announcement for every hour and half hour, summer and winter, exactly as long as its segment", () => {
+    for (const day of [Date.UTC(2026, 0, 15, 3), Date.UTC(2026, 6, 15, 3)]) {
+      for (let i = 0; i < 48; i++) {
+        const mp3 = timeCheckMp3(name(day + i * 1_800_000));
+        expect(mp3, `half hour ${i}`).not.toBeNull();
+        expect((mp3!.length / FRAME_BYTES) * FRAME_SEC).toBeCloseTo(TIME_CHECK_SEC, 6);
+        for (let k = 0; k < mp3!.length; k += FRAME_BYTES) expect(mp3![k]! === 0xff && mp3![k + 1] === mp3![1] && mp3![k + 2] === mp3![2]).toBe(true);
+        expect(mp3!.subarray(-FRAME_BYTES)).toEqual(mp3!.subarray(-2 * FRAME_BYTES, -FRAME_BYTES)); // it ends in silence, before the next item
+      }
+    }
+    expect(Math.round(TIME_VOICE_AT_SEC / FRAME_SEC) * FRAME_SEC).toBeCloseTo(TIME_VOICE_AT_SEC, 6);
+  });
+  it("never says another time when a clip is missing", () => expect(timeCheckMp3("v1-1610-1410")).toBeNull());
 });

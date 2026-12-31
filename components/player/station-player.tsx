@@ -30,7 +30,7 @@ import {
   type Segment,
 } from "@/lib/scheduler";
 import type { PlayerSchedule } from "@/lib/station";
-import { TIME_VOICE_RATE, pickEnglishVoice, shouldSpeakTime } from "@/lib/time-voice";
+import { timeVoiceUrl } from "@/lib/time-voice";
 import { cn } from "@/lib/utils";
 
 export const STATION_NAME = "Professor Denny English Radio";
@@ -61,27 +61,10 @@ interface View {
   dayIndex: number;
 }
 
-/** Speaks the time with the browser's own voice. Never throws: a device without speech still plays the chime and shows the times. */
-function speak(sentence: string, volume = 1): void {
-  try {
-    const synth = window.speechSynthesis;
-    const voice = pickEnglishVoice(synth.getVoices());
-    if (!voice) return;
-    const u = new SpeechSynthesisUtterance(sentence);
-    u.lang = "en-US";
-    if (voice !== "default") u.voice = voice;
-    u.rate = TIME_VOICE_RATE;
-    u.volume = volume;
-    synth.cancel();
-    synth.speak(u);
-  } catch {
-    // No speech on this device.
-  }
-}
-
-function hush(): void {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-}
+/** The live time announcement (§20): the instant it starts, as the clock has it. */
+const timeCheckUTCms = (seg: Segment, dayIndex: number, epochUTCms: number) => epochUTCms + dayIndex * 86_400_000 + Math.floor(seg.startSec) * 1000;
+/** Its audio is fetched this long before it airs, so the voice is never late. */
+const TIME_VOICE_AHEAD_SEC = 30;
 
 function viewAt(schedule: PlayerSchedule, nowUTCms: number, epochUTCms: number): View {
   const clock = dayClock(nowUTCms, epochUTCms);
@@ -99,9 +82,9 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
   const wantsRef = useRef(false);
   const playingIdRef = useRef<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
-  /** The time announcement already spoken (segment id), and the one being spoken now. */
-  const spokenRef = useRef<string | null>(null);
-  const voiceUnlocked = useRef(false);
+  /** The time announcement whose voice was fetched ahead, and one whose voice failed (it airs the chime; the times are on screen). */
+  const voiceAheadRef = useRef<string | null>(null);
+  const voiceFailedRef = useRef<string | null>(null);
   const progressRef = useRef(0);
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -171,8 +154,10 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     const v = viewAt(sch, now(), epochUTCms);
     const seg = sch.segments[v.index];
     if (!seg) return;
-    const file = sch.audio[seg.assetId];
-    if (!file) return;
+    const stored = sch.audio[seg.assetId];
+    if (!stored) return;
+    const spoken = seg.kind === "time" && voiceFailedRef.current !== seg.id;
+    const file = spoken ? { ...stored, url: timeVoiceUrl(timeCheckUTCms(seg, sch.dayIndex, epochUTCms)) } : stored;
     playingIdRef.current = seg.id;
     audio.loop = seg.loop;
     audio.volume = volumeAt(seg.assetId, seg.endSec - v.secondsOfDay);
@@ -234,17 +219,12 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
       setView((prev) => (prev.index === v.index && Math.floor(prev.secondsOfDay) === Math.floor(v.secondsOfDay) ? prev : v));
 
       const audio = audioRef.current;
-      // The time announcement (§20): spoken live after its chime, and never over the next item.
-      if (spokenRef.current && spokenRef.current !== seg.id) {
-        spokenRef.current = null;
-        hush();
-      }
-      const audible = !!audio && wantsRef.current && !audio.paused && playingIdRef.current === seg.id;
-      if (shouldSpeakTime({ kind: seg.kind, offsetSec: v.secondsOfDay - seg.startSec, playing: audible, alreadySpoken: spokenRef.current === seg.id })) {
-        spokenRef.current = seg.id;
-        speak(timeCheckOf(seg, v.dayIndex, epochUTCms).sentence);
-      }
       if (!audio || !wantsRef.current) return;
+      const upcoming = sch.segments[v.index + 1];
+      if (upcoming?.kind === "time" && upcoming.startSec - v.secondsOfDay < TIME_VOICE_AHEAD_SEC && voiceAheadRef.current !== upcoming.id) {
+        voiceAheadRef.current = upcoming.id;
+        fetch(timeVoiceUrl(timeCheckUTCms(upcoming, sch.dayIndex, epochUTCms))).catch(() => undefined);
+      }
       if (playingIdRef.current !== seg.id) {
         playLive();
       } else if (!audio.paused && audio.readyState >= 2) {
@@ -268,12 +248,6 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     }, 50);
     return () => window.clearInterval(id);
   }, [pauseId, epochUTCms]);
-
-  // Browsers load their voices on first request; leaving the page stops the voice.
-  useEffect(() => {
-    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-    return hush;
-  }, []);
 
   // Re-sync every 15 s while visible, and when the tab comes back.
   useEffect(() => {
@@ -339,6 +313,14 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     };
     const onError = () => {
       if (!wantsRef.current) return;
+      const sch = scheduleRef.current;
+      const airing = sch.segments.find((s) => s.id === playingIdRef.current);
+      if (airing?.kind === "time" && voiceFailedRef.current !== airing.id) {
+        voiceFailedRef.current = airing.id;
+        playingIdRef.current = null;
+        playLive();
+        return;
+      }
       if (corsOk.current && audio.crossOrigin && !analyserRef.current) {
         // Storage without CORS headers: play without the analyser (the line stays flat but progresses).
         corsOk.current = false;
@@ -394,11 +376,6 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
 
   const listen = useCallback(() => {
     ensureAnalyser();
-    if (!voiceUnlocked.current) {
-      // iPhones allow speech only after one utterance inside a tap: a silent one.
-      voiceUnlocked.current = true;
-      speak(" ", 0);
-    }
     wantsRef.current = true;
     setWantsAudio(true);
     playingIdRef.current = null; // always rejoin live
@@ -409,7 +386,6 @@ export function StationPlayer({ initial, serverNowUTCms, epochUTCms }: Props) {
     wantsRef.current = false;
     setWantsAudio(false);
     audioRef.current?.pause();
-    hush();
     setStatus("idle");
   }, []);
 
